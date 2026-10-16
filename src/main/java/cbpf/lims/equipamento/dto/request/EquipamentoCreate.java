@@ -1,6 +1,11 @@
+// Cadastrar um modelo cria também as unidades (mínimo 1) na mesma transação.
+// Para acrescentar unidades depois, use EquipamentoDisparo.
 package cbpf.lims.equipamento.dto.request;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record EquipamentoCreate(
@@ -9,5 +14,6 @@ public record EquipamentoCreate(
         @Size(max = 100) String fabricante,
         @Size(max = 50) String tipo,
         String descricao,
-        Integer idFornecedor) {}
-        
+        Integer idFornecedor,
+        @NotNull @Min(1) @Max(50) Integer quantidade,
+        Integer idProjeto) {}
