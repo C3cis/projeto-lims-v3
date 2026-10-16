@@ -1,0 +1,11 @@
+package cbpf.lims.equipamento.dto.request;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record FornecedorUpdate(
+        @NotBlank @Size(max = 100) String nome,
+        @Size(max = 20) String telefone,
+        @Email @Size(max = 150) String email) {}
+        
