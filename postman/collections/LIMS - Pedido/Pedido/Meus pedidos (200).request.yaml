@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/meus"
+method: GET
+headers:
+  X-Usuario-Id: "{{solicitanteId}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Inclui o pedido aberto", () => pm.expect(pm.response.json().map(p => p.id)).to.include(Number(pm.collectionVariables.get("pedidoId"))));
+    language: text/javascript
+order: 16000

@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}/itens"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{solicitanteId}}"
+body:
+  type: text
+  content: |-
+    [
+      {
+        "idEquipamento": {{equipamentoId}},
+        "quantidade": 1,
+        "observacao": "Extra"
+      }
+    ]
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      pm.test("Agora são 2 itens", () => pm.expect(pm.response.json().length).to.eql(2));
+    language: text/javascript
+order: 22000

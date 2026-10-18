@@ -11,6 +11,8 @@ import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.validation.method.ParameterErrors;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -56,6 +58,25 @@ public class GlobalExceptionHandler {
     public ErroResposta tratarValidacao(MethodArgumentNotValidException ex) {
         String mensagem = ex.getBindingResult().getFieldErrors().stream()
                 .map(campo -> campo.getField() + ": " + campo.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+        return new ErroResposta(mensagem);
+    }
+
+    // Validação direto em parâmetros do método, por exemplo uma lista no corpo (List<@Valid ...>)
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErroResposta tratarValidacaoDeParametros(HandlerMethodValidationException ex) {
+        String mensagem = ex.getParameterValidationResults().stream()
+                .flatMap(resultado -> {
+                    String parametro = resultado.getMethodParameter().getParameterName()
+                            + (resultado.getContainerIndex() != null ? "[" + resultado.getContainerIndex() + "]" : "");
+                    if (resultado instanceof ParameterErrors erros) {
+                        return erros.getFieldErrors().stream()
+                                .map(campo -> parametro + "." + campo.getField() + ": " + campo.getDefaultMessage());
+                    }
+                    return resultado.getResolvableErrors().stream()
+                            .map(erro -> parametro + ": " + erro.getDefaultMessage());
+                })
                 .collect(Collectors.joining("; "));
         return new ErroResposta(mensagem);
     }

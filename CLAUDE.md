@@ -32,6 +32,7 @@ Fontes da verdade: briefing (seção "Atualizações de 18/10/2026" vale mais), 
 - `PhysicalNamingStrategyStandardImpl` é obrigatório (mantém `NUMERO_SERIE_09` como está).
 - Ordem dos annotation processors no pom: Lombok, lombok-mapstruct-binding, mapstruct-processor, configuration-processor.
 - Mudança de estrutura do banco vai para script em `docs/sql/` e é aplicada à mão.
+- Não use `delete`/`update` JPQL em lote (`@Modifying @Query`): o Hibernate gera o DELETE com apelido do MySQL, que falha com "No database selected" porque a URL não fixa schema. Use os métodos derivados (`deleteByPedidoId`) ou altere as entidades.
 - Só o Maven compila (`java.autobuild.enabled: false` no VS Code): o compilador do editor gera construtores do Lombok inválidos no Java 25 e derrubava a aplicação. Depois de editar, `./mvnw compile` faz o DevTools reiniciar.
 
 ## Pacotes
@@ -85,6 +86,9 @@ postman/collections/   uma coleção por domínio, no formato local do Postman (
 - Tabela geral (`GET /api/equipamentos`): uma linha por unidade, filtros nome, fabricante, tipo e status da unidade; mostra unidades de modelos inativos.
 - Manutenção (lims_manutencao, só IDs de unidade e usuários): abrir (Técnico) grava `dataInicio` e passa a unidade para EM_MANUTENCAO; `PATCH .../iniciar` (Técnico) leva ABERTA a EM_ANDAMENTO; encerrar (Operador, com notas) e cancelar (Técnico) valem para ABERTA/EM_ANDAMENTO (senão 409), gravam `dataFim` e devolvem a unidade para DISPONIVEL. Unidade EM_MANUTENCAO ou RECICLADA não recebe chamado (409). Responsável precisa existir (404) e estar ATIVO (409). PUT vale em qualquer status.
 - Filtros de manutenção (`?filtro=`): total, urgentes (URGENTE ainda em aberto), andamento (EM_ANDAMENTO), proximos (preventiva nos próximos 30 dias, qualquer status). Mesma regra em `/preventivas/proximas` e `/contagem`.
+- Pedido: Solicitante abre (nasce PENDENTE, `idUsuario` = X-Usuario-Id). Só o dono ou um Gerente edita (PUT substitui os itens; `POST /{id}/itens` acrescenta), e só PENDENTE (403/409). `/aprovacao` (Gerente): PENDENTE → APROVADO ou REPROVADO. `/status` (Operador): só CONCLUIDO, a partir de APROVADO (outro valor = 400). `/resposta` (Gerente) grava a observação sem mudar o status. `DecisaoPedido` sem EM_ANALISE.
+- Itens: EQUIPAMENTO exige `idEquipamento`, USO_GERAL exige `descricaoItem` (400). Equipamento precisa existir (404) e estar ATIVO (409). Os itens são gravados pelo `PedidoItemService` (dono de PEDIDO_ITEM_13), sem cascata JPA.
+- `UsuarioAtual` também guarda o `nivelAcesso` (`isGerente()`), preenchido pelo interceptor.
 - Listagens que mostram dados de outros domínios buscam tudo de uma vez (`EquipamentoUnidadeService.buscarResumos`, `UsuarioService.buscarNomesParaExibicao`), nunca uma chamada por linha.
 - Auditoria: `idUsuarioCriacao`/`idUsuarioAtualizacao` vêm do `UsuarioAtual`; o nome sai de `UsuarioService.buscarNomeParaAuditoria` ("Edição por Ex-Funcionário" se o usuário foi excluído).
 - Login responde 401 (`CredenciaisInvalidasException`); `/api/usuarios/select` lista só ATIVOS.

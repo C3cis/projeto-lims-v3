@@ -44,6 +44,7 @@ public class PerfilInterceptor implements HandlerInterceptor {
         }
 
         usuarioAtual.setId(idUsuario);
+        usuarioAtual.setNivelAcesso(nivel);
         return true;
     }
 

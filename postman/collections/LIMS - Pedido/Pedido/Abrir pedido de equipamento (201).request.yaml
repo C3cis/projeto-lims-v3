@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{solicitanteId}}"
+body:
+  type: text
+  content: |-
+    {
+      "tipoPedido": "EQUIPAMENTO",
+      "prioridade": "ALTA",
+      "descricao": "Pedido de equipamento (Postman)",
+      "itens": [
+        {
+          "idEquipamento": {{equipamentoId}},
+          "quantidade": 2,
+          "observacao": "Com estojo"
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("pedidoId", pm.response.json().id);
+      pm.test("Pedido PENDENTE", () => pm.expect(pm.response.json().status).to.eql("PENDENTE"));
+      pm.test("Item com nome do equipamento", () => pm.expect(pm.response.json().itens[0].nomeEquipamento).to.be.a("string"));
+    language: text/javascript
+order: 12000

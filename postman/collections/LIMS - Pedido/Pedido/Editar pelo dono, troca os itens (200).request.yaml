@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{solicitanteId}}"
+body:
+  type: text
+  content: |-
+    {
+      "tipoPedido": "EQUIPAMENTO",
+      "prioridade": "URGENTE",
+      "descricao": "Pedido de equipamento (Postman)",
+      "itens": [
+        {
+          "idEquipamento": {{equipamentoId}},
+          "quantidade": 4
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Lista de itens substituída", () => pm.expect(pm.response.json().itens.length).to.eql(1));
+    language: text/javascript
+order: 21000

@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos?status=PENDENTE"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Só PENDENTE", () => pm.response.json().forEach(p => pm.expect(p.status).to.eql("PENDENTE")));
+    language: text/javascript
+order: 15000
