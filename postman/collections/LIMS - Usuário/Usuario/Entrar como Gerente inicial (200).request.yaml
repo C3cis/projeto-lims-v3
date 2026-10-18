@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "cecilia.dev@cbpf.com",
+      "senha": "123devtester"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Entrou como Gerente", () => pm.expect(pm.response.json().nomePerfil).to.eql("Gerente"));
+      pm.collectionVariables.set("gerenteId", pm.response.json().id);
+    language: text/javascript
+order: 10

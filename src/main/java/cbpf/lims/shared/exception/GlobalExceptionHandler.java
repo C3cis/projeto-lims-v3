@@ -38,6 +38,18 @@ public class GlobalExceptionHandler {
         return new ErroResposta(ex.getMessage());
     }
 
+    @ExceptionHandler(AcessoNegadoException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErroResposta tratarAcessoNegado(AcessoNegadoException ex) {
+        return new ErroResposta(ex.getMessage());
+    }
+
+    @ExceptionHandler(RequisicaoInvalidaException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErroResposta tratarRequisicaoInvalida(RequisicaoInvalidaException ex) {
+        return new ErroResposta(ex.getMessage());
+    }
+
     // Bean Validation (@Valid): junta as mensagens dos campos inválidos
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)

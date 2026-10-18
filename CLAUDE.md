@@ -32,6 +32,7 @@ Fontes da verdade: briefing (seção "Atualizações de 18/10/2026" vale mais), 
 - `PhysicalNamingStrategyStandardImpl` é obrigatório (mantém `NUMERO_SERIE_09` como está).
 - Ordem dos annotation processors no pom: Lombok, lombok-mapstruct-binding, mapstruct-processor, configuration-processor.
 - Mudança de estrutura do banco vai para script em `docs/sql/` e é aplicada à mão.
+- Só o Maven compila (`java.autobuild.enabled: false` no VS Code): o compilador do editor gera construtores do Lombok inválidos no Java 25 e derrubava a aplicação. Depois de editar, `./mvnw compile` faz o DevTools reiniciar.
 
 ## Pacotes
 
@@ -49,7 +50,7 @@ postman/collections/   uma coleção por domínio, no formato local do Postman (
 ```
 
 - Controller só chama o Service do próprio domínio. Service de outro domínio é chamado via Service, nunca via Repository.
-- `shared` não depende de domínio. Sem dependência circular: se A chama B, B não chama A (ProjetoService não chama EquipamentoService; EquipamentoUnidadeService não chama EquipamentoService; PerfilService não chama UsuarioService).
+- `shared` não depende de domínio, com uma exceção decidida: `shared/seguranca` usa `UsuarioService` e `NivelAcesso`. Sem dependência circular: se A chama B, B não chama A (ProjetoService não chama EquipamentoService; EquipamentoUnidadeService não chama EquipamentoService; PerfilService não chama UsuarioService).
 - Rotas: `GET /api/{recurso}` = lista completa (`*Item`); `GET /api/{recurso}/select` = `SelectItem`.
 
 ## Banco e chaves estrangeiras
@@ -72,9 +73,14 @@ postman/collections/   uma coleção por domínio, no formato local do Postman (
 ## Decisões registradas
 
 - `NivelAcesso` é enum (OPERADOR, TECNICO, GERENTE, SOLICITANTE) e guarda a lista de limitações de cada nível.
-- Rotas de Perfil e Usuário não exigem `X-Usuario-Id` por enquanto.
+- Só o Gerente cadastra, edita, muda o status e exclui usuário (`POST`, `PUT`, `PATCH /status` e `DELETE` de `/api/usuarios` com `@PermitePerfis(GERENTE)`). Consultas, login e as rotas de Perfil seguem abertas por enquanto.
+- Gerente inicial de desenvolvimento: `docs/sql/03_gerente_inicial.sql` (cecilia.dev@cbpf.com, senha só como hash BCrypt), aplicado depois dos perfis.
 - Perfis iniciais: `docs/sql/02_perfis_iniciais.sql` (INSERT IGNORE, aplicado à mão).
 - Datas de criação via `@CreationTimestamp(source = SourceType.DB)`.
+- Segurança: `@PermitePerfis(...)` no método do Controller; o `PerfilInterceptor` lê o `X-Usuario-Id` (ausente ou não numérico = 400; usuário inexistente ou não ATIVO = 403; perfil fora da lista = 403) e guarda o ID em `UsuarioAtual` (`@RequestScope`) para a auditoria.
+- GERENTE é o administrador: passa em qualquer rota com `@PermitePerfis`.
+- Fornecedor, Localização e Projeto: escrita por Operador ou Gerente; sem DELETE (são referenciados).
+- Login responde 401 (`CredenciaisInvalidasException`); `/api/usuarios/select` lista só ATIVOS.
 
 ## Ciclo por entidade
 

@@ -3,6 +3,7 @@ url: "{{baseUrl}}/api/usuarios"
 method: POST
 headers:
   Content-Type: application/json
+  X-Usuario-Id: "{{gerenteId}}"
 body:
   type: text
   content: |-

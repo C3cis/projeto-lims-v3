@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios/{{idUsuarioTeste}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{operadorId}}"
+body:
+  type: text
+  content: |-
+    {
+      "status": "INATIVO"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 403", () => pm.response.to.have.status(403));
+      pm.test("Erro no formato {erro}", () => pm.expect(pm.response.json()).to.have.property("erro"));
+    language: text/javascript
+order: 16500

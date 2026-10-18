@@ -1,6 +1,8 @@
 $kind: http-request
 url: "{{baseUrl}}/api/usuarios/{{idUsuarioTeste}}"
 method: DELETE
+headers:
+  X-Usuario-Id: "{{gerenteId}}"
 scripts:
   - type: afterResponse
     code: |-

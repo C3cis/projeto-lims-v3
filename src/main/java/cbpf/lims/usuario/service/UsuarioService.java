@@ -1,6 +1,7 @@
 package cbpf.lims.usuario.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,7 @@ import cbpf.lims.usuario.dto.response.UsuarioDetalhe;
 import cbpf.lims.usuario.dto.response.UsuarioLogado;
 import cbpf.lims.usuario.entity.Perfil;
 import cbpf.lims.usuario.entity.Usuario;
+import cbpf.lims.usuario.enums.NivelAcesso;
 import cbpf.lims.usuario.enums.StatusUsuario;
 import cbpf.lims.usuario.mapper.UsuarioMapper;
 import cbpf.lims.usuario.repository.UsuarioRepository;
@@ -113,6 +115,14 @@ public class UsuarioService {
             throw new CredenciaisInvalidasException("Usuário sem acesso ativo");
         }
         return usuarioMapper.toLogado(usuario);
+    }
+
+    // Usado pela verificação de perfil (shared/seguranca): vazio se o usuário não existir ou não estiver ATIVO
+    @Transactional(readOnly = true)
+    public Optional<NivelAcesso> buscarNivelAcessoSeAtivo(Integer id) {
+        return usuarioRepository.findById(id)
+                .filter(usuario -> usuario.getStatus() == StatusUsuario.ATIVO)
+                .map(usuario -> usuario.getPerfil().getNivelAcesso());
     }
 
     private Usuario buscarEntidade(Integer id) {

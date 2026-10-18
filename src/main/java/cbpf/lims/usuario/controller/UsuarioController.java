@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import cbpf.lims.shared.dto.SelectItem;
+import cbpf.lims.shared.seguranca.PermitePerfis;
 import cbpf.lims.usuario.dto.list.UsuarioItem;
 import cbpf.lims.usuario.dto.request.Login;
 import cbpf.lims.usuario.dto.request.UsuarioCreate;
@@ -24,6 +25,7 @@ import cbpf.lims.usuario.dto.request.UsuarioUpdate;
 import cbpf.lims.usuario.dto.response.UsuarioContagem;
 import cbpf.lims.usuario.dto.response.UsuarioDetalhe;
 import cbpf.lims.usuario.dto.response.UsuarioLogado;
+import cbpf.lims.usuario.enums.NivelAcesso;
 import cbpf.lims.usuario.enums.StatusUsuario;
 import cbpf.lims.usuario.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,7 +43,8 @@ public class UsuarioController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Criar usuário (404 se o perfil não existir, 409 se o e-mail já existir)")
+    @PermitePerfis(NivelAcesso.GERENTE)
+    @Operation(summary = "Criar usuário, só Gerente (404 se o perfil não existir, 409 se o e-mail já existir)")
     public UsuarioDetalhe criar(@RequestBody @Valid UsuarioCreate dto) {
         return usuarioService.criar(dto);
     }
@@ -80,20 +83,23 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Atualizar usuário (senha nula mantém a atual)")
+    @PermitePerfis(NivelAcesso.GERENTE)
+    @Operation(summary = "Atualizar usuário, só Gerente (senha nula mantém a atual)")
     public UsuarioDetalhe atualizar(@PathVariable Integer id, @RequestBody @Valid UsuarioUpdate dto) {
         return usuarioService.atualizar(id, dto);
     }
 
     @PatchMapping("/{id}/status")
-    @Operation(summary = "Alterar status (ATIVO, FERIAS ou INATIVO)")
+    @PermitePerfis(NivelAcesso.GERENTE)
+    @Operation(summary = "Alterar status (ATIVO, FERIAS ou INATIVO), só Gerente")
     public UsuarioDetalhe alterarStatus(@PathVariable Integer id, @RequestBody @Valid UsuarioStatus dto) {
         return usuarioService.alterarStatus(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Excluir usuário")
+    @PermitePerfis(NivelAcesso.GERENTE)
+    @Operation(summary = "Excluir usuário, só Gerente")
     public void excluir(@PathVariable Integer id) {
         usuarioService.excluir(id);
     }
