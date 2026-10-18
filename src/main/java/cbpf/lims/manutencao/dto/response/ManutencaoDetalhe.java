@@ -1,5 +1,8 @@
 package cbpf.lims.manutencao.dto.response;
 
+import cbpf.lims.manutencao.enums.StatusManutencao;
+import cbpf.lims.manutencao.enums.TipoManutencao;
+import cbpf.lims.shared.enums.Prioridade;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -10,9 +13,9 @@ public record ManutencaoDetalhe(
         String nomeModelo,
         Integer idUsuarioResponsavel,
         String nomeResponsavel,
-        String tipo,
-        String prioridade,
-        String status,
+        TipoManutencao tipo,
+        Prioridade prioridade,
+        StatusManutencao status,
         String descricao,
         String notasTecnicas,
         LocalDateTime dataInicio,
@@ -22,4 +25,3 @@ public record ManutencaoDetalhe(
         String criadoPor,
         LocalDateTime dataAtualizacao,
         String atualizadoPor) {}
-        

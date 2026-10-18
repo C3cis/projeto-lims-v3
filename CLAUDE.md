@@ -83,6 +83,9 @@ postman/collections/   uma coleção por domínio, no formato local do Postman (
 - Projeto: datas opcionais; se as duas vierem, fim antes do início = 400. Vínculo com unidades só no cadastro e no disparo do equipamento (`idProjeto`); consulta em `GET /api/projetos/{id}/unidades`.
 - Equipamento: cadastrar o modelo cria de 1 a 50 unidades na mesma transação (`EquipamentoService` orquestra; `EquipamentoUnidadeService` cria e gera o número de série com o `GeradorNumeroSerie`; `ProjetoService` vincula). Escritas de modelo e unidade: Operador ou Gerente. Disparo em modelo INATIVO = 409. Select de modelos só ATIVOS.
 - Tabela geral (`GET /api/equipamentos`): uma linha por unidade, filtros nome, fabricante, tipo e status da unidade; mostra unidades de modelos inativos.
+- Manutenção (lims_manutencao, só IDs de unidade e usuários): abrir (Técnico) grava `dataInicio` e passa a unidade para EM_MANUTENCAO; `PATCH .../iniciar` (Técnico) leva ABERTA a EM_ANDAMENTO; encerrar (Operador, com notas) e cancelar (Técnico) valem para ABERTA/EM_ANDAMENTO (senão 409), gravam `dataFim` e devolvem a unidade para DISPONIVEL. Unidade EM_MANUTENCAO ou RECICLADA não recebe chamado (409). Responsável precisa existir (404) e estar ATIVO (409). PUT vale em qualquer status.
+- Filtros de manutenção (`?filtro=`): total, urgentes (URGENTE ainda em aberto), andamento (EM_ANDAMENTO), proximos (preventiva nos próximos 30 dias, qualquer status). Mesma regra em `/preventivas/proximas` e `/contagem`.
+- Listagens que mostram dados de outros domínios buscam tudo de uma vez (`EquipamentoUnidadeService.buscarResumos`, `UsuarioService.buscarNomesParaExibicao`), nunca uma chamada por linha.
 - Auditoria: `idUsuarioCriacao`/`idUsuarioAtualizacao` vêm do `UsuarioAtual`; o nome sai de `UsuarioService.buscarNomeParaAuditoria` ("Edição por Ex-Funcionário" se o usuário foi excluído).
 - Login responde 401 (`CredenciaisInvalidasException`); `/api/usuarios/select` lista só ATIVOS.
 

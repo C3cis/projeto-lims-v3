@@ -1,7 +1,11 @@
 package cbpf.lims.equipamento.service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -85,6 +89,22 @@ public class EquipamentoUnidadeService {
         unidade.setStatus(dto.status());
         unidade.setIdUsuarioAtualizacao(usuarioAtual.getId());
         return montarDetalhe(unidadeRepository.saveAndFlush(unidade));
+    }
+
+    // Usado por outros domínios (Manutenção), dentro da transação de quem chama
+    @Transactional
+    public void alterarStatus(Integer id, StatusUnidade status) {
+        EquipamentoUnidade unidade = unidadeRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Unidade não encontrada"));
+        unidade.setStatus(status);
+        unidade.setIdUsuarioAtualizacao(usuarioAtual.getId());
+    }
+
+    // Número de série e modelo de várias unidades numa consulta só (listagens de outros domínios)
+    @Transactional(readOnly = true)
+    public Map<Integer, UnidadeItem> buscarResumos(Collection<Integer> ids) {
+        return unidadeMapper.toItens(unidadeRepository.findByIdIn(ids)).stream()
+                .collect(Collectors.toMap(UnidadeItem::id, Function.identity()));
     }
 
     private UnidadeDetalhe montarDetalhe(EquipamentoUnidade unidade) {

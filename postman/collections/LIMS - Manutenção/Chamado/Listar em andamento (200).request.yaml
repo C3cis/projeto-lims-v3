@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/manutencoes?filtro=andamento"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Só EM_ANDAMENTO", () => pm.response.json().forEach(c => pm.expect(c.status).to.eql("EM_ANDAMENTO")));
+    language: text/javascript
+order: 17000

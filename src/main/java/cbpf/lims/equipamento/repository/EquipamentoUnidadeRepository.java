@@ -1,5 +1,6 @@
 package cbpf.lims.equipamento.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,4 +34,7 @@ public interface EquipamentoUnidadeRepository extends JpaRepository<EquipamentoU
     Optional<EquipamentoUnidade> findComDetalhesById(Integer id);
 
     long countByEquipamentoId(Integer idEquipamento);
+
+    @EntityGraph(attributePaths = {"equipamento", "localizacao"})
+    List<EquipamentoUnidade> findByIdIn(Collection<Integer> ids);
 }

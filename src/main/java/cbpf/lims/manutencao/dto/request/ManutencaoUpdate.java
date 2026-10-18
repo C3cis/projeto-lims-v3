@@ -1,13 +1,13 @@
 package cbpf.lims.manutencao.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import cbpf.lims.manutencao.enums.TipoManutencao;
+import cbpf.lims.shared.enums.Prioridade;
 import java.time.LocalDate;
+import jakarta.validation.constraints.NotNull;
 
 public record ManutencaoUpdate(
         Integer idUsuarioResponsavel,
-        @NotBlank @Size(max = 30) String tipo,
-        @NotBlank @Size(max = 20) String prioridade,
+        @NotNull TipoManutencao tipo,
+        @NotNull Prioridade prioridade,
         String descricao,
         LocalDate dataProximaPreventiva) {}
-        

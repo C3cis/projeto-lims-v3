@@ -1,7 +1,11 @@
 package cbpf.lims.usuario.service;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -137,6 +141,16 @@ public class UsuarioService {
         return usuarioRepository.findById(id)
                 .map(Usuario::getNome)
                 .orElse(EX_FUNCIONARIO);
+    }
+
+    // Nomes de vários usuários numa consulta só (listagens de outros domínios); excluído = ex-funcionário
+    @Transactional(readOnly = true)
+    public Map<Integer, String> buscarNomesParaExibicao(Collection<Integer> ids) {
+        List<Integer> idsValidos = ids.stream().filter(Objects::nonNull).distinct().toList();
+        Map<Integer, String> nomes = usuarioRepository.findAllById(idsValidos).stream()
+                .collect(Collectors.toMap(Usuario::getId, Usuario::getNome));
+        idsValidos.forEach(id -> nomes.putIfAbsent(id, EX_FUNCIONARIO));
+        return nomes;
     }
 
     private Usuario buscarEntidade(Integer id) {
