@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nome": "",
+      "email": "nao-e-email",
+      "senha": "123",
+      "idPerfil": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 400", () => pm.response.to.have.status(400));
+      pm.test("Erro no formato {erro}", () => pm.expect(pm.response.json()).to.have.property("erro"));
+    language: text/javascript
+order: 4000

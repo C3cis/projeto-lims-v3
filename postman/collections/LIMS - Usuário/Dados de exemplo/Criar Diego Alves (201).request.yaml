@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nome": "Diego Alves",
+      "email": "diego.alves@cbpf.br",
+      "senha": "senha1234",
+      "idPerfil": 4
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("diegoId", pm.response.json().id);
+    language: text/javascript
+order: 4000

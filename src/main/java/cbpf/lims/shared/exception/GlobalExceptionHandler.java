@@ -32,6 +32,12 @@ public class GlobalExceptionHandler {
         return new ErroResposta(ex.getMessage());
     }
 
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErroResposta tratarCredenciaisInvalidas(CredenciaisInvalidasException ex) {
+        return new ErroResposta(ex.getMessage());
+    }
+
     // Bean Validation (@Valid): junta as mensagens dos campos inválidos
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)

@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios/{{idUsuarioTeste}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nome": "Usuário Postman Editado",
+      "email": "postman@cbpf.br",
+      "idPerfil": 4,
+      "senha": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 14000

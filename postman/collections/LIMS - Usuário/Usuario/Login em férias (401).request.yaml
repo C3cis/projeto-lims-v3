@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "postman@cbpf.br",
+      "senha": "senha1234"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 401", () => pm.response.to.have.status(401));
+      pm.test("Erro no formato {erro}", () => pm.expect(pm.response.json()).to.have.property("erro"));
+    language: text/javascript
+order: 18000

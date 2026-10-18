@@ -1,6 +1,12 @@
 $kind: collection
-description: "Domínio usuário: Perfil (Usuário entra na sequência). Rodar a pasta Perfil em ordem no Collection Runner."
+description: "Domínio usuário: pastas Perfil, Usuario e Dados de exemplo. Rode cada pasta em ordem no Collection Runner."
 variables:
   baseUrl: http://localhost:8080
   usuarioId: ""
   perfilId: ""
+  idUsuarioTeste: ""
+  anaId: ""
+  brunoId: ""
+  carlaId: ""
+  diegoId: ""
+  elisaId: ""

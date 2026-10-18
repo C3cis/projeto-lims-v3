@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "postman@cbpf.br",
+      "senha": "senha1234"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 15000
