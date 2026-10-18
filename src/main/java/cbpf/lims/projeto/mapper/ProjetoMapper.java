@@ -10,7 +10,9 @@ import cbpf.lims.projeto.dto.list.ProjetoItem;
 import cbpf.lims.projeto.dto.request.ProjetoCreate;
 import cbpf.lims.projeto.dto.request.ProjetoUpdate;
 import cbpf.lims.projeto.dto.response.ProjetoDetalhe;
+import cbpf.lims.projeto.dto.response.ProjetoUnidade;
 import cbpf.lims.projeto.entity.Projeto;
+import cbpf.lims.projeto.entity.ProjetoEquipamento;
 import cbpf.lims.shared.dto.SelectItem;
 
 @Mapper(componentModel = "spring")
@@ -32,4 +34,12 @@ public interface ProjetoMapper {
     List<SelectItem> toSelectItens(List<Projeto> projetos);
 
     SelectItem toSelectItem(Projeto projeto);
+
+    @Mapping(target = "idVinculo", source = "id")
+    @Mapping(target = "idUnidade", source = "unidade.id")
+    @Mapping(target = "numeroSerie", source = "unidade.numeroSerie")
+    @Mapping(target = "nomeModelo", source = "unidade.equipamento.nome")
+    ProjetoUnidade toUnidade(ProjetoEquipamento vinculo);
+
+    List<ProjetoUnidade> toUnidades(List<ProjetoEquipamento> vinculos);
 }

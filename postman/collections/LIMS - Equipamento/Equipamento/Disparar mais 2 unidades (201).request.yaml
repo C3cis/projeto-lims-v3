@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/equipamentos/{{equipamentoId}}/unidades/disparo"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{operadorId}}"
+body:
+  type: text
+  content: |-
+    {
+      "quantidade": 2
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      pm.test("Criou 2 unidades", () => pm.expect(pm.response.json().length).to.eql(2));
+      pm.test("Número de série no formato XX-AANN", () => pm.response.json().forEach(u => pm.expect(u.numeroSerie).to.match(/^[A-Z0-9]{2}-\d{4,}$/)));
+    language: text/javascript
+order: 17000

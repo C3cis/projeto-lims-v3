@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/unidades/{{unidadeId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{operadorId}}"
+body:
+  type: text
+  content: |-
+    {
+      "idLocalizacao": {{localizacaoId}},
+      "dataAquisicao": "2026-09-15",
+      "status": "EM_USO"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Fica EM_USO", () => pm.expect(pm.response.json().status).to.eql("EM_USO"));
+    language: text/javascript
+order: 3000

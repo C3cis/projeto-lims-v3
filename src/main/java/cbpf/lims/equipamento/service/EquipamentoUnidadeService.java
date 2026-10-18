@@ -1,0 +1,100 @@
+package cbpf.lims.equipamento.service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import cbpf.lims.equipamento.component.GeradorNumeroSerie;
+import cbpf.lims.equipamento.dto.list.EquipamentoItem;
+import cbpf.lims.equipamento.dto.list.UnidadeItem;
+import cbpf.lims.equipamento.dto.request.UnidadeUpdate;
+import cbpf.lims.equipamento.dto.response.UnidadeDetalhe;
+import cbpf.lims.equipamento.entity.EquipamentoModelo;
+import cbpf.lims.equipamento.entity.EquipamentoUnidade;
+import cbpf.lims.equipamento.entity.Localizacao;
+import cbpf.lims.equipamento.enums.StatusUnidade;
+import cbpf.lims.equipamento.mapper.EquipamentoUnidadeMapper;
+import cbpf.lims.equipamento.repository.EquipamentoUnidadeRepository;
+import cbpf.lims.shared.exception.RecursoNaoEncontradoException;
+import cbpf.lims.shared.seguranca.UsuarioAtual;
+import cbpf.lims.usuario.service.UsuarioService;
+import lombok.RequiredArgsConstructor;
+
+// Dono de EQUIPAMENTO_UNIDADE_09. Não chama o EquipamentoService (quem chama é ele).
+@Service
+@RequiredArgsConstructor
+public class EquipamentoUnidadeService {
+
+    private final EquipamentoUnidadeRepository unidadeRepository;
+    private final EquipamentoUnidadeMapper unidadeMapper;
+    private final GeradorNumeroSerie geradorNumeroSerie;
+    private final LocalizacaoService localizacaoService;
+    private final UsuarioService usuarioService;
+    private final UsuarioAtual usuarioAtual;
+
+    // Chamado pelo EquipamentoService no cadastro e no disparo, dentro da transação dele:
+    // se uma unidade falhar, nenhuma fica salva
+    @Transactional
+    public List<EquipamentoUnidade> criarUnidades(EquipamentoModelo modelo, int quantidade) {
+        List<EquipamentoUnidade> criadas = new ArrayList<>(quantidade);
+        for (int i = 0; i < quantidade; i++) {
+            EquipamentoUnidade unidade = new EquipamentoUnidade();
+            unidade.setEquipamento(modelo);
+            unidade.setStatus(StatusUnidade.DISPONIVEL);
+            unidade.setIdUsuarioCriacao(usuarioAtual.getId());
+            // Com IDENTITY o INSERT acontece no save: a partir daqui o ID e a data de criação existem
+            unidadeRepository.save(unidade);
+            unidade.setNumeroSerie(geradorNumeroSerie.gerar(
+                    modelo.getNome(), unidade.getDataCriacao().getYear(), unidade.getId()));
+            criadas.add(unidade);
+        }
+        return criadas;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EquipamentoItem> listarTabelaGeral(String nome, String fabricante, String tipo, StatusUnidade status) {
+        return unidadeMapper.toEquipamentoItens(unidadeRepository.buscarTabelaGeral(nome, fabricante, tipo, status));
+    }
+
+    @Transactional(readOnly = true)
+    public List<UnidadeItem> listarPorModelo(Integer idModelo) {
+        return unidadeMapper.toItens(unidadeRepository.findByEquipamentoIdOrderByIdAsc(idModelo));
+    }
+
+    @Transactional(readOnly = true)
+    public long contarPorModelo(Integer idModelo) {
+        return unidadeRepository.countByEquipamentoId(idModelo);
+    }
+
+    @Transactional(readOnly = true)
+    public UnidadeDetalhe buscarPorId(Integer id) {
+        return montarDetalhe(buscarComDetalhes(id));
+    }
+
+    // Localização nula tira a unidade do setor
+    @Transactional
+    public UnidadeDetalhe atualizar(Integer id, UnidadeUpdate dto) {
+        EquipamentoUnidade unidade = buscarComDetalhes(id);
+        Localizacao localizacao = dto.idLocalizacao() == null
+                ? null
+                : localizacaoService.buscarEntidade(dto.idLocalizacao());
+        unidade.setLocalizacao(localizacao);
+        unidade.setDataAquisicao(dto.dataAquisicao());
+        unidade.setStatus(dto.status());
+        unidade.setIdUsuarioAtualizacao(usuarioAtual.getId());
+        return montarDetalhe(unidadeRepository.saveAndFlush(unidade));
+    }
+
+    private UnidadeDetalhe montarDetalhe(EquipamentoUnidade unidade) {
+        return unidadeMapper.toDetalhe(unidade,
+                usuarioService.buscarNomeParaAuditoria(unidade.getIdUsuarioCriacao()),
+                usuarioService.buscarNomeParaAuditoria(unidade.getIdUsuarioAtualizacao()));
+    }
+
+    private EquipamentoUnidade buscarComDetalhes(Integer id) {
+        return unidadeRepository.findComDetalhesById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Unidade não encontrada"));
+    }
+}

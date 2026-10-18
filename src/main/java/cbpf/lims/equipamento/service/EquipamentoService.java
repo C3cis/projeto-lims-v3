@@ -1,0 +1,152 @@
+package cbpf.lims.equipamento.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import cbpf.lims.equipamento.dto.list.EquipamentoItem;
+import cbpf.lims.equipamento.dto.list.UnidadeItem;
+import cbpf.lims.equipamento.dto.request.EquipamentoCreate;
+import cbpf.lims.equipamento.dto.request.EquipamentoDisparo;
+import cbpf.lims.equipamento.dto.request.EquipamentoUpdate;
+import cbpf.lims.equipamento.dto.response.EquipamentoContagem;
+import cbpf.lims.equipamento.dto.response.EquipamentoDetalhe;
+import cbpf.lims.equipamento.entity.EquipamentoModelo;
+import cbpf.lims.equipamento.entity.EquipamentoUnidade;
+import cbpf.lims.equipamento.entity.Fornecedor;
+import cbpf.lims.equipamento.enums.StatusEquipamento;
+import cbpf.lims.equipamento.enums.StatusUnidade;
+import cbpf.lims.equipamento.mapper.EquipamentoMapper;
+import cbpf.lims.equipamento.mapper.EquipamentoUnidadeMapper;
+import cbpf.lims.equipamento.repository.EquipamentoRepository;
+import cbpf.lims.projeto.service.ProjetoService;
+import cbpf.lims.shared.dto.SelectItem;
+import cbpf.lims.shared.exception.RecursoNaoEncontradoException;
+import cbpf.lims.shared.exception.RegraDeNegocioException;
+import cbpf.lims.shared.seguranca.UsuarioAtual;
+import cbpf.lims.usuario.service.UsuarioService;
+import lombok.RequiredArgsConstructor;
+
+// Dono de EQUIPAMENTO_MODELO_07 e orquestrador do cadastro e do disparo das unidades
+@Service
+@RequiredArgsConstructor
+public class EquipamentoService {
+
+    private final EquipamentoRepository equipamentoRepository;
+    private final EquipamentoMapper equipamentoMapper;
+    private final EquipamentoUnidadeMapper unidadeMapper;
+    private final EquipamentoUnidadeService unidadeService;
+    private final FornecedorService fornecedorService;
+    private final ProjetoService projetoService;
+    private final UsuarioService usuarioService;
+    private final UsuarioAtual usuarioAtual;
+
+    // Uma transação só: modelo, N unidades com número de série e vínculos com o projeto
+    @Transactional
+    public EquipamentoDetalhe criar(EquipamentoCreate dto) {
+        Fornecedor fornecedor = buscarFornecedor(dto.idFornecedor());
+        verificarProjeto(dto.idProjeto());
+
+        EquipamentoModelo modelo = equipamentoMapper.toEntity(dto);
+        modelo.setFornecedor(fornecedor);
+        modelo.setStatus(StatusEquipamento.ATIVO);
+        modelo.setIdUsuarioCriacao(usuarioAtual.getId());
+        equipamentoRepository.save(modelo);
+
+        gerarUnidades(modelo, dto.quantidade(), dto.idProjeto());
+        return montarDetalhe(modelo);
+    }
+
+    // Acrescenta unidades a um modelo existente (409 se o modelo estiver inativo)
+    @Transactional
+    public List<UnidadeItem> disparar(Integer id, EquipamentoDisparo dto) {
+        EquipamentoModelo modelo = buscarEntidade(id);
+        if (modelo.getStatus() == StatusEquipamento.INATIVO) {
+            throw new RegraDeNegocioException("Modelo inativo não recebe novas unidades");
+        }
+        verificarProjeto(dto.idProjeto());
+        return unidadeMapper.toItens(gerarUnidades(modelo, dto.quantidade(), dto.idProjeto()));
+    }
+
+    @Transactional(readOnly = true)
+    public List<EquipamentoItem> listar(String nome, String fabricante, String tipo, StatusUnidade status) {
+        return unidadeService.listarTabelaGeral(nome, fabricante, tipo, status);
+    }
+
+    // Select de modelos (por exemplo, itens de pedido): só os ATIVOS
+    @Transactional(readOnly = true)
+    public List<SelectItem> listarSelect() {
+        return equipamentoMapper.toSelectItens(equipamentoRepository.findByStatusOrderByNomeAsc(StatusEquipamento.ATIVO));
+    }
+
+    @Transactional(readOnly = true)
+    public EquipamentoDetalhe buscarPorId(Integer id) {
+        return montarDetalhe(buscarEntidade(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<UnidadeItem> listarUnidades(Integer id) {
+        buscarEntidade(id);
+        return unidadeService.listarPorModelo(id);
+    }
+
+    @Transactional(readOnly = true)
+    public EquipamentoContagem contar() {
+        return new EquipamentoContagem(
+                equipamentoRepository.count(),
+                equipamentoRepository.countByStatus(StatusEquipamento.ATIVO),
+                equipamentoRepository.countByStatus(StatusEquipamento.INATIVO));
+    }
+
+    @Transactional
+    public EquipamentoDetalhe atualizar(Integer id, EquipamentoUpdate dto) {
+        EquipamentoModelo modelo = buscarEntidade(id);
+        Fornecedor fornecedor = buscarFornecedor(dto.idFornecedor());
+        equipamentoMapper.atualizar(dto, modelo);
+        modelo.setFornecedor(fornecedor);
+        modelo.setIdUsuarioAtualizacao(usuarioAtual.getId());
+        // saveAndFlush grava agora, para a resposta já trazer a DATA_ATUALIZACAO_07 do banco
+        return montarDetalhe(equipamentoRepository.saveAndFlush(modelo));
+    }
+
+    // Inativa sem apagar: as unidades continuam no banco
+    @Transactional
+    public EquipamentoDetalhe inativar(Integer id) {
+        EquipamentoModelo modelo = buscarEntidade(id);
+        modelo.setStatus(StatusEquipamento.INATIVO);
+        modelo.setIdUsuarioAtualizacao(usuarioAtual.getId());
+        return montarDetalhe(equipamentoRepository.saveAndFlush(modelo));
+    }
+
+    private List<EquipamentoUnidade> gerarUnidades(EquipamentoModelo modelo, int quantidade, Integer idProjeto) {
+        List<EquipamentoUnidade> unidades = unidadeService.criarUnidades(modelo, quantidade);
+        if (idProjeto != null) {
+            projetoService.vincularUnidades(idProjeto, unidades);
+        }
+        return unidades;
+    }
+
+    // Confere o projeto antes de criar qualquer unidade (404 se não existir)
+    private void verificarProjeto(Integer idProjeto) {
+        if (idProjeto != null) {
+            projetoService.verificarExistencia(idProjeto);
+        }
+    }
+
+    private Fornecedor buscarFornecedor(Integer idFornecedor) {
+        return idFornecedor == null ? null : fornecedorService.buscarEntidade(idFornecedor);
+    }
+
+    private EquipamentoDetalhe montarDetalhe(EquipamentoModelo modelo) {
+        return equipamentoMapper.toDetalhe(modelo,
+                unidadeService.contarPorModelo(modelo.getId()),
+                usuarioService.buscarNomeParaAuditoria(modelo.getIdUsuarioCriacao()),
+                usuarioService.buscarNomeParaAuditoria(modelo.getIdUsuarioAtualizacao()));
+    }
+
+    private EquipamentoModelo buscarEntidade(Integer id) {
+        return equipamentoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Equipamento não encontrado"));
+    }
+}

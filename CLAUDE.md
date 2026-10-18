@@ -80,7 +80,10 @@ postman/collections/   uma coleção por domínio, no formato local do Postman (
 - Segurança: `@PermitePerfis(...)` no método do Controller; o `PerfilInterceptor` lê o `X-Usuario-Id` (ausente ou não numérico = 400; usuário inexistente ou não ATIVO = 403; perfil fora da lista = 403) e guarda o ID em `UsuarioAtual` (`@RequestScope`) para a auditoria.
 - GERENTE é o administrador: passa em qualquer rota com `@PermitePerfis`.
 - Fornecedor, Localização e Projeto: escrita por Operador ou Gerente; sem DELETE (são referenciados).
-- Projeto: datas opcionais; se as duas vierem, fim antes do início = 400. `totalUnidades` por SQL nativo em `PROJETO_EQUIPAMENTO_10` até a entidade do vínculo existir (Semana 3).
+- Projeto: datas opcionais; se as duas vierem, fim antes do início = 400. Vínculo com unidades só no cadastro e no disparo do equipamento (`idProjeto`); consulta em `GET /api/projetos/{id}/unidades`.
+- Equipamento: cadastrar o modelo cria de 1 a 50 unidades na mesma transação (`EquipamentoService` orquestra; `EquipamentoUnidadeService` cria e gera o número de série com o `GeradorNumeroSerie`; `ProjetoService` vincula). Escritas de modelo e unidade: Operador ou Gerente. Disparo em modelo INATIVO = 409. Select de modelos só ATIVOS.
+- Tabela geral (`GET /api/equipamentos`): uma linha por unidade, filtros nome, fabricante, tipo e status da unidade; mostra unidades de modelos inativos.
+- Auditoria: `idUsuarioCriacao`/`idUsuarioAtualizacao` vêm do `UsuarioAtual`; o nome sai de `UsuarioService.buscarNomeParaAuditoria` ("Edição por Ex-Funcionário" se o usuário foi excluído).
 - Login responde 401 (`CredenciaisInvalidasException`); `/api/usuarios/select` lista só ATIVOS.
 
 ## Ciclo por entidade

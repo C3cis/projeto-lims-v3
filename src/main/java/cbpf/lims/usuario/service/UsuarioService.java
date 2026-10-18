@@ -31,6 +31,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UsuarioService {
 
+    // Texto exibido na auditoria quando o usuário que fez a ação foi excluído
+    public static final String EX_FUNCIONARIO = "Edição por Ex-Funcionário";
+
     private final UsuarioRepository usuarioRepository;
     private final UsuarioMapper usuarioMapper;
     private final PerfilService perfilService;
@@ -123,6 +126,17 @@ public class UsuarioService {
         return usuarioRepository.findById(id)
                 .filter(usuario -> usuario.getStatus() == StatusUsuario.ATIVO)
                 .map(usuario -> usuario.getPerfil().getNivelAcesso());
+    }
+
+    // Auditoria de outros domínios (que guardam só o ID): nulo se não houver ID; ex-funcionário se o usuário foi excluído
+    @Transactional(readOnly = true)
+    public String buscarNomeParaAuditoria(Integer id) {
+        if (id == null) {
+            return null;
+        }
+        return usuarioRepository.findById(id)
+                .map(Usuario::getNome)
+                .orElse(EX_FUNCIONARIO);
     }
 
     private Usuario buscarEntidade(Integer id) {

@@ -16,6 +16,7 @@ import cbpf.lims.projeto.dto.list.ProjetoItem;
 import cbpf.lims.projeto.dto.request.ProjetoCreate;
 import cbpf.lims.projeto.dto.request.ProjetoUpdate;
 import cbpf.lims.projeto.dto.response.ProjetoDetalhe;
+import cbpf.lims.projeto.dto.response.ProjetoUnidade;
 import cbpf.lims.projeto.service.ProjetoService;
 import cbpf.lims.shared.dto.SelectItem;
 import cbpf.lims.shared.seguranca.PermitePerfis;
@@ -57,6 +58,12 @@ public class ProjetoController {
     @Operation(summary = "Consultar projeto por ID")
     public ProjetoDetalhe buscarPorId(@PathVariable Integer id) {
         return projetoService.buscarPorId(id);
+    }
+
+    @GetMapping("/{id}/unidades")
+    @Operation(summary = "Listar as unidades vinculadas ao projeto")
+    public List<ProjetoUnidade> listarUnidades(@PathVariable Integer id) {
+        return projetoService.listarUnidades(id);
     }
 
     @PutMapping("/{id}")

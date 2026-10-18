@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/equipamentos/{{equipamentoId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{gerenteId}}"
+body:
+  type: text
+  content: |-
+    {
+      "nome": "Equipamento Postman",
+      "modelo": "EP-200",
+      "fabricante": "Fabricante Postman",
+      "tipo": "Teste",
+      "descricao": "Criado pela coleção",
+      "idFornecedor": {{fornecedorId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Registra quem editou", () => pm.expect(pm.response.json().atualizadoPor).to.be.a("string"));
+    language: text/javascript
+order: 15000

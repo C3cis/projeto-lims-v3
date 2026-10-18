@@ -1,12 +1,10 @@
 package cbpf.lims.equipamento.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import cbpf.lims.equipamento.enums.StatusUnidade;
 import java.time.LocalDate;
+import jakarta.validation.constraints.NotNull;
 
-// status vira enum quando os valores forem definidos
 public record UnidadeUpdate(
         Integer idLocalizacao,
         LocalDate dataAquisicao,
-        @NotBlank @Size(max = 30) String status) {}
-        
+        @NotNull StatusUnidade status) {}

@@ -8,24 +8,30 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import cbpf.lims.equipamento.entity.EquipamentoUnidade;
 import cbpf.lims.projeto.dto.list.ProjetoItem;
 import cbpf.lims.projeto.dto.request.ProjetoCreate;
 import cbpf.lims.projeto.dto.request.ProjetoUpdate;
 import cbpf.lims.projeto.dto.response.ProjetoDetalhe;
+import cbpf.lims.projeto.dto.response.ProjetoUnidade;
 import cbpf.lims.projeto.entity.Projeto;
+import cbpf.lims.projeto.entity.ProjetoEquipamento;
 import cbpf.lims.projeto.mapper.ProjetoMapper;
+import cbpf.lims.projeto.repository.ProjetoEquipamentoRepository;
+import cbpf.lims.projeto.repository.ProjetoEquipamentoRepository.TotalUnidadesPorProjeto;
 import cbpf.lims.projeto.repository.ProjetoRepository;
-import cbpf.lims.projeto.repository.ProjetoRepository.TotalUnidadesPorProjeto;
 import cbpf.lims.shared.dto.SelectItem;
 import cbpf.lims.shared.exception.RecursoNaoEncontradoException;
 import cbpf.lims.shared.exception.RequisicaoInvalidaException;
 import lombok.RequiredArgsConstructor;
 
+// Dono de PROJETO_06 e PROJETO_EQUIPAMENTO_10. Não chama o EquipamentoService (é ele quem chama aqui).
 @Service
 @RequiredArgsConstructor
 public class ProjetoService {
 
     private final ProjetoRepository projetoRepository;
+    private final ProjetoEquipamentoRepository vinculoRepository;
     private final ProjetoMapper projetoMapper;
 
     @Transactional
@@ -38,7 +44,7 @@ public class ProjetoService {
     // Os totais vêm numa consulta só (agrupada), e não uma consulta por projeto
     @Transactional(readOnly = true)
     public List<ProjetoItem> listar() {
-        Map<Integer, Long> totais = projetoRepository.contarUnidadesPorProjeto().stream()
+        Map<Integer, Long> totais = vinculoRepository.contarUnidadesPorProjeto().stream()
                 .collect(Collectors.toMap(TotalUnidadesPorProjeto::getIdProjeto, TotalUnidadesPorProjeto::getTotal));
         return projetoRepository.findAllByOrderByNomeAsc().stream()
                 .map(projeto -> projetoMapper.toItem(projeto, totais.getOrDefault(projeto.getId(), 0L)))
@@ -53,7 +59,13 @@ public class ProjetoService {
     @Transactional(readOnly = true)
     public ProjetoDetalhe buscarPorId(Integer id) {
         Projeto projeto = buscarEntidade(id);
-        return projetoMapper.toDetalhe(projeto, projetoRepository.contarUnidadesVinculadas(id));
+        return projetoMapper.toDetalhe(projeto, vinculoRepository.countByProjetoId(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProjetoUnidade> listarUnidades(Integer id) {
+        buscarEntidade(id);
+        return projetoMapper.toUnidades(vinculoRepository.findByProjetoIdOrderByIdAsc(id));
     }
 
     @Transactional
@@ -61,7 +73,28 @@ public class ProjetoService {
         Projeto projeto = buscarEntidade(id);
         validarPeriodo(dto.dataInicio(), dto.dataFim());
         projetoMapper.atualizar(dto, projeto);
-        return projetoMapper.toDetalhe(projeto, projetoRepository.contarUnidadesVinculadas(id));
+        return projetoMapper.toDetalhe(projeto, vinculoRepository.countByProjetoId(id));
+    }
+
+    // Usado pelo EquipamentoService antes de criar as unidades (404 se o projeto não existir)
+    @Transactional(readOnly = true)
+    public void verificarExistencia(Integer id) {
+        buscarEntidade(id);
+    }
+
+    // Usado pelo EquipamentoService no cadastro e no disparo, dentro da transação dele
+    @Transactional
+    public void vincularUnidades(Integer idProjeto, List<EquipamentoUnidade> unidades) {
+        Projeto projeto = buscarEntidade(idProjeto);
+        List<ProjetoEquipamento> vinculos = unidades.stream()
+                .map(unidade -> {
+                    ProjetoEquipamento vinculo = new ProjetoEquipamento();
+                    vinculo.setProjeto(projeto);
+                    vinculo.setUnidade(unidade);
+                    return vinculo;
+                })
+                .toList();
+        vinculoRepository.saveAll(vinculos);
     }
 
     // As datas são opcionais; só quando as duas vêm preenchidas o fim não pode ser antes do início
