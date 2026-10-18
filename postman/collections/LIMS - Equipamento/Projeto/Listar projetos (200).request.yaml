@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/projetos"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Cada linha tem totalUnidades", () => pm.expect(pm.response.json()[0]).to.have.property("totalUnidades"));
+    language: text/javascript
+order: 6000
