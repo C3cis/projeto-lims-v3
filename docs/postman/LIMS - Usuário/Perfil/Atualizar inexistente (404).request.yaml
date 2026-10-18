@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/perfis/999999"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nomePerfil": "Z",
+      "nivelAcesso": "OPERADOR"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 404", () => pm.response.to.have.status(404));
+      pm.test("Erro no formato {erro}", () => pm.expect(pm.response.json()).to.have.property("erro"));
+    language: text/javascript
+order: 13000

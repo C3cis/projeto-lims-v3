@@ -1,0 +1,81 @@
+# LIMS CBPF (backend)
+
+Spring Boot 4.1.1 (Spring 7, Hibernate 7.4, Jackson 3), Java 21, Maven (`./mvnw`), MySQL 8 local, porta 8080.
+Pacote base `cbpf.lims`. Um projeto só, organizado por domínio; o web (outro Spring Boot, porta 8081) consome por REST em `/api`.
+Fontes da verdade: briefing (seção "Atualizações de 18/10/2026" vale mais), doc principal (contratos na 3.4) e o banco (`lims_schema_v2.sql`).
+
+## Regras de ouro
+
+- Camadas: Controller recebe e responde; Service tem regra de negócio e `@Transactional` (leitura com `readOnly = true`); Repository só acessa o banco.
+- Entity nunca sai pela API. Controller recebe e devolve os records de `dto/` (request, response, list), convertidos por MapStruct (`@Mapper(componentModel = "spring")`) dentro do Service.
+- DTOs e enums já existentes são a fonte: não recriar nem renomear. Nomes sem sufixo Request/Response (`PerfilCreate`, `PerfilDetalhe`, `PerfilItem`).
+- Injeção por construtor (`@RequiredArgsConstructor`, campos `private final`). Nada de `@Autowired` em campo.
+- Entity com `@Getter`/`@Setter`/`@NoArgsConstructor`, nunca `@Data`. Status sempre enum com `@Enumerated(EnumType.STRING)`.
+- `@Table(name, catalog)` e `@Column(name)` explícitos, copiados do banco. Nunca inventar coluna, status ou rota: perguntar.
+- Erros só por exceção: `RecursoNaoEncontradoException` (404) e `RegraDeNegocioException` (409), tratadas no `shared/exception/GlobalExceptionHandler`. Formato `{"erro": "mensagem"}`.
+- Nunca: `ddl-auto` diferente de `none`, `System.out.println`, `catch` que engole exceção, strings soltas para status, commitar o `.env`.
+- Entregar um passo por vez e parar para a usuária revisar; explicar o papel de cada classe.
+
+## Comandos
+
+| Tarefa | Comando |
+|---|---|
+| Compilar | `./mvnw clean compile` |
+| Subir | `./mvnw spring-boot:run` |
+| Testes | `./mvnw test` |
+| Saúde | `http://localhost:8080/actuator/health` |
+| Swagger | `http://localhost:8080/swagger-ui.html` |
+| MySQL | `mysql -u root -p` |
+
+- O `.env` (`DB_USER`, `DB_PASSWORD`) é lido da pasta onde o comando roda. `Access denied ... using password: NO` = `.env` não encontrado.
+- A URL do banco aponta para o servidor, sem schema; o schema vem do `catalog` de cada `@Table` (testado: gera `lims_usuarios.PERFIL_01`).
+- `PhysicalNamingStrategyStandardImpl` é obrigatório (mantém `NUMERO_SERIE_09` como está).
+- Ordem dos annotation processors no pom: Lombok, lombok-mapstruct-binding, mapstruct-processor, configuration-processor.
+- Mudança de estrutura do banco vai para script em `docs/sql/` e é aplicada à mão.
+
+## Pacotes
+
+```text
+cbpf.lims/
+  usuario/      entity, repository, dto, mapper, service, controller (Perfil, Usuario)
+  equipamento/  EquipamentoModelo, EquipamentoUnidade, Localizacao, Fornecedor (DTOs de apoio em dto/*/apoio)
+  projeto/      Projeto, ProjetoEquipamento
+  manutencao/   Manutencao
+  pedido/       Pedido, PedidoItem
+  relatorio/    RelatorioService (só leitura, sem tabela)
+  shared/       exception, seguranca (@PermitePerfis, X-Usuario-Id), config, dto/SelectItem, enums/Prioridade
+docs/sql/       scripts aplicados à mão
+docs/postman/   uma coleção por domínio, no formato local do Postman (um .request.yaml por rota)
+```
+
+- Controller só chama o Service do próprio domínio. Service de outro domínio é chamado via Service, nunca via Repository.
+- `shared` não depende de domínio. Sem dependência circular: se A chama B, B não chama A (ProjetoService não chama EquipamentoService; EquipamentoUnidadeService não chama EquipamentoService; PerfilService não chama UsuarioService).
+- Rotas: `GET /api/{recurso}` = lista completa (`*Item`); `GET /api/{recurso}/select` = `SelectItem`.
+
+## Banco e chaves estrangeiras
+
+| Schema | Tabelas |
+|---|---|
+| `lims_usuarios` | `PERFIL_01`, `USUARIO_02` |
+| `lims_equipamentos` | `EQUIPAMENTO_MODELO_07`, `EQUIPAMENTO_UNIDADE_09`, `LOCALIZACAO_04`, `FORNECEDOR_05`, `PROJETO_06`, `PROJETO_EQUIPAMENTO_10` |
+| `lims_manutencao` | `MANUTENCAO_11` |
+| `lims_pedidos` | `PEDIDO_12`, `PEDIDO_ITEM_13` |
+
+`lims_dev` não faz parte do projeto.
+
+- Mesmo schema: FK real e `@ManyToOne(fetch = FetchType.LAZY)`.
+- Entre schemas: sem FK e sem `@ManyToOne`; só `Integer` com o ID, validado pelo Service dono da tabela.
+- Sem exclusão física de registro referenciado: usuário inativa por `STATUS_02`, modelo por `STATUS_07`. Perfil é excluído (409 se houver usuário; a FK é a barreira).
+- Auditoria guarda só o ID do usuário (vem do `X-Usuario-Id`, nunca do corpo). Usuário não encontrado ao exibir = "Edição por Ex-Funcionário".
+- `open-in-view=false`: converter para DTO dentro da transação do Service.
+
+## Decisões registradas
+
+- `NivelAcesso` é enum (OPERADOR, TECNICO, GERENTE, SOLICITANTE) e guarda a lista de limitações de cada nível.
+- Rotas de Perfil e Usuário não exigem `X-Usuario-Id` por enquanto.
+- Perfis iniciais: `docs/sql/02_perfis_iniciais.sql` (INSERT IGNORE, aplicado à mão).
+- Datas de criação via `@CreationTimestamp(source = SourceType.DB)`.
+
+## Ciclo por entidade
+
+Entity → Repository → DTO (já existem) → Mapper → Service → Controller (`@Valid`, `@Tag`, `@Operation`) → Postman (sucesso, 400, 404, 409, 403) → commit.
