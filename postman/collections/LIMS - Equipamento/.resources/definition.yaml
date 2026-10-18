@@ -1,0 +1,9 @@
+$kind: collection
+description: "Domínio equipamento. Escritas exigem X-Usuario-Id de Operador ou Gerente. Os IDs abaixo são dos usuários de exemplo (pasta Dados de exemplo da coleção LIMS - Usuário): operador = Ana, gerente = Carla, tecnico = Elisa."
+variables:
+  baseUrl: http://localhost:8080
+  operadorId: "5"
+  gerenteId: "7"
+  tecnicoId: "9"
+  fornecedorId: ""
+  localizacaoId: ""
