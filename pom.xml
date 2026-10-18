@@ -29,6 +29,8 @@
 	<properties>
     <java.version>25</java.version>
     <mapstruct.version>1.6.3</mapstruct.version>
+    <!-- Quem gera o código do MapStruct é só o Maven; o VS Code/Eclipse não roda os processadores -->
+    <m2e.apt.activation>disabled</m2e.apt.activation>
 </properties>
 	<dependencies>
 		<dependency>
