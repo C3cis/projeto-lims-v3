@@ -1,4 +1,4 @@
-package cbpf.lims.equipamento.dto.request;
+package cbpf.lims.equipamento.dto.request.apoio;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
