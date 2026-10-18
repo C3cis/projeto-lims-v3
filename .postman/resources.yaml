@@ -2,9 +2,9 @@ workspace:
   id: c4fefe81-c134-4f46-8ade-96f739a7afa4
 localResources:
   collections:
-    - ../docs/postman/LIMS - Usuário
+    - ../postman/collections/LIMS - Usuário
 cloudResources:
   collections:
-    ../docs/postman/LIMS - Usuário: 59039605-5dd0cdc7-cb97-4f1b-a170-62218bb78f84
+    ../postman/collections/LIMS - Usuário: 59039605-5dd0cdc7-cb97-4f1b-a170-62218bb78f84
   globals:
     ../postman/globals/workspace.globals.yaml: db8dc332-196a-4c1d-8170-293bcc60672f

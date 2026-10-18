@@ -45,7 +45,7 @@ cbpf.lims/
   relatorio/    RelatorioService (só leitura, sem tabela)
   shared/       exception, seguranca (@PermitePerfis, X-Usuario-Id), config, dto/SelectItem, enums/Prioridade
 docs/sql/       scripts aplicados à mão
-docs/postman/   uma coleção por domínio, no formato local do Postman (um .request.yaml por rota)
+postman/collections/   uma coleção por domínio, no formato local do Postman (um .request.yaml por rota)
 ```
 
 - Controller só chama o Service do próprio domínio. Service de outro domínio é chamado via Service, nunca via Repository.
