@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import cbpf.lims.equipamento.entity.EquipamentoUnidade;
 import cbpf.lims.equipamento.entity.Localizacao;
 import cbpf.lims.equipamento.enums.StatusUnidade;
 import cbpf.lims.equipamento.mapper.EquipamentoUnidadeMapper;
+import cbpf.lims.equipamento.repository.EquipamentoUnidadeRepository.TotalUnidadesPorModelo;
 import cbpf.lims.equipamento.repository.EquipamentoUnidadeRepository;
 import cbpf.lims.shared.exception.RecursoNaoEncontradoException;
 import cbpf.lims.shared.seguranca.UsuarioAtual;
@@ -105,6 +107,29 @@ public class EquipamentoUnidadeService {
     public Map<Integer, UnidadeItem> buscarResumos(Collection<Integer> ids) {
         return unidadeMapper.toItens(unidadeRepository.findByIdIn(ids)).stream()
                 .collect(Collectors.toMap(UnidadeItem::id, Function.identity()));
+    }
+
+    // Relatório: unidades do modelo com localização e auditoria (nomes buscados de uma vez)
+    @Transactional(readOnly = true)
+    public List<UnidadeDetalhe> listarDetalhesPorModelo(Integer idModelo) {
+        List<EquipamentoUnidade> unidades = unidadeRepository.findByEquipamentoIdOrderByIdAsc(idModelo);
+        Map<Integer, String> nomes = usuarioService.buscarNomesParaExibicao(unidades.stream()
+                .flatMap(unidade -> Stream.of(unidade.getIdUsuarioCriacao(), unidade.getIdUsuarioAtualizacao()))
+                .toList());
+        return unidades.stream()
+                .map(unidade -> unidadeMapper.toDetalhe(unidade,
+                        nomes.get(unidade.getIdUsuarioCriacao()), nomes.get(unidade.getIdUsuarioAtualizacao())))
+                .toList();
+    }
+
+    // Total de unidades de vários modelos numa consulta só
+    @Transactional(readOnly = true)
+    public Map<Integer, Long> contarPorModelos(Collection<Integer> idsModelo) {
+        if (idsModelo.isEmpty()) {
+            return Map.of();
+        }
+        return unidadeRepository.contarPorModelos(idsModelo).stream()
+                .collect(Collectors.toMap(TotalUnidadesPorModelo::getIdEquipamento, TotalUnidadesPorModelo::getTotal));
     }
 
     private UnidadeDetalhe montarDetalhe(EquipamentoUnidade unidade) {

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/relatorios/equipamentos?status=ATIVO"
+method: GET
+headers:
+  X-Usuario-Id: "{{gerenteId}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Só ATIVO", () => pm.response.json().forEach(c => pm.expect(c.status).to.eql("ATIVO")));
+    language: text/javascript
+order: 6000

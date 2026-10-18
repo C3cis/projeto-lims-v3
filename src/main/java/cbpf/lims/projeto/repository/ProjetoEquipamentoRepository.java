@@ -1,5 +1,6 @@
 package cbpf.lims.projeto.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -11,6 +12,9 @@ import cbpf.lims.projeto.entity.ProjetoEquipamento;
 public interface ProjetoEquipamentoRepository extends JpaRepository<ProjetoEquipamento, Integer> {
 
     long countByProjetoId(Integer idProjeto);
+
+    @EntityGraph(attributePaths = {"projeto", "unidade"})
+    List<ProjetoEquipamento> findByUnidadeIdIn(Collection<Integer> idsUnidade);
 
     @EntityGraph(attributePaths = {"unidade", "unidade.equipamento"})
     List<ProjetoEquipamento> findByProjetoIdOrderByIdAsc(Integer idProjeto);

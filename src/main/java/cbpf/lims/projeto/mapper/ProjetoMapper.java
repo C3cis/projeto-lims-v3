@@ -11,6 +11,7 @@ import cbpf.lims.projeto.dto.request.ProjetoCreate;
 import cbpf.lims.projeto.dto.request.ProjetoUpdate;
 import cbpf.lims.projeto.dto.response.ProjetoDetalhe;
 import cbpf.lims.projeto.dto.response.ProjetoUnidade;
+import cbpf.lims.projeto.dto.response.UnidadeProjeto;
 import cbpf.lims.projeto.entity.Projeto;
 import cbpf.lims.projeto.entity.ProjetoEquipamento;
 import cbpf.lims.shared.dto.SelectItem;
@@ -42,4 +43,11 @@ public interface ProjetoMapper {
     ProjetoUnidade toUnidade(ProjetoEquipamento vinculo);
 
     List<ProjetoUnidade> toUnidades(List<ProjetoEquipamento> vinculos);
+
+    @Mapping(target = "idUnidade", source = "unidade.id")
+    @Mapping(target = "idProjeto", source = "projeto.id")
+    @Mapping(target = "nomeProjeto", source = "projeto.nome")
+    UnidadeProjeto toUnidadeProjeto(ProjetoEquipamento vinculo);
+
+    List<UnidadeProjeto> toUnidadesProjeto(List<ProjetoEquipamento> vinculos);
 }

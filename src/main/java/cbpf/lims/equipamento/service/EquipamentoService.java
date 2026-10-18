@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -120,6 +121,22 @@ public class EquipamentoService {
         modelo.setStatus(StatusEquipamento.INATIVO);
         modelo.setIdUsuarioAtualizacao(usuarioAtual.getId());
         return montarDetalhe(equipamentoRepository.saveAndFlush(modelo));
+    }
+
+    // Relatório: modelos com filtros, com total de unidades e auditoria buscados de uma vez
+    @Transactional(readOnly = true)
+    public List<EquipamentoDetalhe> listarDetalhes(String nome, String fabricante, String tipo, StatusEquipamento status) {
+        List<EquipamentoModelo> modelos = equipamentoRepository.buscarComFiltros(nome, fabricante, tipo, status);
+        Map<Integer, Long> totais = unidadeService.contarPorModelos(modelos.stream().map(EquipamentoModelo::getId).toList());
+        Map<Integer, String> nomes = usuarioService.buscarNomesParaExibicao(modelos.stream()
+                .flatMap(modelo -> Stream.of(modelo.getIdUsuarioCriacao(), modelo.getIdUsuarioAtualizacao()))
+                .toList());
+        return modelos.stream()
+                .map(modelo -> equipamentoMapper.toDetalhe(modelo,
+                        totais.getOrDefault(modelo.getId(), 0L),
+                        nomes.get(modelo.getIdUsuarioCriacao()),
+                        nomes.get(modelo.getIdUsuarioAtualizacao())))
+                .toList();
     }
 
     // Usado pelo PedidoItemService: cada modelo precisa existir (404) e estar ATIVO (409)

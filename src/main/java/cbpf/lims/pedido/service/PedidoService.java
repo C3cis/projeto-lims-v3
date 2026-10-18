@@ -2,9 +2,11 @@ package cbpf.lims.pedido.service;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -126,6 +128,26 @@ public class PedidoService {
     @Transactional(readOnly = true)
     public PedidoDetalhe buscarPorId(Integer id) {
         return montarDetalhe(buscarEntidade(id));
+    }
+
+    // Relatório: pedidos que citam o modelo de equipamento, do mais recente para o mais antigo
+    @Transactional(readOnly = true)
+    public List<PedidoDetalhe> listarDetalhesPorEquipamento(Integer idEquipamento) {
+        List<Integer> ids = itemService.buscarIdsPedidoPorEquipamento(idEquipamento);
+        List<Pedido> pedidos = pedidoRepository.findAllById(ids).stream()
+                .sorted(Comparator.comparing(Pedido::getDataPedido).thenComparing(Pedido::getId).reversed())
+                .toList();
+        // Itens e nomes de todos os pedidos de uma vez, e não por pedido
+        Map<Integer, List<PedidoItemDetalhe>> itens = itemService.listarDetalhesPorPedidos(ids);
+        Map<Integer, String> nomes = usuarioService.buscarNomesParaExibicao(pedidos.stream()
+                .flatMap(pedido -> Stream.of(pedido.getIdUsuario(), pedido.getIdUsuarioStatus()))
+                .toList());
+        return pedidos.stream()
+                .map(pedido -> pedidoMapper.toDetalhe(pedido,
+                        nomes.get(pedido.getIdUsuario()),
+                        nomes.get(pedido.getIdUsuarioStatus()),
+                        itens.getOrDefault(pedido.getId(), List.of())))
+                .toList();
     }
 
     private Pedido buscarEditavel(Integer id) {

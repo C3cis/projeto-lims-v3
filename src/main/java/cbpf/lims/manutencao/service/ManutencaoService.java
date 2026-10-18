@@ -3,10 +3,12 @@ package cbpf.lims.manutencao.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -141,6 +143,30 @@ public class ManutencaoService {
                 manutencaoRepository.countByPrioridadeAndStatusIn(Prioridade.URGENTE, EM_ABERTO),
                 manutencaoRepository.countByStatus(StatusManutencao.EM_ANDAMENTO),
                 manutencaoRepository.countByDataProximaPreventivaBetween(hoje, hoje.plusDays(JANELA_PREVENTIVAS_DIAS)));
+    }
+
+    // Relatório: chamados de várias unidades, com unidade e nomes buscados de uma vez
+    @Transactional(readOnly = true)
+    public List<ManutencaoDetalhe> listarDetalhesPorUnidades(Collection<Integer> idsUnidade) {
+        if (idsUnidade.isEmpty()) {
+            return List.of();
+        }
+        List<Manutencao> manutencoes = manutencaoRepository.findByIdUnidadeInOrderByDataInicioDesc(idsUnidade);
+        Map<Integer, UnidadeItem> unidades = unidadeService.buscarResumos(idsUnidade);
+        Map<Integer, String> nomes = usuarioService.buscarNomesParaExibicao(manutencoes.stream()
+                .flatMap(m -> Stream.of(m.getIdUsuarioResponsavel(), m.getIdUsuarioCriacao(), m.getIdUsuarioAtualizacao()))
+                .toList());
+        return manutencoes.stream()
+                .map(manutencao -> {
+                    UnidadeItem unidade = unidades.get(manutencao.getIdUnidade());
+                    return manutencaoMapper.toDetalhe(manutencao,
+                            unidade == null ? null : unidade.numeroSerie(),
+                            unidade == null ? null : unidade.nomeModelo(),
+                            nomes.get(manutencao.getIdUsuarioResponsavel()),
+                            nomes.get(manutencao.getIdUsuarioCriacao()),
+                            nomes.get(manutencao.getIdUsuarioAtualizacao()));
+                })
+                .toList();
     }
 
     private List<Manutencao> buscarProximasPreventivas() {

@@ -12,6 +12,11 @@ public interface PedidoItemRepository extends JpaRepository<PedidoItem, Integer>
 
     List<PedidoItem> findByPedidoIdOrderByIdAsc(Integer idPedido);
 
+    List<PedidoItem> findByPedidoIdInOrderByIdAsc(Collection<Integer> idsPedido);
+
+    @Query("select distinct i.pedido.id from PedidoItem i where i.idEquipamento = :idEquipamento")
+    List<Integer> buscarIdsPedidoPorEquipamento(Integer idEquipamento);
+
     // Derivado (carrega e apaga cada item pelo ID). Um "delete" JPQL em lote vira o DELETE com apelido do MySQL,
     // que falha com "No database selected" porque a URL não fixa schema (o schema vem do catalog).
     void deleteByPedidoId(Integer idPedido);

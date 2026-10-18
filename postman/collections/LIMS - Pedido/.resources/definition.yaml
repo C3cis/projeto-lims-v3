@@ -1,5 +1,5 @@
 $kind: collection
-description: "Domínio pedido. Rode a pasta Pedido em ordem. Ela entra pelo login como o Gerente inicial (docs/sql/03_gerente_inicial.sql) e como os usuários de exemplo da coleção LIMS - Usuário (Ana, Fábio e Gabriela, senha senha1234) e guarda os IDs."
+description: Domínio pedido. Rode a pasta Pedido em ordem. Ela entra pelo login como o Gerente inicial (docs/sql/03_gerente_inicial.sql) e como os usuários de exemplo da coleção LIMS - Usuário (Ana, Fábio e Gabriela, senha senha1234) e guarda os IDs.
 variables:
   baseUrl: http://localhost:8080
   gerenteId: ""

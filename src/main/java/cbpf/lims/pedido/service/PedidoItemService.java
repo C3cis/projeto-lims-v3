@@ -1,6 +1,8 @@
 package cbpf.lims.pedido.service;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -16,8 +18,8 @@ import cbpf.lims.pedido.entity.Pedido;
 import cbpf.lims.pedido.entity.PedidoItem;
 import cbpf.lims.pedido.enums.TipoPedido;
 import cbpf.lims.pedido.mapper.PedidoItemMapper;
-import cbpf.lims.pedido.repository.PedidoItemRepository;
 import cbpf.lims.pedido.repository.PedidoItemRepository.TotalItensPorPedido;
+import cbpf.lims.pedido.repository.PedidoItemRepository;
 import cbpf.lims.shared.exception.RequisicaoInvalidaException;
 import lombok.RequiredArgsConstructor;
 
@@ -47,7 +49,27 @@ public class PedidoItemService {
 
     @Transactional(readOnly = true)
     public List<PedidoItemDetalhe> listarDetalhes(Integer idPedido) {
-        List<PedidoItem> itens = itemRepository.findByPedidoIdOrderByIdAsc(idPedido);
+        return paraDetalhes(itemRepository.findByPedidoIdOrderByIdAsc(idPedido));
+    }
+
+    // Itens de vários pedidos numa consulta só, agrupados por pedido (relatório)
+    @Transactional(readOnly = true)
+    public Map<Integer, List<PedidoItemDetalhe>> listarDetalhesPorPedidos(Collection<Integer> idsPedido) {
+        if (idsPedido.isEmpty()) {
+            return Map.of();
+        }
+        List<PedidoItem> itens = itemRepository.findByPedidoIdInOrderByIdAsc(idsPedido);
+        List<PedidoItemDetalhe> detalhes = paraDetalhes(itens);
+        // getPedido().getId() não carrega o pedido: o ID já está no proxy
+        Map<Integer, List<PedidoItemDetalhe>> porPedido = new HashMap<>();
+        for (int i = 0; i < itens.size(); i++) {
+            porPedido.computeIfAbsent(itens.get(i).getPedido().getId(), id -> new ArrayList<>()).add(detalhes.get(i));
+        }
+        return porPedido;
+    }
+
+    // Nomes dos equipamentos buscados de uma vez
+    private List<PedidoItemDetalhe> paraDetalhes(List<PedidoItem> itens) {
         Map<Integer, String> nomes = equipamentoService.buscarNomes(itens.stream()
                 .map(PedidoItem::getIdEquipamento)
                 .filter(Objects::nonNull)
@@ -55,6 +77,12 @@ public class PedidoItemService {
         return itens.stream()
                 .map(item -> itemMapper.toDetalhe(item, nomes.get(item.getIdEquipamento())))
                 .toList();
+    }
+
+    // Relatório: pedidos que têm algum item com este modelo de equipamento
+    @Transactional(readOnly = true)
+    public List<Integer> buscarIdsPedidoPorEquipamento(Integer idEquipamento) {
+        return itemRepository.buscarIdsPedidoPorEquipamento(idEquipamento);
     }
 
     // Total de itens de vários pedidos numa consulta só (listagens)

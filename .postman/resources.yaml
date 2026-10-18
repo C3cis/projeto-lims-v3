@@ -6,6 +6,7 @@ localResources:
     - ../postman/collections/LIMS - Equipamento
     - ../postman/collections/LIMS - Manutenção
     - ../postman/collections/LIMS - Pedido
+    - ../postman/collections/LIMS - Relatório
 cloudResources:
   collections:
     ../postman/collections/LIMS - Usuário: 59039605-5dd0cdc7-cb97-4f1b-a170-62218bb78f84

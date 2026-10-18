@@ -24,5 +24,7 @@ public interface ManutencaoRepository extends JpaRepository<Manutencao, Integer>
 
     long countByStatus(StatusManutencao status);
 
+    List<Manutencao> findByIdUnidadeInOrderByDataInicioDesc(Collection<Integer> idsUnidade);
+
     long countByDataProximaPreventivaBetween(LocalDate inicio, LocalDate fim);
 }

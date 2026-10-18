@@ -1,6 +1,7 @@
 package cbpf.lims.projeto.service;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -14,11 +15,12 @@ import cbpf.lims.projeto.dto.request.ProjetoCreate;
 import cbpf.lims.projeto.dto.request.ProjetoUpdate;
 import cbpf.lims.projeto.dto.response.ProjetoDetalhe;
 import cbpf.lims.projeto.dto.response.ProjetoUnidade;
+import cbpf.lims.projeto.dto.response.UnidadeProjeto;
 import cbpf.lims.projeto.entity.Projeto;
 import cbpf.lims.projeto.entity.ProjetoEquipamento;
 import cbpf.lims.projeto.mapper.ProjetoMapper;
-import cbpf.lims.projeto.repository.ProjetoEquipamentoRepository;
 import cbpf.lims.projeto.repository.ProjetoEquipamentoRepository.TotalUnidadesPorProjeto;
+import cbpf.lims.projeto.repository.ProjetoEquipamentoRepository;
 import cbpf.lims.projeto.repository.ProjetoRepository;
 import cbpf.lims.shared.dto.SelectItem;
 import cbpf.lims.shared.exception.RecursoNaoEncontradoException;
@@ -74,6 +76,15 @@ public class ProjetoService {
         validarPeriodo(dto.dataInicio(), dto.dataFim());
         projetoMapper.atualizar(dto, projeto);
         return projetoMapper.toDetalhe(projeto, vinculoRepository.countByProjetoId(id));
+    }
+
+    // Relatório: projetos de várias unidades numa consulta só
+    @Transactional(readOnly = true)
+    public List<UnidadeProjeto> listarProjetosDasUnidades(Collection<Integer> idsUnidade) {
+        if (idsUnidade.isEmpty()) {
+            return List.of();
+        }
+        return projetoMapper.toUnidadesProjeto(vinculoRepository.findByUnidadeIdIn(idsUnidade));
     }
 
     // Usado pelo EquipamentoService antes de criar as unidades (404 se o projeto não existir)
