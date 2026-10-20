@@ -1,5 +1,7 @@
 package cbpf.lims.equipamento.controller;
 
+import java.util.List;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import cbpf.lims.equipamento.dto.request.UnidadeUpdate;
 import cbpf.lims.equipamento.dto.response.UnidadeDetalhe;
 import cbpf.lims.equipamento.service.EquipamentoUnidadeService;
+import cbpf.lims.shared.dto.SelectItem;
 import cbpf.lims.shared.seguranca.PermitePerfis;
 import cbpf.lims.usuario.enums.NivelAcesso;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,6 +27,12 @@ import lombok.RequiredArgsConstructor;
 public class UnidadeController {
 
     private final EquipamentoUnidadeService unidadeService;
+
+    @GetMapping("/select")
+    @Operation(summary = "Listar unidades para o select (\"FO-2604 · Fone de ouvido HD-200\")")
+    public List<SelectItem> listarSelect() {
+        return unidadeService.listarSelect();
+    }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consultar unidade por ID")

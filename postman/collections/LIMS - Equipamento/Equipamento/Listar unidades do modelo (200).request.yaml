@@ -6,6 +6,7 @@ scripts:
     code: |-
       pm.test("Status 200", () => pm.response.to.have.status(200));
       pm.collectionVariables.set("unidadeId", pm.response.json()[0].id);
+      pm.test("Unidades com localização e identificação", () => pm.response.json().forEach(u => { pm.expect(u.nomeLocalizacao).to.be.a("string"); pm.expect(u.equipamento).to.be.a("string"); }));
       pm.test("Número de série no formato XX-AANN", () => pm.response.json().forEach(u => pm.expect(u.numeroSerie).to.match(/^[A-Z0-9]{2}-\d{4,}$/)));
     language: text/javascript
 order: 14000

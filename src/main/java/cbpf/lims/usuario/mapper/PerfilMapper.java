@@ -29,7 +29,8 @@ public interface PerfilMapper {
 
     List<PerfilItem> toItens(List<Perfil> perfis);
 
-    @Mapping(target = "nome", source = "nomePerfil")
+    // Select do formulário de usuário mostra o nível: "Gerente (GERENTE)"
+    @Mapping(target = "nome", expression = "java(perfil.getNomePerfil() + \" (\" + perfil.getNivelAcesso() + \")\")")
     SelectItem toSelectItem(Perfil perfil);
 
     List<SelectItem> toSelectItens(List<Perfil> perfis);

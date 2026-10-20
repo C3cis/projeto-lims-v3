@@ -39,7 +39,7 @@ public interface ProjetoMapper {
     @Mapping(target = "idVinculo", source = "id")
     @Mapping(target = "idUnidade", source = "unidade.id")
     @Mapping(target = "numeroSerie", source = "unidade.numeroSerie")
-    @Mapping(target = "nomeModelo", source = "unidade.equipamento.nome")
+    @Mapping(target = "equipamento", source = "unidade.equipamento.identificacao")
     ProjetoUnidade toUnidade(ProjetoEquipamento vinculo);
 
     List<ProjetoUnidade> toUnidades(List<ProjetoEquipamento> vinculos);

@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 public record ManutencaoItem(
         Integer id,
         String numeroSerie,
-        String nomeModelo,
+        String equipamento,
         TipoManutencao tipo,
         Prioridade prioridade,
         StatusManutencao status,

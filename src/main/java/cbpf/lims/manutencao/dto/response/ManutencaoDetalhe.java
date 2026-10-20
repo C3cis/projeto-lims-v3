@@ -10,7 +10,7 @@ public record ManutencaoDetalhe(
         Integer id,
         Integer idUnidade,
         String numeroSerie,
-        String nomeModelo,
+        String equipamento,
         Integer idUsuarioResponsavel,
         String nomeResponsavel,
         TipoManutencao tipo,

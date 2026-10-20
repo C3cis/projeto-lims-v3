@@ -67,7 +67,9 @@ public class ManutencaoService {
         Manutencao manutencao = manutencaoMapper.toEntity(dto);
         manutencao.setStatus(StatusManutencao.ABERTA);
         manutencao.setDataInicio(agora());
+        // Na criação, quem abriu também é o último editor (a auditoria nunca fica vazia)
         manutencao.setIdUsuarioCriacao(usuarioAtual.getId());
+        manutencao.setIdUsuarioAtualizacao(usuarioAtual.getId());
         manutencaoRepository.save(manutencao);
 
         unidadeService.alterarStatus(dto.idUnidade(), StatusUnidade.EM_MANUTENCAO);
@@ -161,10 +163,10 @@ public class ManutencaoService {
                     UnidadeItem unidade = unidades.get(manutencao.getIdUnidade());
                     return manutencaoMapper.toDetalhe(manutencao,
                             unidade == null ? null : unidade.numeroSerie(),
-                            unidade == null ? null : unidade.nomeModelo(),
+                            unidade == null ? null : unidade.equipamento(),
                             nomes.get(manutencao.getIdUsuarioResponsavel()),
                             nomes.get(manutencao.getIdUsuarioCriacao()),
-                            nomes.get(manutencao.getIdUsuarioAtualizacao()));
+                            nomes.get(ultimoEditor(manutencao)));
                 })
                 .toList();
     }
@@ -175,11 +177,8 @@ public class ManutencaoService {
                 hoje, hoje.plusDays(JANELA_PREVENTIVAS_DIAS));
     }
 
-    // Responsável é opcional; se vier, precisa existir (404) e estar ATIVO (409)
+    // Responsável é obrigatório (DTO): precisa existir (404) e estar ATIVO (409)
     private void validarResponsavel(Integer idResponsavel) {
-        if (idResponsavel == null) {
-            return;
-        }
         UsuarioDetalhe responsavel = usuarioService.buscarPorId(idResponsavel);
         if (responsavel.status() != StatusUsuario.ATIVO) {
             throw new RegraDeNegocioException("O responsável " + responsavel.nome() + " não está ATIVO");
@@ -203,7 +202,7 @@ public class ManutencaoService {
                     UnidadeItem unidade = unidades.get(manutencao.getIdUnidade());
                     return manutencaoMapper.toItem(manutencao,
                             unidade == null ? null : unidade.numeroSerie(),
-                            unidade == null ? null : unidade.nomeModelo(),
+                            unidade == null ? null : unidade.equipamento(),
                             nomes.get(manutencao.getIdUsuarioResponsavel()));
                 })
                 .toList();
@@ -211,10 +210,15 @@ public class ManutencaoService {
 
     private ManutencaoDetalhe montarDetalhe(Manutencao manutencao) {
         UnidadeDetalhe unidade = unidadeService.buscarPorId(manutencao.getIdUnidade());
-        return manutencaoMapper.toDetalhe(manutencao, unidade.numeroSerie(), unidade.nomeModelo(),
+        return manutencaoMapper.toDetalhe(manutencao, unidade.numeroSerie(), unidade.equipamento(),
                 usuarioService.buscarNomeParaAuditoria(manutencao.getIdUsuarioResponsavel()),
                 usuarioService.buscarNomeParaAuditoria(manutencao.getIdUsuarioCriacao()),
-                usuarioService.buscarNomeParaAuditoria(manutencao.getIdUsuarioAtualizacao()));
+                usuarioService.buscarNomeParaAuditoria(ultimoEditor(manutencao)));
+    }
+
+    // Registros antigos, criados antes de a abertura preencher o último editor, mostram quem abriu
+    private Integer ultimoEditor(Manutencao manutencao) {
+        return manutencao.getIdUsuarioAtualizacao() != null ? manutencao.getIdUsuarioAtualizacao() : manutencao.getIdUsuarioCriacao();
     }
 
     // As colunas DATETIME guardam só segundos (e arredondam o resto): truncar evita que a resposta e o banco discordem

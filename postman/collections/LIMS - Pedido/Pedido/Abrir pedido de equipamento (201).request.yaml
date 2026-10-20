@@ -25,6 +25,6 @@ scripts:
       pm.test("Status 201", () => pm.response.to.have.status(201));
       pm.collectionVariables.set("pedidoId", pm.response.json().id);
       pm.test("Pedido PENDENTE", () => pm.expect(pm.response.json().status).to.eql("PENDENTE"));
-      pm.test("Item com nome do equipamento", () => pm.expect(pm.response.json().itens[0].nomeEquipamento).to.be.a("string"));
+      pm.test("Item com a identificação do equipamento", () => pm.expect(pm.response.json().itens[0].equipamento).to.be.a("string"));
     language: text/javascript
 order: 12000

@@ -36,6 +36,8 @@ public interface UsuarioMapper {
 
     @Mapping(target = "idPerfil", source = "perfil.id")
     @Mapping(target = "nomePerfil", source = "perfil.nomePerfil")
+    @Mapping(target = "descricaoPerfil", source = "perfil.descricao")
+    @Mapping(target = "nivelAcesso", source = "perfil.nivelAcesso")
     UsuarioDetalhe toDetalhe(Usuario usuario);
 
     @Mapping(target = "nomePerfil", source = "perfil.nomePerfil")

@@ -19,6 +19,7 @@ import cbpf.lims.equipamento.dto.response.EquipamentoDetalhe;
 import cbpf.lims.equipamento.entity.EquipamentoModelo;
 import cbpf.lims.equipamento.entity.EquipamentoUnidade;
 import cbpf.lims.equipamento.entity.Fornecedor;
+import cbpf.lims.equipamento.entity.Localizacao;
 import cbpf.lims.equipamento.enums.StatusEquipamento;
 import cbpf.lims.equipamento.enums.StatusUnidade;
 import cbpf.lims.equipamento.mapper.EquipamentoMapper;
@@ -42,6 +43,7 @@ public class EquipamentoService {
     private final EquipamentoUnidadeMapper unidadeMapper;
     private final EquipamentoUnidadeService unidadeService;
     private final FornecedorService fornecedorService;
+    private final LocalizacaoService localizacaoService;
     private final ProjetoService projetoService;
     private final UsuarioService usuarioService;
     private final UsuarioAtual usuarioAtual;
@@ -50,15 +52,18 @@ public class EquipamentoService {
     @Transactional
     public EquipamentoDetalhe criar(EquipamentoCreate dto) {
         Fornecedor fornecedor = buscarFornecedor(dto.idFornecedor());
+        Localizacao localizacao = localizacaoService.buscarEntidade(dto.idLocalizacao());
         verificarProjeto(dto.idProjeto());
 
         EquipamentoModelo modelo = equipamentoMapper.toEntity(dto);
         modelo.setFornecedor(fornecedor);
         modelo.setStatus(StatusEquipamento.ATIVO);
+        // Na criação, quem criou também é o último editor (a auditoria nunca fica vazia)
         modelo.setIdUsuarioCriacao(usuarioAtual.getId());
+        modelo.setIdUsuarioAtualizacao(usuarioAtual.getId());
         equipamentoRepository.save(modelo);
 
-        gerarUnidades(modelo, dto.quantidade(), dto.idProjeto());
+        gerarUnidades(modelo, dto.quantidade(), localizacao, dto.idProjeto());
         return montarDetalhe(modelo);
     }
 
@@ -69,8 +74,9 @@ public class EquipamentoService {
         if (modelo.getStatus() == StatusEquipamento.INATIVO) {
             throw new RegraDeNegocioException("Modelo inativo não recebe novas unidades");
         }
+        Localizacao localizacao = localizacaoService.buscarEntidade(dto.idLocalizacao());
         verificarProjeto(dto.idProjeto());
-        return unidadeMapper.toItens(gerarUnidades(modelo, dto.quantidade(), dto.idProjeto()));
+        return unidadeMapper.toItens(gerarUnidades(modelo, dto.quantidade(), localizacao, dto.idProjeto()));
     }
 
     @Transactional(readOnly = true)
@@ -103,13 +109,23 @@ public class EquipamentoService {
                 equipamentoRepository.countByStatus(StatusEquipamento.INATIVO));
     }
 
+    // Mesmos campos do cadastro: a localização passa para todas as unidades e o projeto (se vier)
+    // vincula as que ainda não estão nele. A quantidade não muda aqui (é pelo disparo).
     @Transactional
     public EquipamentoDetalhe atualizar(Integer id, EquipamentoUpdate dto) {
         EquipamentoModelo modelo = buscarEntidade(id);
         Fornecedor fornecedor = buscarFornecedor(dto.idFornecedor());
+        Localizacao localizacao = localizacaoService.buscarEntidade(dto.idLocalizacao());
+        verificarProjeto(dto.idProjeto());
+
         equipamentoMapper.atualizar(dto, modelo);
         modelo.setFornecedor(fornecedor);
         modelo.setIdUsuarioAtualizacao(usuarioAtual.getId());
+
+        List<EquipamentoUnidade> unidades = unidadeService.moverTodasParaLocalizacao(id, localizacao);
+        if (dto.idProjeto() != null) {
+            projetoService.vincularUnidades(dto.idProjeto(), unidades);
+        }
         // saveAndFlush grava agora, para a resposta já trazer a DATA_ATUALIZACAO_07 do banco
         return montarDetalhe(equipamentoRepository.saveAndFlush(modelo));
     }
@@ -135,7 +151,7 @@ public class EquipamentoService {
                 .map(modelo -> equipamentoMapper.toDetalhe(modelo,
                         totais.getOrDefault(modelo.getId(), 0L),
                         nomes.get(modelo.getIdUsuarioCriacao()),
-                        nomes.get(modelo.getIdUsuarioAtualizacao())))
+                        nomes.get(ultimoEditor(modelo))))
                 .toList();
     }
 
@@ -155,15 +171,16 @@ public class EquipamentoService {
         }
     }
 
-    // Nomes de vários modelos numa consulta só (itens de pedido)
+    // Identificação ("Fone de ouvido HD-200") de vários modelos numa consulta só (itens de pedido)
     @Transactional(readOnly = true)
-    public Map<Integer, String> buscarNomes(Collection<Integer> ids) {
+    public Map<Integer, String> buscarIdentificacoes(Collection<Integer> ids) {
         return equipamentoRepository.findAllById(ids).stream()
-                .collect(Collectors.toMap(EquipamentoModelo::getId, EquipamentoModelo::getNome));
+                .collect(Collectors.toMap(EquipamentoModelo::getId, EquipamentoModelo::getIdentificacao));
     }
 
-    private List<EquipamentoUnidade> gerarUnidades(EquipamentoModelo modelo, int quantidade, Integer idProjeto) {
-        List<EquipamentoUnidade> unidades = unidadeService.criarUnidades(modelo, quantidade);
+    private List<EquipamentoUnidade> gerarUnidades(EquipamentoModelo modelo, int quantidade, Localizacao localizacao,
+            Integer idProjeto) {
+        List<EquipamentoUnidade> unidades = unidadeService.criarUnidades(modelo, quantidade, localizacao);
         if (idProjeto != null) {
             projetoService.vincularUnidades(idProjeto, unidades);
         }
@@ -185,7 +202,12 @@ public class EquipamentoService {
         return equipamentoMapper.toDetalhe(modelo,
                 unidadeService.contarPorModelo(modelo.getId()),
                 usuarioService.buscarNomeParaAuditoria(modelo.getIdUsuarioCriacao()),
-                usuarioService.buscarNomeParaAuditoria(modelo.getIdUsuarioAtualizacao()));
+                usuarioService.buscarNomeParaAuditoria(ultimoEditor(modelo)));
+    }
+
+    // Registros antigos, criados antes de a criação preencher o último editor, mostram quem criou
+    private Integer ultimoEditor(EquipamentoModelo modelo) {
+        return modelo.getIdUsuarioAtualizacao() != null ? modelo.getIdUsuarioAtualizacao() : modelo.getIdUsuarioCriacao();
     }
 
     private EquipamentoModelo buscarEntidade(Integer id) {

@@ -7,7 +7,7 @@ import java.time.LocalDate;
 public record UnidadeItem(
         Integer id,
         String numeroSerie,
-        String nomeModelo,
+        String equipamento,
         String nomeLocalizacao,
         LocalDate dataAquisicao,
         StatusUnidade status) {}

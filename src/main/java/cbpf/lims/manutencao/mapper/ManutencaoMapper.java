@@ -39,8 +39,8 @@ public interface ManutencaoMapper {
     void atualizar(ManutencaoUpdate dto, @MappingTarget Manutencao manutencao);
 
     // Dados da unidade e nomes vêm de outros domínios (EquipamentoUnidadeService e UsuarioService)
-    ManutencaoItem toItem(Manutencao manutencao, String numeroSerie, String nomeModelo, String nomeResponsavel);
+    ManutencaoItem toItem(Manutencao manutencao, String numeroSerie, String equipamento, String nomeResponsavel);
 
-    ManutencaoDetalhe toDetalhe(Manutencao manutencao, String numeroSerie, String nomeModelo,
+    ManutencaoDetalhe toDetalhe(Manutencao manutencao, String numeroSerie, String equipamento,
             String nomeResponsavel, String criadoPor, String atualizadoPor);
 }

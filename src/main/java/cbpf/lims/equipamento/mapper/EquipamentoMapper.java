@@ -39,6 +39,8 @@ public interface EquipamentoMapper {
     @Mapping(target = "nomeFornecedor", source = "modelo.fornecedor.nome")
     EquipamentoDetalhe toDetalhe(EquipamentoModelo modelo, long totalUnidades, String criadoPor, String atualizadoPor);
 
+    // Select de modelos: "Fone de ouvido HD-200"
+    @Mapping(target = "nome", source = "identificacao")
     SelectItem toSelectItem(EquipamentoModelo modelo);
 
     List<SelectItem> toSelectItens(List<EquipamentoModelo> modelos);

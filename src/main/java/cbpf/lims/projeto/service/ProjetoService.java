@@ -2,8 +2,10 @@ package cbpf.lims.projeto.service;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -93,11 +95,14 @@ public class ProjetoService {
         buscarEntidade(id);
     }
 
-    // Usado pelo EquipamentoService no cadastro e no disparo, dentro da transação dele
+    // Usado pelo EquipamentoService (cadastro, disparo e atualização), dentro da transação dele.
+    // Unidades que já estão no projeto são puladas (o par projeto + unidade é único no banco).
     @Transactional
     public void vincularUnidades(Integer idProjeto, List<EquipamentoUnidade> unidades) {
         Projeto projeto = buscarEntidade(idProjeto);
+        Set<Integer> jaVinculadas = new HashSet<>(vinculoRepository.buscarIdsUnidadeVinculadas(idProjeto));
         List<ProjetoEquipamento> vinculos = unidades.stream()
+                .filter(unidade -> !jaVinculadas.contains(unidade.getId()))
                 .map(unidade -> {
                     ProjetoEquipamento vinculo = new ProjetoEquipamento();
                     vinculo.setProjeto(projeto);

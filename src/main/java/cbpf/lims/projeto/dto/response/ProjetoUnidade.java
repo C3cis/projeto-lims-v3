@@ -6,6 +6,6 @@ public record ProjetoUnidade(
         Integer idVinculo,
         Integer idUnidade,
         String numeroSerie,
-        String nomeModelo,
+        String equipamento,
         LocalDateTime dataVinculacao) {}
         

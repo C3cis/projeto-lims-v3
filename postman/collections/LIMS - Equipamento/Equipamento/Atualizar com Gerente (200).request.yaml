@@ -8,6 +8,7 @@ body:
   type: text
   content: |-
     {
+      "idLocalizacao": {{localizacaoId}},
       "nome": "Equipamento Postman",
       "modelo": "EP-200",
       "fabricante": "Fabricante Postman",

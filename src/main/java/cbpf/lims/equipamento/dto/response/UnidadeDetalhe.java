@@ -8,7 +8,7 @@ public record UnidadeDetalhe(
         Integer id,
         String numeroSerie,
         Integer idEquipamento,
-        String nomeModelo,
+        String equipamento,
         Integer idLocalizacao,
         String nomeLocalizacao,
         LocalDate dataAquisicao,

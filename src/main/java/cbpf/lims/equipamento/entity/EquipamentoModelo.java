@@ -73,4 +73,10 @@ public class EquipamentoModelo {
 
     @Column(name = "ID_USUARIO_ATUALIZACAO_07")
     private Integer idUsuarioAtualizacao;
+
+    // Identificação legível nas telas: nome + modelo ("Fone de ouvido HD-200"); sem modelo, só o nome.
+    // Não é coluna: o mapeamento JPA é pelos campos, então este getter é ignorado pelo Hibernate.
+    public String getIdentificacao() {
+        return modelo == null || modelo.isBlank() ? nome : nome + " " + modelo;
+    }
 }

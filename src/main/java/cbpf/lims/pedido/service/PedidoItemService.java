@@ -70,7 +70,7 @@ public class PedidoItemService {
 
     // Nomes dos equipamentos buscados de uma vez
     private List<PedidoItemDetalhe> paraDetalhes(List<PedidoItem> itens) {
-        Map<Integer, String> nomes = equipamentoService.buscarNomes(itens.stream()
+        Map<Integer, String> nomes = equipamentoService.buscarIdentificacoes(itens.stream()
                 .map(PedidoItem::getIdEquipamento)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet()));

@@ -23,6 +23,7 @@ import cbpf.lims.equipamento.enums.StatusUnidade;
 import cbpf.lims.equipamento.mapper.EquipamentoUnidadeMapper;
 import cbpf.lims.equipamento.repository.EquipamentoUnidadeRepository.TotalUnidadesPorModelo;
 import cbpf.lims.equipamento.repository.EquipamentoUnidadeRepository;
+import cbpf.lims.shared.dto.SelectItem;
 import cbpf.lims.shared.exception.RecursoNaoEncontradoException;
 import cbpf.lims.shared.seguranca.UsuarioAtual;
 import cbpf.lims.usuario.service.UsuarioService;
@@ -43,13 +44,16 @@ public class EquipamentoUnidadeService {
     // Chamado pelo EquipamentoService no cadastro e no disparo, dentro da transação dele:
     // se uma unidade falhar, nenhuma fica salva
     @Transactional
-    public List<EquipamentoUnidade> criarUnidades(EquipamentoModelo modelo, int quantidade) {
+    public List<EquipamentoUnidade> criarUnidades(EquipamentoModelo modelo, int quantidade, Localizacao localizacao) {
         List<EquipamentoUnidade> criadas = new ArrayList<>(quantidade);
         for (int i = 0; i < quantidade; i++) {
             EquipamentoUnidade unidade = new EquipamentoUnidade();
             unidade.setEquipamento(modelo);
+            unidade.setLocalizacao(localizacao);
             unidade.setStatus(StatusUnidade.DISPONIVEL);
+            // Na criação, quem criou também é o último editor (a auditoria nunca fica vazia)
             unidade.setIdUsuarioCriacao(usuarioAtual.getId());
+            unidade.setIdUsuarioAtualizacao(usuarioAtual.getId());
             // Com IDENTITY o INSERT acontece no save: a partir daqui o ID e a data de criação existem
             unidadeRepository.save(unidade);
             unidade.setNumeroSerie(geradorNumeroSerie.gerar(
@@ -57,6 +61,23 @@ public class EquipamentoUnidadeService {
             criadas.add(unidade);
         }
         return criadas;
+    }
+
+    // Atualização do modelo: a localização informada passa para todas as unidades dele
+    @Transactional
+    public List<EquipamentoUnidade> moverTodasParaLocalizacao(Integer idModelo, Localizacao localizacao) {
+        List<EquipamentoUnidade> unidades = unidadeRepository.findByEquipamentoIdOrderByIdAsc(idModelo);
+        unidades.forEach(unidade -> {
+            unidade.setLocalizacao(localizacao);
+            unidade.setIdUsuarioAtualizacao(usuarioAtual.getId());
+        });
+        return unidades;
+    }
+
+    // Select de unidades (ex.: formulário de manutenção): "FO-2604 · Fone de ouvido HD-200"
+    @Transactional(readOnly = true)
+    public List<SelectItem> listarSelect() {
+        return unidadeMapper.toSelectItens(unidadeRepository.findAllByOrderByIdAsc());
     }
 
     @Transactional(readOnly = true)
@@ -118,7 +139,7 @@ public class EquipamentoUnidadeService {
                 .toList());
         return unidades.stream()
                 .map(unidade -> unidadeMapper.toDetalhe(unidade,
-                        nomes.get(unidade.getIdUsuarioCriacao()), nomes.get(unidade.getIdUsuarioAtualizacao())))
+                        nomes.get(unidade.getIdUsuarioCriacao()), nomes.get(ultimoEditor(unidade))))
                 .toList();
     }
 
@@ -135,7 +156,12 @@ public class EquipamentoUnidadeService {
     private UnidadeDetalhe montarDetalhe(EquipamentoUnidade unidade) {
         return unidadeMapper.toDetalhe(unidade,
                 usuarioService.buscarNomeParaAuditoria(unidade.getIdUsuarioCriacao()),
-                usuarioService.buscarNomeParaAuditoria(unidade.getIdUsuarioAtualizacao()));
+                usuarioService.buscarNomeParaAuditoria(ultimoEditor(unidade)));
+    }
+
+    // Registros antigos, criados antes de a criação preencher o último editor, mostram quem criou
+    private Integer ultimoEditor(EquipamentoUnidade unidade) {
+        return unidade.getIdUsuarioAtualizacao() != null ? unidade.getIdUsuarioAtualizacao() : unidade.getIdUsuarioCriacao();
     }
 
     private EquipamentoUnidade buscarComDetalhes(Integer id) {

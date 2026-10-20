@@ -13,6 +13,9 @@ public interface ProjetoEquipamentoRepository extends JpaRepository<ProjetoEquip
 
     long countByProjetoId(Integer idProjeto);
 
+    @Query("select pe.unidade.id from ProjetoEquipamento pe where pe.projeto.id = :idProjeto")
+    List<Integer> buscarIdsUnidadeVinculadas(Integer idProjeto);
+
     @EntityGraph(attributePaths = {"projeto", "unidade"})
     List<ProjetoEquipamento> findByUnidadeIdIn(Collection<Integer> idsUnidade);
 

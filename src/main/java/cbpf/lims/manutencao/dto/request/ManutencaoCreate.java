@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 
 public record ManutencaoCreate(
         @NotNull Integer idUnidade,
-        Integer idUsuarioResponsavel,
+        @NotNull Integer idUsuarioResponsavel,
         @NotNull TipoManutencao tipo,
         @NotNull Prioridade prioridade,
         String descricao) {}

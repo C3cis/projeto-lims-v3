@@ -35,6 +35,9 @@ public interface EquipamentoUnidadeRepository extends JpaRepository<EquipamentoU
 
     long countByEquipamentoId(Integer idEquipamento);
 
+    @EntityGraph(attributePaths = "equipamento")
+    List<EquipamentoUnidade> findAllByOrderByIdAsc();
+
     @Query("""
             select u.equipamento.id as idEquipamento, count(u) as total
             from EquipamentoUnidade u

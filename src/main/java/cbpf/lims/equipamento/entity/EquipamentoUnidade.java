@@ -67,4 +67,9 @@ public class EquipamentoUnidade {
 
     @Column(name = "ID_USUARIO_ATUALIZACAO_09")
     private Integer idUsuarioAtualizacao;
+
+    // Identificação legível da unidade: "FO-2604 · Fone de ouvido HD-200" (não é coluna)
+    public String getIdentificacao() {
+        return numeroSerie + " · " + equipamento.getIdentificacao();
+    }
 }

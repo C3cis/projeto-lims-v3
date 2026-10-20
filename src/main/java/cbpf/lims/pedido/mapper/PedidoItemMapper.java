@@ -14,6 +14,6 @@ public interface PedidoItemMapper {
     @Mapping(target = "pedido", ignore = true)
     PedidoItem toEntity(PedidoItemCreate dto);
 
-    // Nome do equipamento vem do EquipamentoService
-    PedidoItemDetalhe toDetalhe(PedidoItem item, String nomeEquipamento);
+    // Identificação do equipamento ("Fone de ouvido HD-200") vem do EquipamentoService
+    PedidoItemDetalhe toDetalhe(PedidoItem item, String equipamento);
 }

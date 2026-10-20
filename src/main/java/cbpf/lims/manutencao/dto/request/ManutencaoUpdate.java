@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import jakarta.validation.constraints.NotNull;
 
 public record ManutencaoUpdate(
-        Integer idUsuarioResponsavel,
+        @NotNull Integer idUsuarioResponsavel,
         @NotNull TipoManutencao tipo,
         @NotNull Prioridade prioridade,
         String descricao,
