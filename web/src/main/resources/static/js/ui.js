@@ -73,6 +73,46 @@ export function hojeIso() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+// Dias inteiros entre duas datas ISO (só a parte da data), positivo se 'ate' é depois de 'de'
+export function diasEntre(de, ate) {
+    const a = partesData(de);
+    const b = partesData(ate);
+    if (!a || !b) return null;
+    return Math.round((Date.UTC(b.ano, b.mes - 1, b.dia) - Date.UTC(a.ano, a.mes - 1, a.dia)) / 86400000);
+}
+
+// "hoje", "ontem", "há 4 dias"
+export function tempoDesde(iso) {
+    const dias = diasEntre(iso, hojeIso());
+    if (dias === null) return null;
+    if (dias <= 0) return 'hoje';
+    return dias === 1 ? 'ontem' : `há ${dias} dias`;
+}
+
+// Selo de prazo do design: vencida (vermelho), até 7 dias (âmbar), mais longe (cinza)
+export function seloPrazo(isoData) {
+    const dias = diasEntre(hojeIso(), isoData);
+    if (dias === null) return valorOu(null, 'Sem data');
+    let texto;
+    let classe;
+    if (dias < 0) {
+        texto = dias === -1 ? 'Vencida ontem' : `Vencida há ${-dias} dias`;
+        classe = 'late';
+    } else if (dias <= 7) {
+        texto = dias === 0 ? 'Hoje' : dias === 1 ? 'Amanhã' : `Em ${dias} dias`;
+        classe = 'soon';
+    } else {
+        texto = `Em ${dias} dias`;
+        classe = 'ok';
+    }
+    return el('span', { class: `lb-due lb-due--${classe}`, text: texto });
+}
+
+// "quarta-feira, 21 de outubro"
+export function dataPorExtenso(data = new Date()) {
+    return new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(data);
+}
+
 // ===== Rótulos dos enums do backend =====
 
 export const ROTULOS = {

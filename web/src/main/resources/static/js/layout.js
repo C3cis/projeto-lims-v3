@@ -1,6 +1,7 @@
 // Carregado em todas as páginas com menu (fragments/layout :: scripts).
-// Pinta os ícones, mostra quem está logado no rodapé do menu, esconde os itens
-// que o nível de acesso não usa (data-niveis) e liga o botão Sair.
+// Pinta os ícones, mostra quem está logado no rodapé do menu, esconde o que
+// o nível de acesso não usa (data-niveis), liga o botão Sair e preenche os contadores do menu.
+import { api } from './api.js';
 import { pintarIcones } from './icons.js';
 import { sessao } from './sessao.js';
 import { iniciais, rotulo, prepararDialogos } from './ui.js';
@@ -16,9 +17,9 @@ function preencherUsuario() {
     if (avatar) avatar.textContent = iniciais(usuario.nome);
 }
 
-// <li data-niveis="GERENTE"> só aparece para esses níveis (GERENTE vê tudo)
-function filtrarMenu() {
-    document.querySelectorAll('.lb-menu [data-niveis]').forEach(item => {
+// Qualquer elemento com data-niveis="TECNICO,OPERADOR" só aparece para esses níveis (GERENTE vê tudo)
+function filtrarPorNivel() {
+    document.querySelectorAll('[data-niveis]').forEach(item => {
         const niveis = item.dataset.niveis.split(',').map(n => n.trim());
         item.hidden = !sessao.temNivel(...niveis);
     });
@@ -33,8 +34,31 @@ function ligarSair() {
     });
 }
 
+// Contadores do menu: pedidos aguardando decisão (Gerente) e manutenções urgentes em aberto (quem atende chamados).
+// São só um atalho visual: se a chamada falhar, o contador fica vazio (escondido) e a página segue.
+async function preencherContadores() {
+    const pedidos = document.querySelector('[data-badge="pedidos"]');
+    const manutencoes = document.querySelector('[data-badge="manutencoes"]');
+    const chamadas = [];
+    if (pedidos && sessao.isGerente()) {
+        chamadas.push(api.get('/api/pedidos?status=PENDENTE').then(lista => {
+            pedidos.textContent = lista.length || '';
+            pedidos.title = `${lista.length} aguardando análise`;
+        }));
+    }
+    if (manutencoes && sessao.temNivel('TECNICO', 'OPERADOR')) {
+        chamadas.push(api.get('/api/manutencoes/contagem').then(contagem => {
+            manutencoes.textContent = contagem.urgentes || '';
+            manutencoes.title = `${contagem.urgentes} urgentes em aberto`;
+        }));
+    }
+    const resultados = await Promise.allSettled(chamadas);
+    resultados.filter(r => r.status === 'rejected').forEach(r => console.warn('Contador do menu não carregou:', r.reason?.message));
+}
+
 pintarIcones();
 preencherUsuario();
-filtrarMenu();
+filtrarPorNivel();
 ligarSair();
 prepararDialogos();
+preencherContadores();

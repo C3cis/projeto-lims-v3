@@ -14,15 +14,14 @@ public class PaginasController {
         return "redirect:/painel";
     }
 
-    // Template antigo até o login ser refeito (Passo 2)
     @GetMapping("/login")
     public String login() {
         return "login";
     }
 
     @GetMapping("/painel")
-    public String painel(Model model) {
-        return emConstrucao(model, "painel", "Meu Painel", "O que precisa de atenção no laboratório agora");
+    public String painel() {
+        return "painel";
     }
 
     @GetMapping("/pedidos")

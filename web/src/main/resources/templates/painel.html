@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Meu Painel (TelaPainel do design + docs/design-system/o-que-mostrar.md).
+     A agenda da semana virou "Próximas preventivas": o backend não tem horário nem data prevista por chamado,
+     só a dataProximaPreventiva. Os blocos são preenchidos por js/pages/painel.js com dados reais. -->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meu Painel')}"></head>
+<body>
+<a th:replace="~{fragments/layout :: pular}"></a>
+<div class="lb-shell">
+    <nav th:replace="~{fragments/layout :: menu('painel')}"></nav>
+    <main class="lb-main" id="conteudo">
+        <header th:replace="~{fragments/layout :: topo('Meu Painel', 'Resumo do laboratório', ~{::#acoes})}">
+            <div class="act" id="acoes">
+                <a class="lb-btn" th:href="@{/manutencoes(acao='nova')}" data-niveis="TECNICO"><i data-i="wrench"></i>Nova manutenção</a>
+                <a class="lb-btn lb-btn--primary" th:href="@{/pedidos(acao='novo')}" data-niveis="SOLICITANTE"><i data-i="plus"></i>Novo pedido</a>
+            </div>
+        </header>
+
+        <section class="lb-strip" aria-label="Resumo em números">
+            <div><i data-i="wrench" id="i-chamados"></i><span class="n" id="n-chamados">…</span><span class="l" id="l-chamados">Chamados
+abertos</span></div>
+            <div><i data-i="alert" id="i-urgentes"></i><span class="n" id="n-urgentes">…</span><span class="l" id="l-urgentes">Urgentes
+em aberto</span></div>
+            <div><i data-i="inbox" id="i-pedidos"></i><span class="n" id="n-pedidos">…</span><span class="l" id="l-pedidos">Pedidos
+aguardando</span></div>
+            <div><i data-i="box" id="i-operacionais"></i><span class="n" id="n-operacionais">…</span><span class="l" id="l-operacionais">Unidades
+operacionais</span></div>
+        </section>
+
+        <section class="lb-card" aria-labelledby="titulo-preventivas">
+            <h2><span id="titulo-preventivas">Próximas preventivas</span><a th:href="@{/manutencoes(filtro='proximos')}">Ver manutenções</a></h2>
+            <div id="preventivas"></div>
+        </section>
+
+        <div class="lb-painel-cols">
+            <section class="lb-card" aria-labelledby="titulo-pedidos">
+                <h2><span id="titulo-pedidos">Pedidos aguardando análise</span><a id="link-fila" th:href="@{/pedidos(status='PENDENTE')}">Ver fila</a></h2>
+                <div id="pedidos"></div>
+            </section>
+            <section class="lb-card" aria-labelledby="titulo-fora">
+                <h2><span id="titulo-fora">Fora de operação</span><a th:href="@{/equipamentos(status='EM_MANUTENCAO')}">Ver todos</a></h2>
+                <div id="fora"></div>
+            </section>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script type="module" th:src="@{/js/pages/painel.js}"></script>
+</body>
+</html>

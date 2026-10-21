@@ -36,6 +36,7 @@ Projeto separado do backend (pasta pai, porta 8080), no mesmo repositório. O we
 - Templates e estáticos são servidos de `target/classes`: depois de editar, `./mvnw compile` copia e o DevTools reinicia.
 - Backend em outro endereço: variável `LIMS_API_URL` (padrão `http://localhost:8080`). Backend fora do ar = 502 `{"erro": ...}` do próprio web.
 - `.claude/launch.json` (na raiz do repositório) tem as configurações `web` e `backend` para o preview.
+- Testar cada nível de acesso: contas em `../docs/sql/03_gerente_inicial.sql` (uma por nível); dados de exemplo em `../docs/sql/04_dados_exemplo.sql`.
 
 ## Estrutura
 
@@ -68,6 +69,8 @@ docs/design-system/               referência visual (não é servida)
 - Login sem "Manter conectado" e "Esqueci minha senha"; sem botões de acesso rápido (exigiriam senha no código da página). Erros do backend (401) aparecem como vieram, num aviso acima dos campos.
 - Páginas protegidas por `js/guarda.js` (script clássico no `<head>` do fragmento): sem sessão vai para `/login?voltar=<página>`; o login só aceita `voltar` interno.
 - Relatórios: exportar CSV/PDF e filtro de período ficam como estado vazio.
+- Painel: faixa (chamados abertos, urgentes em aberto, pedidos aguardando, % de unidades operacionais sem as RECICLADAS), "Próximas preventivas" no lugar da agenda da semana (sem horário no backend; usa a `dataProximaPreventiva` do chamado mais recente de cada unidade, vencidas + próximos 30 dias), 3 pedidos mais urgentes (Solicitante vê `/meus`) e unidades EM_MANUTENCAO com o chamado aberto. Contadores do menu: pedidos PENDENTES (Gerente) e urgentes (Técnico/Operador).
+- Links que as telas precisam atender: `/pedidos?acao=novo`, `/pedidos?id=N`, `/pedidos?status=PENDENTE`, `/manutencoes?acao=nova`, `/manutencoes?filtro=proximos`, `/equipamentos?status=EM_MANUTENCAO`.
 - Fornecedor, Localização, Projeto e Perfil não têm tela no design: modais simples a partir do "+" e, depois, uma página de cadastros auxiliares.
 
 ## Lacunas no backend
