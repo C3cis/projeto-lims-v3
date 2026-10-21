@@ -35,3 +35,6 @@ build/
 
 ### Variáveis de ambiente (segredos) ###
 .env
+
+### macOS ###
+.DS_Store

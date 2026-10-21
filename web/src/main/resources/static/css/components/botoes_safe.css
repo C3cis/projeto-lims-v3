@@ -1,0 +1,360 @@
+/* ============================================================
+   LIMS — COMPONENTES DE BOTÕES
+   Botões primários, secundários, perigo e variações
+   ============================================================ */
+
+/* === BOTÃO PADRÃO === */
+button,
+.btn {
+    font-family: var(--font-family);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: var(--space-md) var(--space-lg);
+    transition: all var(--transition-normal);
+    font-size: var(--font-size-base);
+    white-space: nowrap;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+}
+
+/* Focus state (acessibilidade) */
+button:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: 2px;
+}
+
+/* Estado desabilitado */
+button:disabled,
+.btn:disabled,
+button.disabled,
+.btn.disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* === BOTÃO PRIMÁRIO (Confirmar, Criar, Salvar) === */
+.btn-salvar,
+.btn-cadastrar,
+.btn-confirmar,
+.btn-criar,
+.btn-primary {
+    background-color: var(--primary-blue);
+    color: var(--white);
+}
+
+.btn-salvar:hover:not(:disabled),
+.btn-cadastrar:hover:not(:disabled),
+.btn-confirmar:hover:not(:disabled),
+.btn-criar:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+    background-color: var(--primary-dark);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.btn-salvar:active,
+.btn-cadastrar:active,
+.btn-confirmar:active,
+.btn-criar:active,
+.btn-primary:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+}
+
+/* === BOTÃO SUCESSO (Ações positivas) === */
+.btn-sucesso,
+.btn-success {
+    background-color: var(--success-green);
+    color: var(--white);
+}
+
+.btn-sucesso:hover:not(:disabled),
+.btn-success:hover:not(:disabled) {
+    background-color: #04b380;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+/* === BOTÃO PERIGO (Deletar, Desativar) === */
+.btn-excluir,
+.btn-deletar,
+.btn-perigo,
+.btn-danger {
+    background-color: var(--danger-red);
+    color: var(--white);
+}
+
+.btn-excluir:hover:not(:disabled),
+.btn-deletar:hover:not(:disabled),
+.btn-perigo:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+    background-color: #d63a31;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+/* === BOTÃO CANCELAR (Secundário, neutro) === */
+.btn-cancelar,
+.btn-secundario,
+.btn-secondary {
+    background-color: var(--white);
+    color: var(--text-dark);
+    border: 1px solid var(--border-light);
+}
+
+.btn-cancelar:hover:not(:disabled),
+.btn-secundario:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+    background-color: var(--white);
+    color: var(--text-dark);
+    border-color: var(--text-light);
+    box-shadow: var(--shadow-sm);
+}
+
+/* === BOTÃO INATIVO (Status inactive) === */
+.btn-inativo,
+.btn-inactive {
+    background-color: var(--status-inativo);
+    color: var(--white);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.btn-inativo:hover,
+.btn-inactive:hover {
+    background-color: var(--status-inativo);
+}
+
+/* === BOTÃO AVISO (Ações com cuidado) === */
+.btn-aviso,
+.btn-warning {
+    background-color: var(--warning-yellow);
+    color: var(--text-dark);
+}
+
+.btn-aviso:hover:not(:disabled),
+.btn-warning:hover:not(:disabled) {
+    background-color: #dd9a0f;
+    box-shadow: var(--shadow-md);
+}
+
+/* === BOTÃO INFO === */
+.btn-info {
+    background-color: var(--info-purple);
+    color: var(--white);
+}
+
+.btn-info:hover:not(:disabled) {
+    background-color: #8a4dcc;
+    box-shadow: var(--shadow-md);
+}
+
+/* === VARIAÇÕES DE TAMANHO === */
+.btn-xs {
+    padding: var(--space-xs) var(--space-sm);
+    font-size: var(--font-size-xs);
+}
+
+.btn-sm {
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--font-size-sm);
+}
+
+.btn-md {
+    padding: var(--space-md) var(--space-lg);
+    font-size: var(--font-size-base);
+}
+
+.btn-lg,
+.btn-xl {
+    width: 100%;
+}
+
+.btn-lg {
+    padding: var(--space-lg) var(--space-2xl);
+    font-size: var(--font-size-md);
+}
+
+.btn-xl {
+    padding: var(--space-xl) var(--space-3xl);
+    font-size: var(--font-size-lg);
+}
+
+/* === BOTÃO COM ÍCONE APENAS === */
+.btn-icon {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    background-color: var(--white);
+    border: 1px solid var(--border-light);
+    color: var(--text-dark);
+}
+
+.btn-icon:hover {
+    background-color: var(--bg-main);
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+}
+
+.btn-icon img,
+.btn-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* === BOTÃO FANTASMA (Transparente) === */
+.btn-ghost {
+    background-color: transparent;
+    color: var(--primary-blue);
+    border: 1px solid var(--primary-blue);
+}
+
+.btn-ghost:hover:not(:disabled) {
+    background-color: var(--primary-light);
+    box-shadow: var(--shadow-sm);
+}
+
+/* === BOTÃO NOVO (Sidebar) === */
+.novo {
+    padding: var(--space-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    background-color: var(--primary-blue);
+    color: var(--white);
+    border: none;
+    transition: all var(--transition-normal);
+    width: 100%;
+    max-width: 200px;
+}
+
+.novo:hover {
+    background-color: var(--primary-dark);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+/* === BOTÃO PENDÊNCIA === */
+.pendencia {
+    padding: var(--space-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    background-color: var(--info-purple);
+    color: var(--white);
+    border: none;
+    transition: all var(--transition-normal);
+    width: 100%;
+    max-width: 200px;
+}
+
+.pendencia:hover {
+    background-color: #7a1d83;
+    box-shadow: var(--shadow-md);
+}
+
+/* === ROW DE AÇÕES === */
+.acoes {
+    display: flex;
+    gap: var(--space-sm);
+    justify-content: flex-end;
+}
+
+.acoes button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    background-color: var(--white);
+    border: 1px solid var(--border-light);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    color: var(--text-light);
+    font-size: 0;
+}
+
+.acoes button:hover {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+    background-color: var(--bg-card);
+}
+
+.acoes button.excluir:hover {
+    border-color: var(--danger-red);
+    color: var(--danger-red);
+    background-color: var(--danger-light);
+}
+
+.acoes button.editar:hover {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+    background-color: var(--primary-light);
+}
+
+.acoes button img {
+    width: 16px;
+    height: 16px;
+}
+
+/* === BOTÃO COM CARREGAMENTO === */
+.btn.loading {
+    opacity: 0.8;
+    cursor: not-allowed;
+}
+
+.btn.loading::after {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-left: var(--space-sm);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: var(--white);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* === BOTÃO GRUPO === */
+.btn-group {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+}
+
+.btn-group .btn {
+    flex: 1;
+    min-width: 120px;
+}
+
+/* === RESPONSIVIDADE === */
+@media (max-width: 768px) {
+    .btn-lg,
+    .btn-xl {
+        width: 100%;
+    }
+
+    .acoes {
+        gap: 4px;
+    }
+
+    .acoes button {
+        width: 28px;
+        height: 28px;
+    }
+}

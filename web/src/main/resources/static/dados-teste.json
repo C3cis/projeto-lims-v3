@@ -1,0 +1,103 @@
+{
+    "pedidos": [
+        {
+            "id": "PED-2024-001",
+            "titulo": "Filamento de impressora 3D",
+            "produto": "Filamento de impressora 3D de cor vermelha",
+            "laboratorio": "Lab-3",
+            "prioridade": "Alta",
+            "status": "Aguardando"
+        },
+        {
+            "id": "PED-2024-002",
+            "titulo": "Resina para impressão 3D",
+            "produto": "Resina UV padrão cor transparente",
+            "laboratorio": "Lab-2",
+            "prioridade": "Média",
+            "status": "Em Processamento"
+        },
+        {
+            "id": "PED-2025-001",
+            "titulo": "Placa Arduino",
+            "produto": "Arduino Uno R3",
+            "laboratorio": "Lab-1",
+            "prioridade": "Baixa",
+            "status": "Entregue"
+        },
+        {
+            "id": "PED-2025-002",
+            "titulo": "Memória Ram",
+            "produto": "DDR5 6GB",
+            "laboratorio": "Lab-2",
+            "prioridade": "Media",
+            "status": "Em Processamento"
+        },
+        {
+            "id": "PED-2026-001",
+            "titulo": "Placa de Vídeo",
+            "produto": "Nvidia RTX 2080",
+            "laboratorio": "Lab-3",
+            "prioridade": "Urgente",
+            "status": "Aprovado"
+        },
+        {
+            "id": "PED-2026-001",
+            "titulo": "Impressora 3D",
+            "produto": "Unovi Impressora",
+            "laboratorio": "Lab-1",
+            "prioridade": "Baixa",
+            "status": "Rejeitado"
+        }
+    ],
+    "funcionarios": [
+        {
+            "idUsuario": 1,
+            "nome": "Juliano Rocha da Silva",
+            "email": "juliano.rocha@cbpf.gov.br",
+            "cargo": "Operador de Impressoras",
+            "acesso": "Técnico",
+            "senha" : "12345"
+        },
+        {
+            "idUsuario": 2,
+            "nome": "Mariana Alves Costa",
+            "email": "mariana.costa@cbpf.gov.br",
+            "cargo": "Engenheira de Laboratório",
+            "acesso": "Administrador",
+            "senha" : "12345"
+        }
+    ],
+    "equipamentos": [
+        {
+            "nome": "Microscópio Eletrônico",
+            "modelo": "X-2000 Pro",
+            "serie": "SN-2938491",
+            "localizacao": "Lab-1",
+            "status": "Operacional"
+        },
+        {
+            "nome": "Impressora 3D",
+            "modelo": "Ender 3 V2",
+            "serie": "SN-8842210",
+            "localizacao": "Lab-3",
+            "status": "Em Manutenção"
+        },
+        {
+            "nome": "Osciloscópio",
+            "modelo": "Tektronix TBS1052B",
+            "serie": "SN-5567123",
+            "localizacao": "Lab-2",
+            "status": "Inativo"
+        }
+    ],
+    "manutencoes": [
+        {
+            "equipamento": "Microscópio Eletrônico",
+            "serie": "SN-2938491",
+            "contexto": "Precisamos de uma nova peça pois a ultimo implodio",
+            "tecnico": "Juliano Rocha da Silva",
+            "data": "19/04/2026",
+            "status": "Em Processamento"
+        }
+    ]
+}

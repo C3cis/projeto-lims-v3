@@ -1,0 +1,446 @@
+/* === LAYOUT DASHBOARD === */
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--bg-main);
+}
+
+/* ===  BARRA LATERAL ESCURA === */
+.barra-lateral {
+    width: 240px;
+    min-width: 240px;
+    background-color: #1b254b;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-2xl) 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+}
+
+.barra-lateral .logo {
+    padding: 0 var(--space-2xl) var(--space-xl);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: var(--space-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.barra-lateral .logo img {
+    max-width: 120px;
+    height: auto;
+}
+
+.barra-lateral nav ul {
+    padding: 0 var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.barra-lateral nav li {
+    border-radius: var(--radius-md);
+}
+
+.barra-lateral nav a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 10px var(--space-lg);
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--font-size-sm);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+    cursor: pointer;
+    letter-spacing: 0.2px;
+}
+
+.barra-lateral nav a:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--white);
+}
+
+.barra-lateral nav li.ativa a,
+.barra-lateral nav li a.ativa {
+    background-color: var(--primary-blue);
+    color: var(--white);
+    font-weight: var(--font-weight-bold);
+    box-shadow: 0 4px 12px rgba(45, 108, 223, 0.35);
+}
+
+/* === CAMPO DUPLO (formulários em duas colunas) === */
+.campo-duplo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .barra-lateral {
+        width: 100%;
+        min-width: unset;
+        height: auto;
+        position: relative;
+        padding: var(--space-lg) 0;
+    }
+
+    .barra-lateral .logo {
+        padding: 0 var(--space-lg) var(--space-md);
+    }
+
+    .barra-lateral nav ul {
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 0 var(--space-md);
+    }
+
+    .barra-lateral nav a {
+        padding: var(--space-sm) var(--space-md);
+        font-size: var(--font-size-sm);
+    }
+
+    .campo-duplo {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* === INPUT COM BOTÃO AO LADO (ex: select + botão "+" nos modais) === */
+.input-com-botao {
+    display: flex;
+    gap: var(--space-sm);
+    width: 100%;
+    align-items: center;
+}
+
+.input-com-botao select,
+.input-com-botao input {
+    flex: 1;
+}
+
+.btn-adicionar {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 1.3rem;
+    font-weight: var(--font-weight-bold);
+    background-color: var(--primary-light);
+    color: var(--primary-blue);
+    border: 1px solid var(--primary-blue);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-normal);
+}
+
+.btn-adicionar:hover {
+    background-color: var(--primary-blue);
+    color: var(--text-light);
+}
+
+/* === BOTÕES DE AÇÃO NAS TABELAS (editar/inativar com imagem) === */
+.btn-editar,
+.btn-inativar,
+.manut-btn-editar-cor {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    background-color: var(--text-light);
+    border: 1px solid var(--border-light);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.btn-editar:hover,
+.manut-btn-editar-cor:hover {
+    border-color: var(--primary-blue);
+    background-color: var(--primary-light);
+}
+
+.btn-inativar:hover {
+    border-color: var(--warning-yellow);
+    background-color: var(--warning-light);
+}
+
+.btn-editar img,
+.btn-inativar img,
+.manut-btn-editar-cor img {
+    width: 16px;
+    height: 16px;
+}
+
+/* === CÉLULA COM DUAS LINHAS (manutenção) === */
+.manut-celula-main {
+    display: flex;
+    flex-direction: column;
+}
+
+.manut-celula-main strong {
+    color: var(--text-dark);
+    font-weight: var(--font-weight-bold);
+}
+
+.manut-celula-main small {
+    color: var(--text-dark);
+    font-size: var(--font-size-sm);
+}
+
+.manut-txt-truncate {
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.main-container {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+.cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+}
+
+.titulo-header h1 {
+    font-size: 1.5rem;
+    font-weight: bolder;
+    color: var(--text-dark);
+}
+
+.titulo-header p {
+    color: var(--text-dark);
+}
+
+.perfil-usuario {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.informacoes-usuario {
+    text-align: right;
+}
+
+.informacoes-usuario span {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+}
+
+.informacoes-usuario p {
+    font-size: 0.8rem;
+    color: var(--text-gray);
+}
+
+.logout {
+    background: var(--white);
+    border: 1px solid var(--white);
+    color: var(--white);
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.logout img {
+    height: 55%;
+}
+
+.logout:hover {
+    background-color: var(--white);
+    color: var(--text-light);
+    border-color: var(--bg-input);
+}
+/* === CARDS DE RESUMO === */
+.cards-principais {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-lg);
+}
+
+.card, .card2, .card3 {
+    background: var(--white);
+    padding: var(--space-xl);
+    border-radius: var(--radius-lg);
+    border: none;
+    box-shadow: var(--shadow-sm);
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-2xl);
+    border-left: 4px solid var(--primary-blue);
+    transition: var(--transition-normal);
+    box-shadow: var(--shadow-sm);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.card img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    opacity: 0.7;
+}
+
+.card h2 {
+    color: var(--text-gray);
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-extra);
+    margin: 0;
+    line-height: 1;
+}
+
+.card p {
+    color: var(--text-gray);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    margin: 0;
+}
+
+/* === FILTRO DE STATUS (select pequeno nas tabelas) === */
+select#Pesquisa {
+    width: auto !important;
+    min-width: 140px;
+    max-width: 200px;
+    margin-bottom: var(--space-md);
+    display: inline-block;
+}
+
+/* === SEÇÃO DE RELATÓRIO === */
+.relatorio-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5xl);
+    color: var(--text-dark);
+    font-size: var(--font-size-lg);
+    font-style: italic;
+}
+
+.relatorio-select-wrapper {
+    margin-bottom: var(--space-2xl);
+}
+
+.relatorio-select-wrapper label {
+    display: block;
+    font-weight: var(--font-weight-bold);
+    color: var(--text-gray);
+    margin-bottom: var(--space-sm);
+    font-size: var(--font-size-base);
+}
+
+.relatorio-select-wrapper select {
+    width: 100%;
+    max-width: 500px;
+    font-size: var(--font-size-md);
+    padding: var(--space-md) var(--space-lg);
+    border: 2px solid var(--primary-blue);
+}
+
+.relatorio-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+}
+
+.relatorio-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: var(--space-2xl);
+    box-shadow: var(--shadow-sm);
+    border-left: 4px solid var(--primary-blue);
+}
+
+.relatorio-card h3 {
+    color: var(--text-dark);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--border-dark);
+}
+
+.relatorio-ficha {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-lg);
+}
+
+.relatorio-ficha-item label {
+    display: block;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--space-xs);
+}
+
+.relatorio-ficha-item p {
+    color: var(--text-dark);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+}
+
+.relatorio-item-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.relatorio-item-entry {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--primary-blue);
+    border-radius: var(--radius-md);
+    padding: var(--space-md) var(--space-lg);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-sm);
+    font-size: var(--font-size-sm);
+    color: var(--text-dark);
+}
+
+.relatorio-item-entry span {
+    color: var(--text-gray);
+    font-size: var(--font-size-xs);
+    display: block;
+    font-weight: var(--font-weight-bold);
+}
+
+.relatorio-vazio {
+    color: var(--text-dark);
+    font-style: italic;
+    padding: var(--space-lg);
+    text-align: center;
+}

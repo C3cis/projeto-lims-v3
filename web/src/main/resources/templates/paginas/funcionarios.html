@@ -1,0 +1,294 @@
+<!--Tudo Certo-->
+
+<!--
+    - DashBoard
+        - Barra Lateral
+        - Logotipo
+        - Navegação
+    - Main Container
+        - Tituto da Página
+        - Acesso de Usuário
+        - Tabela
+    
+    Detalhes
+    Criar
+    Editar
+    Inativar
+    Mensagens
+-->
+
+<!DOCTYPE html>
+<html lang="pt-br"  xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>LIMS - Funcionários</title>
+        <link rel="stylesheet" th:href="@{/css/base/reset.css}">
+    <link rel="stylesheet" th:href="@{/css/base/variables.css}">
+    <link rel="stylesheet" th:href="@{/css/components/botoes_safe.css}">
+    <link rel="stylesheet" th:href="@{/css/components/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/components/modal_cadastro.css}">
+    <link rel="stylesheet" th:href="@{/css/components/painel_lateral_info.css}">
+    <link rel="stylesheet" th:href="@{/css/components/tabelas.css}">
+    <link rel="stylesheet" th:href="@{/css/components/tags.css}">
+    <link rel="stylesheet" th:href="@{/css/components/toasts.css}">
+    <link rel="stylesheet" th:href="@{/css/pages/principal.css}">
+
+    </head>
+    <body>
+        <div class="dashboard-container">
+            <aside class="barra-lateral">
+                <div class="logo">
+                    <img th:src="@{/imagens/logoLIMS.png}" alt="LIMS Logo">
+                </div>
+
+                <nav>
+                    <ul>
+                        <li><a href="../index.html">Meu Painel</a></li>
+                        <li><a href="pedidos.html">Pedidos</a></li>
+                        <li class="ativa"><a>Funcionários</a></li>
+                        <li><a href="equipamentos.html">Equipamentos</a></li>
+                        <li><a href="manutencoes.html">Manutenções</a></li>
+                        <li><a href="relatorios.html">Relatórios</a></li>
+                    </ul>
+                </nav>
+            </aside>
+    <!-- seguesse o darshboard e o calendario para o mesmo jeito em todas as tabelas-->
+            <main class="main-container">
+                <header class="cabecalho">
+                    <div class="titulo-header">
+                        <h1>Funcionários</h1>
+                        <p>Gerencie os usuários do sistema</p>
+                    </div>
+                    <div class="perfil-usuario">
+                        <div class="informacoes-usuario">
+                            <span class="nome-usuario">Nome de Usuário</span>
+                            <p>Nível de Acesso</p>
+                        </div>
+                        <a href="../login.html" class="logout" title="Sair">
+                            <img th:src="@{/imagens/Logout.png}" alt="Sair do sistema">
+                        </a>
+                    </div>
+                </header>
+    <!--Botoes para funcionar o crud para o banco de dados de salvar e editar-->
+                <section class="caixinha">
+                    <div class="topo">
+                        <h2 class="titulo">Cadastro de Funcionários</h2>
+                        <button id="btn-novo" class="novo" >+ Novo Funcionário</button>
+                    </div>
+    <!--MEsmo padrao de tabelas-->
+                    <div class="card3">
+                            <select name="Pesquisa" id="Pesquisa">
+                                <option value="Todos">Todos</option>
+                                <option value="ADMIN">Administradores</option>
+                                <option value="TECNICO">Técnicos</option>
+                            </select>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Email</th>
+                                    <th>Nível de Acesso</th>
+                                    <th>Edição</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <div id="overlay" class="overlay"></div>
+
+        <!-- Painel Detalhes para colocar para exibir informações detalhadas dos funcionários -->
+        <div id="painel-detalhes" class="painel-lateral">
+            <button id="fechar-painel">&times;</button>
+
+            <div class="painel-conteudo">
+                <div id="conteudo-dinamico">
+                    <div class="painel-header">
+                        <h2>Visualização Funcionário</h2>
+                    </div>
+                    <div class="painel-corpo card3">
+                        <div class="campo-detalhe">
+                            <strong>Nome</strong>
+                            <p id="detalhe-nome">--</p>
+                        </div>
+
+                        <div class="campo-detalhe">
+                            <strong>E-mail</strong>
+                            <p id="detalhe-email">--</p>
+                        </div>
+
+                        <div class="campo-detalhe">
+                            <strong>Perfis</strong>
+                            <p id="detalhe-perfis">--</p>
+                        </div>
+
+                        <div class="campo-detalhe">
+                            <strong>Status</strong>
+                            <p id="detalhe-status">--</p>
+                        </div>
+
+                        <div class="campo-detalhe">
+                            <strong>Data de Criação</strong>
+                            <p id="detalhe-data-criacao">--</p>
+                        </div>
+
+                        <div class="campo-detalhe">
+                            <strong>Última Atualização</strong>
+                            <p id="detalhe-ultima-atualizacao">--</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Novo Funcionário que é do nbotao de adicionar um novo. Fazer funcionar -->
+        <div id="modal-novo" class="modal">
+            <div class="modal-conteudo">
+                <div class="modal-header">
+                    <h2>Cadastrar Novo Funcionário</h2>
+                </div>
+                <!-- Limpar informacoes de exemplo e esperar os dados do Banco de dados!!!!-->
+                <form id="form-novo-usuario" class="modal-corpo">
+                    <div class="input-grupo">
+                        <label for="novo-usuario-nome">
+                            Nome Completo <span class="obrigatorio">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="novo-usuario-nome"
+                            name="nome"
+                            placeholder="Nome completo"
+                            maxlength="150"
+                            required>
+                        <small class="hint">Mínimo 3 caracteres, máximo 150</small>
+                    </div>
+
+                    <div class="input-grupo">
+                        <label for="novo-usuario-email">
+                            Email Institucional <span class="obrigatorio">*</span>
+                        </label>
+                        <input
+                            type="email"
+                            id="novo-usuario-email"
+                            name="email"
+                            placeholder="exemplo@cbpf.gov.br"
+                            required>
+                        <small class="hint">Email deve ser único no sistema</small>
+                    </div>
+
+                    <div class="input-grupo">
+                        <label for="novo-usuario-senha">
+                            Senha <span class="obrigatorio">*</span>
+                        </label>
+                        <input
+                            type="password"
+                            id="novo-usuario-senha"
+                            name="senha"
+                            placeholder="Mínimo 8 caracteres"
+                            minlength="8"
+                            required>
+                        <small class="hint">Mínimo 8 caracteres, com letras e números</small>
+                    </div>
+
+                    <div class="input-grupo">
+                        <label for="novo-usuario-perfil">Perfil de Acesso <span class="obrigatorio">*</span></label>
+                        <select id="novo-usuario-perfil" name="perfil" required>
+                            <option value="">-- Selecione um perfil --</option>
+                            <option value="ADMIN">Administrador (acesso total)</option>
+                            <option value="TECNICO">Técnico (equipamentos e manutenção)</option>
+                        </select>
+                    </div>
+
+                    <input type="hidden" name="ativo" value="true">
+                </form>
+                <div class="modal-footer">
+                    <button
+                        type="button"
+                        id="btn-cancelar-novo-usuario"
+                        class="btn-cancelar fechar-modal">
+                        Cancelar
+                    </button>
+                    <button
+                        type="submit"
+                        form="form-novo-usuario"
+                        id="btn-cadastrar"
+                        class="btn-cadastrar">
+                        Cadastrar Funcionário
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Editar Funcionário -->
+        <div id="modal-editar" class="modal">
+            <div class="modal-conteudo">
+                <div class="modal-header">
+                    <h2>Editar Funcionário</h2>
+                </div>
+                <form id="form-editar-usuario" class="modal-corpo">
+                    <input type="hidden" id="edit-id" name="id">
+                    <div class="input-grupo">
+                        <label for="edit-usuario-nome">Nome</label>
+                        <input type="text" id="edit-usuario-nome" name="nome" required>
+                    </div>
+                    <div class="input-grupo">
+                        <label for="edit-usuario-email">E-mail</label>
+                        <input type="email" id="edit-usuario-email" name="email" required>
+                    </div>
+                    <div class="input-grupo">
+                        <label>Perfis de Acesso</label>
+                        <div class="checkbox-grupo">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="perfis" value="1" id="edit-perfil-admin">
+                                <span>Administrador</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="perfis" value="2" id="edit-perfil-tecnico">
+                                <span>Técnico</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="input-grupo">
+                        <label for="edit-usuario-status">Status</label>
+                        <select id="edit-usuario-status" name="ativo">
+                            <option value="true">Ativo</option>
+                            <option value="false">Inativo</option>
+                        </select>
+                    </div>
+                </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancelar fechar-modal">Cancelar</button>
+                    <button type="submit" form="form-editar-usuario" id="btn-salvar" class="btn-salvar">Salvar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Inativar -->
+        <div id="modal-inativar" class="modal">
+            <div class="modal-conteudo modal-pequeno">
+                <div class="modal-header">
+                    <h2>Deixar Funcionário Inativo?</h2>
+                </div>
+                <div class="modal-corpo">
+                    <h3>Deseja aplicar status de inativo neste funcionário?</h3>
+                    <p>Ele perderá acesso ao sistema imediatamente.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-cancelar fechar-modal">Cancelar</button>
+                    <button id="btn-inativar" class="btn-perigo">Inativar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast-container" class="toast-container"></div>
+
+        <script type="module" th:src="@{/js/shared/authService.js}"></script>
+        <script type="module" th:src="@{/js/shared/apiService.js}"></script>
+        <script type="module" th:src="@{/js/shared/modalUtils.js}"></script>
+        <script type="module" th:src="@{/js/pages/funcionarios.js}"></script>
+    </body>
+</html>

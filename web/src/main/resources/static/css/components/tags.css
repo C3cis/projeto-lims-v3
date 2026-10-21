@@ -1,0 +1,381 @@
+/* ============================================================
+   LIMS — TAGS E BADGES
+   Mapeamento de status, prioridades, perfis e tipos
+   ============================================================ */
+
+/* === TAG / BADGE PADRÃO === */
+.tag,
+.badge {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-md);
+    border-radius: var(--radius-full);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    user-select: none;
+    transition: all var(--transition-normal);
+}
+
+.tag:hover,
+.badge:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* ============================================================
+   PRIORIDADES (ALTA, MEDIA, BAIXA)
+   ============================================================ */
+
+.tag-alta,
+.tag-urgent,
+.prioridade-alta {
+    background-color: var(--warning-yellow);
+    color: #6a4700;
+}
+
+.tag-media,
+.tag-medium,
+.prioridade-media {
+    background-color: var(--primary-blue);
+    color: var(--white);
+}
+
+.tag-baixa,
+.tag-low,
+.prioridade-baixa {
+    background-color: var(--status-inativo);
+    color: var(--white);
+}
+
+/* ============================================================
+   STATUS PEDIDOS (PENDENTE, EM_ANALISE, CONCLUIDO, CANCELADO)
+   ============================================================ */
+
+.tag-pendente,
+.status-pendente {
+    background-color: var(--status-pendente);
+    color: #6a4700;
+}
+
+.tag-em-analise,
+.tag-em_analise,
+.status-em-analise,
+.status-em_analise {
+    background-color: var(--status-em-analise);
+    color: #6a4700;
+}
+
+.tag-concluido,
+.tag-concluída,
+.status-concluido {
+    background-color: var(--status-concluido);
+    color: var(--white);
+}
+
+.tag-aprovado,
+.tag-entregue,
+.status-aprovado {
+    background-color: var(--status-aprovado);
+    color: var(--white);
+}
+
+.tag-cancelado,
+.tag-cancelada,
+.status-cancelado,
+.status-rejeitado {
+    background-color: var(--status-cancelado);
+    color: var(--white);
+}
+
+.tag-rejeitado,
+.status-rejeitado {
+    background-color: var(--danger-red);
+    color: var(--white);
+}
+
+/* ============================================================
+   STATUS EQUIPAMENTOS (ATIVO, MANUTENCAO, INATIVO)
+   ============================================================ */
+
+.tag-ativo,
+.status-ativo {
+    background-color: var(--status-ativo);
+    color: var(--white);
+}
+
+.tag-inativo,
+.status-inativo {
+    background-color: var(--status-inativo);
+    color: var(--white);
+}
+
+.tag-manutencao,
+.tag-manutenção,
+.status-manutencao {
+    background-color: var(--status-manutencao);
+    color: #6a4700;
+}
+
+/* ============================================================
+   PERFIS (ADMIN, TECNICO)
+   ============================================================ */
+
+.tag-admin,
+.tag-administrador,
+.perfil-admin,
+.perfil-administrador {
+    background-color: var(--perfil-admin);
+    color: var(--white);
+}
+
+.tag-tecnico,
+.perfil-tecnico {
+    background-color: var(--perfil-tecnico);
+    color: var(--white);
+}
+
+/* ============================================================
+   TIPOS (EQUIPAMENTO, MANUTENCAO)
+   ============================================================ */
+
+.tag-equipamento,
+.tipo-equipamento {
+    background-color: var(--primary-blue);
+    color: var(--white);
+}
+
+.tag-manutencao-tipo,
+.tag-manutenção-tipo,
+.tipo-manutencao {
+    background-color: var(--info-purple);
+    color: var(--white);
+}
+
+/* ============================================================
+   TIPOS DE MANUTENÇÃO (PREVENTIVA, CORRETIVA, LIMPEZA, INSPECAO)
+   ============================================================ */
+
+.tag-preventiva,
+.tipo-preventiva {
+    background-color: #4CAF50;
+    color: var(--white);
+}
+
+.tag-corretiva,
+.tipo-corretiva {
+    background-color: var(--danger-red);
+    color: var(--white);
+}
+
+.tag-limpeza,
+.tipo-limpeza {
+    background-color: var(--info-purple);
+    color: var(--white);
+}
+
+.tag-inspecao,
+.tag-inspeção,
+.tipo-inspecao {
+    background-color: var(--primary-blue);
+    color: var(--white);
+}
+
+/* ============================================================
+   ESTADOS GENÉRICOS
+   ============================================================ */
+
+.tag-sucesso,
+.status-sucesso {
+    background-color: var(--success-green);
+    color: var(--white);
+}
+
+.tag-erro,
+.tag-error,
+.status-erro {
+    background-color: var(--danger-red);
+    color: var(--white);
+}
+
+.tag-aviso,
+.tag-warning,
+.status-aviso {
+    background-color: var(--warning-yellow);
+    color: #1b254b;
+}
+
+.tag-info,
+.status-info {
+    background-color: var(--info-purple);
+    color: var(--white);
+}
+
+/* ============================================================
+   AÇÕES (EDITAR, EXCLUIR)
+   ============================================================ */
+
+.tag-editar,
+.acoes-editar {
+    color: var(--primary-blue);
+    transition: all var(--transition-normal);
+    cursor: pointer;
+}
+
+.tag-editar:hover,
+.acoes-editar:hover {
+    background-color: var(--primary-light);
+}
+
+.tag-excluir,
+.acoes-excluir {
+    color: var(--danger-red);
+    transition: all var(--transition-normal);
+    cursor: pointer;
+}
+
+.tag-excluir:hover,
+.acoes-excluir:hover {
+    background-color: var(--danger-light);
+}
+
+/* ============================================================
+   TAG COM ÍCONE
+   ============================================================ */
+
+.tag-com-icone {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.tag-com-icone img {
+    width: 14px;
+    height: 14px;
+}
+
+/* ============================================================
+   TAG GRANDE (Para destaques)
+   ============================================================ */
+
+.tag-lg,
+.badge-lg {
+    padding: var(--space-sm) var(--space-lg);
+    font-size: var(--font-size-base);
+}
+
+/* ============================================================
+   TAG PEQUENO
+   ============================================================ */
+
+.tag-xs,
+.badge-xs {
+    padding: var(--space-xs) var(--space-sm);
+    font-size: var(--font-size-xs);
+}
+
+/* ============================================================
+   MÚLTIPLAS TAGS AGRUPADAS
+   ============================================================ */
+
+.tags-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
+.tags-grupo .tag {
+    margin: 0;
+}
+
+/* ============================================================
+   BADGE COM NOTIFICAÇÃO
+   ============================================================ */
+
+.badge-com-numero {
+    position: relative;
+}
+
+.badge-com-numero::after {
+    content: attr(data-count);
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: var(--danger-red);
+    color: var(--white);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+}
+
+/* ============================================================
+   TAG PILL (Estilo de pílula)
+   ============================================================ */
+
+.tag-pill {
+    border-radius: var(--radius-full);
+    padding: var(--space-sm) var(--space-lg);
+}
+
+/* ============================================================
+   TAG OUTLINE (Apenas borda)
+   ============================================================ */
+
+.tag-outline {
+    background-color: transparent;
+    border: 2px solid currentColor;
+    color: var(--text-dark);
+}
+
+.tag-outline.tag-alta {
+    color: var(--warning-yellow);
+    border-color: var(--warning-yellow);
+}
+
+.tag-outline.tag-media {
+    color: var(--primary-blue);
+    border-color: var(--primary-blue);
+}
+
+.tag-outline.tag-baixa {
+    color: var(--status-inativo);
+    border-color: var(--status-inativo);
+}
+
+/* ============================================================
+   ANIMAÇÕES
+   ============================================================ */
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.tag-animada {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .tag,
+    .badge {
+        padding: var(--space-xs) var(--space-sm);
+        font-size: var(--font-size-xs);
+    }
+
+    .tags-grupo {
+        gap: 4px;
+    }
+
+    .tag-lg,
+    .badge-lg {
+        padding: 4px var(--space-md);
+        font-size: var(--font-size-sm);
+    }
+}

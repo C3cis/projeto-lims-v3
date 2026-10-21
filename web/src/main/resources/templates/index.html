@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIMS - Meu Painel</title>
+    <link rel="stylesheet" th:href="@{/css/base/reset.css}">
+    <link rel="stylesheet" th:href="@{/css/base/variables.css}">
+    <link rel="stylesheet" th:href="@{/css/components/botoes_safe.css}">
+    <link rel="stylesheet" th:href="@{/css/components/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/components/modal_cadastro.css}">
+    <link rel="stylesheet" th:href="@{/css/components/painel_lateral_info.css}">
+    <link rel="stylesheet" th:href="@{/css/components/tabelas.css}">
+    <link rel="stylesheet" th:href="@{/css/components/tags.css}">
+    <link rel="stylesheet" th:href="@{/css/components/toasts.css}">
+    <link rel="stylesheet" th:href="@{/css/pages/principal.css}">
+</head>
+
+<body>
+    <!-- Sera uma estrutura de dashboard lateral na direta-->
+    <div class="dashboard-container">
+        <aside class="barra-lateral">
+            <div class="logo">
+                <img th:src="@{/imagens/logoLIMS.png}" alt="LIMS Logo">
+            </div>
+
+            <nav>
+                <ul>
+                    <li class="ativa"><a>Meu Painel</a></li>
+                    <li><a href="paginas/pedidos.html">Pedidos</a></li>
+                    <li><a href="paginas/funcionarios.html">Funcionários</a></li>
+                    <li><a href="paginas/equipamentos.html">Equipamentos</a></li>
+                    <li><a href="paginas/manutencoes.html">Manutenções</a></li>
+                    <li><a href="paginas/relatorios.html">Relatórios</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-container">
+            <header class="cabecalho">
+                <div class="titulo-header">
+                    <h1>Meu Painel</h1>
+                    <p>Atividade e ordens abertas</p>
+                </div>
+                <div class="perfil-usuario">
+                    <div class="informacoes-usuario">
+                        <span class="nome-usuario">Nome de Usuário</span>
+                        <p>Nível de Acesso</p>
+                    </div>
+                    <a href="login.html" class="logout" title="Sair">
+                        <img th:src="@{/imagens/Logout.png}" alt="Sair do sistema">
+                    </a>
+                </div>
+            </header>
+            <!--Esses card na versao antiga provavel que no css estava como "stats" e "card" e nos numeros com eles sao a somas da qauntidade de cada respectivo card, verificar se vai funcionar-->
+            <section class="cards-principais">
+                <div class="card">
+                    <img th:src="@{/imagens/Caixa.png}" alt="Icone de equipamentos">
+                    <h2 id="card-equipamentos">0</h2>
+                    <p>Equipamentos</p>
+                </div>
+                <div class="card">
+                    <img th:src="@{/imagens/Prancheta.png}" alt="Icone de manutenções">
+                    <h2 id="card-manutencoes-pendentes">0</h2>
+                    <p>Manutenções Pendentes</p>
+                </div>
+                <div class="card">
+                    <img th:src="@{/imagens/Chave_Inglesa.png} " alt="Icone de manutenções concluídas">
+                    <h2 id="card-manutencoes-concluidas">0</h2>
+                    <p>Manutenções Concluídas</p>
+                </div>
+                <div class="card">
+                    <img th:src="@{/imagens/Usuarios.png}" alt="icone de pedidos recentes">
+                    <h2 id="card-pedidos-recentes">0</h2>
+                    <p>Pedidos Realizados</p>
+                </div>
+            </section>
+            <!-- Painel não funiona, no css deve estar como "caixinha" precisa mudar e fazer funcionar a aba aparecendo para a visualizacao das informacoes do equipamento e isso vai funcionar cliando no nome do pedido na tabela-->
+            <section class="Tabela-Painel-Pedidos">
+                <div class="topo">
+                    <h2 class="titulo">Pedidos Pendentes</h2>
+                </div>
+
+                <div class="card3">
+                    <table class="tabela-pedidos">
+                        <thead>
+                        <tr>
+                            <th>ID Pedido</th>
+                            <th>Descrição</th>
+                            <th>Tipo</th>
+                            <th>Prioridade</th>
+                            <th>Status</th>
+                            <th>Data</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbody-pedidos-recentes">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="toast-container" class="toast-container"></div>
+
+    <script type="module" th:src="@{/js/shared/authService.js}"></script>
+    <script type="module" th:src="@{/js/pages/index.js}"></script>
+    <!--
+        <script th:src="@{/js/common.js}"></script>
+
+    -->
+</body>
+
+</html>

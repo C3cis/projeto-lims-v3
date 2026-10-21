@@ -1,0 +1,348 @@
+<!--Não arrumado ainda com base no documento do Github-->
+
+<!--
+    - DashBoard
+        - Barra Lateral
+        - Logotipo
+        - Navegação
+    - Main Container
+        - Tituto da Página
+        - Acesso de Usuário
+        - Tabela
+        
+    Detalhes
+    Escolha de Criação
+        Criar Equipameno
+        Criar Manutenção
+    Editar
+    Mensagens
+-->
+
+<!DOCTYPE html>
+<html lang="pt-br"  xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/base/reset.css}">
+    <link rel="stylesheet" th:href="@{/css/base/variables.css}">
+    <link rel="stylesheet" th:href="@{/css/components/botoes_safe.css}">
+    <link rel="stylesheet" th:href="@{/css/components/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/components/modal_cadastro.css}">
+    <link rel="stylesheet" th:href="@{/css/components/painel_lateral_info.css}">
+    <link rel="stylesheet" th:href="@{/css/components/tabelas.css}">
+    <link rel="stylesheet" th:href="@{/css/components/tags.css}">
+    <link rel="stylesheet" th:href="@{/css/components/toasts.css}">
+    <link rel="stylesheet" th:href="@{/css/pages/principal.css}">
+
+</head>
+    <body>
+        <div class="dashboard-container">
+            <aside class="barra-lateral">
+                <div class="logo">
+                    <img th:src="@{/imagens/logoLIMS.png}" alt="LIMS Logo">
+                </div>
+
+                <nav>
+                    <ul>
+                        <li><a href="../index.html">Meu Painel</a></li>
+                        <li class="ativa"><a>Pedidos</a></li>
+                        <li><a href="funcionarios.html">Funcionários</a></li>
+                        <li><a href="equipamentos.html">Equipamentos</a></li>
+                        <li><a href="manutencoes.html">Manutenções</a></li>
+                        <li><a href="relatorios.html">Relatórios</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <main class="main-container">
+                <header class="cabecalho">
+                    <div class="titulo-header">
+                        <h1>Pedidos</h1>
+                        <p>Gerencie os pedidos do laboratório</p>
+                    </div>
+                    <div class="perfil-usuario">
+                        <div class="informacoes-usuario">
+                            <span class="nome-usuario">Nome de Usuário</span>
+                            <p>Nível de Acesso</p>
+                        </div>
+                        <a href="../login.html" class="logout" title="Sair">
+                            <img th:src="@{/imagens/Logout.png}" alt="Sair do sistema">
+                        </a>
+                    </div>
+                </header>
+
+                <section class="caixinha">
+                    <div class="topo">
+                        <h2 class="titulo">Cadastro de Pedidos</h2>
+                        <button id="btn-novo" class="novo" >+ Novo Pedido</button>
+                    </div>
+
+                    <div class="card3">
+                        <select name="Pesquisa" id="Pesquisa">
+                            <option value="TODOS">Todos</option>
+                            <option value="PENDENTE">Pendente</option>
+                            <option value="EM_ANALISE">Em Análise</option>
+                            <option value="CONCLUIDO">Concluído</option>
+                            <option value="CANCELADO">Cancelado</option>
+                        </select>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID Pedido</th>
+                                    <th>Descrição</th>
+                                    <th>Tipo</th>
+                                    <th>Solicitante</th>
+                                    <th>Prioridade</th>
+                                    <th>Status</th>
+                                    <th>Data</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-pedidos"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <div id="overlay" class="overlay"></div>
+
+        <!-- Janela Detalhes Pedido -->
+        <div id="painel-detalhes" class="painel-lateral">
+            <button id="fechar-painel">&times;</button>
+            <div class="painel-conteudo">
+                <div id="conteudo-dinamico"></div>
+            </div>
+        </div>
+
+        <!-- Modal de Escolha do Tipo de Pedido (dois cards, igual ao de equipamentos) -->
+        <div id="modal-escolha-pedido" class="modal">
+            <div class="modal-conteudo modal-pequeno">
+                <div class="modal-header">
+                    <h2>Escolha o Tipo de Pedido</h2>
+                    <button class="fechar-modal-x fechar-modal">&times;</button>
+                </div>
+                <div class="modal-corpo selecao-cadastro">
+                    <div class="opcao-cadastro" id="btn-escolha-equipamento">
+                        <span class="icone-grande">🧰</span>
+                        <h3>Equipamento</h3>
+                        <p>(Solicitar equipamentos)</p>
+                    </div>
+
+                    <div class="divider-v"></div>
+
+                    <div class="opcao-cadastro" id="btn-escolha-manutencao">
+                        <span class="icone-grande">⚙️</span>
+                        <h3>Manutenção</h3>
+                        <p>(Solicitar manutenção)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Janela Criar Pedido (Equipamento ou Manutenção — definido pela escolha) -->
+        <div id="modal-novo-pedido" class="modal">
+            <div class="modal-conteudo modal-grande">
+                <div class="modal-header">
+                    <h2 id="titulo-novo-pedido">Cadastrar Novo Pedido</h2>
+                </div>
+                <form id="form-novo-pedido" class="modal-corpo">
+                    <input type="hidden" id="novo-tipo-pedido" name="tipoPedido" value="EQUIPAMENTO">
+
+                    <div class="input-grupo">
+                        <label for="novo-prioridade">Prioridade</label>
+                        <select id="novo-prioridade" name="prioridade">
+                            <option value="ALTA">Alta</option>
+                            <option value="MEDIA" selected>Média</option>
+                            <option value="BAIXA">Baixa</option>
+                        </select>
+                    </div>
+
+                    <div class="input-grupo">
+                        <label for="novo-projeto">Projeto</label>
+                        <div class="input-com-botao">
+                            <select id="novo-projeto" name="idProjeto">
+                                <option value="">— Sem projeto vinculado —</option>
+                            </select>
+                            <input type="text" id="novo-projeto-rapido" placeholder="Nome do novo projeto..." style="display:none;">
+                            <button type="button" id="btn-add-projeto" class="btn-adicionar" title="Adicionar projeto">+</button>
+                        </div>
+                    </div>
+
+                    <div class="input-grupo">
+                        <label for="novo-descricao">Descrição <span class="obrigatorio">*</span></label>
+                        <textarea id="novo-descricao" name="descricao" rows="3" minlength="10" required
+                                  placeholder="Descreva o pedido (mínimo 10 caracteres)"></textarea>
+                    </div>
+
+                    <!-- Seção de itens — visível apenas para pedidos de EQUIPAMENTO -->
+                    <div id="secao-itens">
+                        <label class="input-grupo" style="font-weight:600;margin-bottom:8px;display:block">Itens do Pedido</label>
+                        <div id="lista-itens"></div>
+                        <button type="button" id="btn-add-item" class="btn-adicionar">+ Adicionar Item</button>
+                    </div>
+                </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancelar fechar-modal">Cancelar</button>
+                    <button type="button" id="btn-cadastrar-pedido" class="btn-cadastrar">Cadastrar Pedido</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Template de uma linha de item do pedido -->
+        <template id="template-item-pedido">
+            <div class="item-pedido-linha">
+                <div class="input-grupo item-equip-grupo">
+                    <label>Equipamento <span class="obrigatorio">*</span></label>
+                    <select class="item-equipamento" name="idEquipamento">
+                        <option value="">— Selecione —</option>
+                    </select>
+                </div>
+                <div class="input-grupo item-qtd-grupo">
+                    <label>Qtd.</label>
+                    <input type="number" class="item-quantidade" min="1" value="1">
+                </div>
+                <button type="button" class="btn-remover-item" title="Remover item">&times;</button>
+            </div>
+        </template>
+
+        <!-- Janela Editar Pedido -->
+        <div id="modal-editar" class="modal">
+            <div class="modal-conteudo">
+                <div class="modal-header">
+                    <h2>Editar Pedido</h2>
+                    <button class="fechar-modal fechar-modal-x">&times;</button>
+                </div>
+                <form id="form-editar-pedido" class="modal-corpo">
+                    <input type="hidden" id="edit-id" name="id">
+                    <div class="input-grupo">
+                        <label for="edit-titulo">Título/Descrição</label>
+                        <input type="text" id="edit-titulo" name="descricao">
+                    </div>
+                    <div class="input-grupo">
+                        <label for="edit-produto">Tipo Pedido</label>
+                        <select id="edit-produto" name="tipoPedido">
+                            <option value="">-- Selecione --</option>
+                            <option value="EQUIPAMENTO">Equipamento</option>
+                            <option value="MANUTENCAO">Manutenção</option>
+                        </select>
+                    </div>
+                    <div class="input-grupo">
+                        <label for="edit-prioridade">Prioridade</label>
+                        <select id="edit-prioridade" name="prioridade">
+                            <option value="">-- Selecione --</option>
+                            <option value="ALTA">Alta</option>
+                            <option value="MEDIA">Média</option>
+                            <option value="BAIXA">Baixa</option>
+                        </select>
+                    </div>
+                    <div class="input-grupo">
+                        <label for="edit-status">Status</label>
+                        <select id="edit-status" name="status">
+                            <option value="">-- Selecione --</option>
+                            <option value="PENDENTE">Pendente</option>
+                            <option value="EM_ANALISE">Em Análise</option>
+                            <option value="APROVADO">Aprovado</option>
+                            <option value="ENTREGUE">Entregue</option>
+                            <option value="CANCELADO">Cancelado</option>
+                        </select>
+                    </div>
+                </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancelar fechar-modal">Cancelar</button>
+                    <button type="submit" form="form-editar-pedido" id="btn-salvar-edicao" class="btn-salvar">Salvar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Janela de adicionar item -->
+        <template id="template-modal-cadastro">
+            <div class="modal escondido">
+                <div class="modal-conteudo">
+                    <div class="modal-header">
+                        <h2 class="modal-titulo">Título Dinâmico</h2>
+                        <button class="fechar-modal-x">&times;</button>
+                    </div>
+                    <div class="modal-corpo"></div>
+                    <div class="modal-footer">
+                        <button class="btn-cancelar fechar-modal">Cancelar</button>
+                        <button class="btn-cadastrar id-botao-acao">Cadastrar</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Janela Pendencia  Mudar esse "dado exemplo"e fazer esperar os dados do banco de dados!!!-->
+        <div id="modal-pendencia" class="modal">
+            <div class="modal-conteudo">
+                <div class="modal-header">
+                    <h2>Análise de Pendência</h2>
+                </div>
+
+                <div class="modal-corpo">
+                    <div class="secao-detalhes-pendencia">
+                        <h3 class="subtitulo-modal">Informações do Solicitante</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span>Solicitante</span>
+                                <p id="pendencia-solicitante">Dado exemplo</p>
+                            </div>
+                            <div class="info-item">
+                                <span>Tipo de Pedido</span>
+                                <p id="pendencia-tipo">Dado exemplo</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="secao-detalhes-pendencia">
+                        <h3 class="subtitulo-modal">Itens & Especificações</h3>
+                        <div class="info-grid">
+                            <div class="info-item completo">
+                                <span>Itens Solicitados</span>
+                                <p id="pendencia-itens">Dado exemplo</p>
+                            </div>
+                            <div class="info-item completo">
+                                <span>Descrição</span>
+                                <p id="pendencia-descricao">Dado exemplo</p>
+                            </div>
+                            <div class="info-item">
+                                <span>Prioridade</span>
+                                <span id="pendencia-prioridade" class="tag alta">Dado exemplo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="secao-decisao-admin">
+                        <h3 class="subtitulo-modal"></h3>
+
+                        <div class="input-grupo">
+                            <label for="admin-decisao-status">Resposta<span class=""></span></label>
+                            <select id="admin-decisao-status" name="status">
+                                <option value="">-- Selecione --</option>
+                                <option value="APROVADO">Aprovado</option>
+                                <option value="EM_ANALISE">Em Análise</option>
+                                <option value="CANCELADO">Cancelado</option>
+                            </select>
+                        </div>
+
+                        <div class="input-grupo animation-fade" id="container-justificativa-admin">
+                            <label for="admin-justificativa">Justificativa da resposta <span class="">*</span></label>
+                            <textarea id="admin-justificativa" name="justificativa" rows="3" placeholder="Digite detalhadamente o motivo da sua decisão..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn-cancelar fechar-modal">Cancelar</button>
+                    <button id="btn-finalizar-pendencia" class="btn-cadastrar">Finalizar Pendência</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast-container" class="toast-container"></div>
+
+        <script type="module" th:src="@{/js/shared/authService.js}"></script>
+        <script type="module" th:src="@{/js/pages/pedidos.js}"></script>
+</body>
+</html>

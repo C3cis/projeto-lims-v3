@@ -1,0 +1,277 @@
+<!--
+    - DashBoard
+        - Barra Lateral
+        - Logotipo
+        - Navegação
+    - Main Container
+        - Tituto da Página
+        - Acesso de Usuário
+        - Tabela
+    
+    Detalhes
+    Criar
+    Editar
+    Mensagens
+-->
+
+<!DOCTYPE html>
+<html lang="pt-br"  xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIMS - Manutenções</title>
+    <link rel="stylesheet" th:href="@{/css/base/reset.css}">
+    <link rel="stylesheet" th:href="@{/css/base/variables.css}">
+    <link rel="stylesheet" th:href="@{/css/components/botoes_safe.css}">
+    <link rel="stylesheet" th:href="@{/css/components/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/components/modal_cadastro.css}">
+    <link rel="stylesheet" th:href="@{/css/components/painel_lateral_info.css}">
+    <link rel="stylesheet" th:href="@{/css/components/tabelas.css}">
+    <link rel="stylesheet" th:href="@{/css/components/tags.css}">
+    <link rel="stylesheet" th:href="@{/css/components/toasts.css}">
+    <link rel="stylesheet" th:href="@{/css/pages/principal.css}">
+</head>
+<body>
+
+    <!--Mesmo padrao dos outros.-->
+    <div class="dashboard-container">
+        <aside class="barra-lateral">
+            <div class="logo">
+                <img th:src="@{/imagens/logoLIMS.png}" alt="LIMS Logo">
+            </div>
+
+            <nav>
+                <ul>
+                    <li><a href="../index.html">Meu Painel</a></li>
+                    <li><a href="pedidos.html">Pedidos</a></li>
+                    <li><a href="funcionarios.html">Funcionários</a></li>
+                    <li><a href="equipamentos.html">Equipamentos</a></li>
+                    <li class="ativa"><a>Manutenções</a></li>
+                    <li><a href="relatorios.html">Relatórios</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-container">
+            <header class="cabecalho">
+                <div class="titulo-header">
+                    <h1>Manutenções</h1>
+                    <p>Controle de manutenções dos equipamentos</p>
+                </div>
+                <div class="perfil-usuario">
+                    <div class="informacoes-usuario">
+                        <span class="nome-usuario">Nome de Usuário</span>
+                        <p>Nível de Acesso</p>
+                    </div>
+                    <a href="../login.html" class="logout" title="Sair">
+                        <img th:src="@{/imagens/Logout.png}" alt="Sair do sistema">
+                    </a>
+                </div>
+            </header>
+
+            <section class="caixinha">
+        <!-- Funcionar botoes-->
+                <div class="topo">
+                    <h2 class="titulo">Cadastro de Manutenção</h2>
+                    <button id="btn-novo" class="novo">+ Nova Manutenção</button>
+                </div>
+
+                <div class="card3">
+                    <table>
+                        <select name="Pesquisa" id="Pesquisa">
+                            <option value="TODOS">Todos</option>
+                            <option value="PENDENTE">Pendente</option>
+                            <option value="EM_ANALISE">Em Análise</option>
+                            <option value="CONCLUIDA">Concluída</option>
+                            <option value="CANCELADA">Cancelada</option>
+                        </select>
+                        <thead>
+                            <tr>
+                                <th>Equipamento e Modelo</th>
+                                <th>Contexto</th>
+                                <th>Técnico</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                                <th>Editar</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>                
+            </section>
+
+        </main>
+    </div>
+    
+    <div id="overlay" class="overlay"></div>
+
+    <!-- Painel de Detalhes  Arrumar estrutura e os lugares de selacao precisa ser chamado direto pelo dados do banco de dados!!!
+     Precisa de correcao!!  Mudar esse "dado exemplo"e fazer esperar os dados do banco de dados!!!--> 
+    <div id="painel-detalhes" class="painel-lateral">
+        <button id="fechar-painel">&times;</button>
+    
+        <div class="painel-conteudo">
+            <div id="conteudo-dinamico">
+                <div class="painel-header">
+                    <h2>Visualização Equipamento</h2>
+                </div>
+                <div class="painel-corpo card3">
+                    <div class="campo-detalhe">
+                        <strong>Equipamento de Manutenção</strong>
+                        <p id="detalhe-id">Dado exemplo</p>
+                    </div>
+                
+                    <div class="campo-detalhe">
+                        <strong>Tipo de Manutenção</strong>
+                        <p id="detalhe-numero-serie">Dado exemplo</p>
+                    </div>
+                
+                    <div class="campo-detalhe">
+                        <strong>Data de Início</strong>
+                        <p id="detalhe-nome-modelo">Dado exemplo</p> 
+                    </div>
+                
+                    <div class="campo-detalhe">
+                        <strong>Status</strong>
+                        <p id="detalhe-fabricante">Dado exemplo</p>
+                    </div>
+                
+                    <div class="campo-detalhe">
+                        <strong>Prioridade</strong>
+                        <p id="detalhe-tipo">Dado exemplo</p>
+                    </div>
+                
+                    <div class="campo-detalhe">
+                        <strong>Notas Técnicas</strong>
+                        <p id="detalhe-status">Dado exemplo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Painel Cadastrar Manutenção  Arrumar estrutura e os lugares de selacao precisa ser chamado direto pelo dados do banco de dados!!!
+     Precisa de correcao!! -->
+    <div id="modal-novo" class="modal modal-rodinha">
+        <div class="modal-conteudo modal-grande">
+            <div class="modal-header">
+                <h2>Cadastrar Manutenção</h2>
+            </div>
+            <form id="form-nova-manutencao" class="modal-corpo">
+                <div class="campo-duplo">
+                    <div class="input-grupo">
+                        <label for="novo-selecione-equipamento">Selecione Equipamento <span class="obrigatorio">*</span></label>
+                        <select id="novo-selecione-equipamento" name="idEquipamento" required>
+                        </select>
+                    </div>
+
+                    <div class="input-grupo">
+                        <label for="novo-tipo-manutencao">Tipo de Manutenção <span class="obrigatorio">*</span></label>
+                        <select id="novo-tipo-manutencao" name="tipo" required>
+                            <option value="">-- Selecione --</option>
+                            <option value="PREVENTIVA">Preventiva</option>
+                            <option value="CORRETIVA">Corretiva</option>
+                            <option value="LIMPEZA">Limpeza</option>
+                            <option value="INSPECAO">Inspeção</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-grupo">
+                    <label for="novo-data-inicio">Data de Início <span class="obrigatorio">*</span></label>
+                    <input type="date" id="novo-data-inicio" name="dataInicio" required>
+                </div>
+                <div class="campo-duplo">
+                    <div class="input-grupo">
+                        <label for="novo-status-manutencao">Status</label>
+                        <select id="novo-status-manutencao" name="status">
+                            <option value="">-- Selecione --</option>
+                            <option value="PENDENTE">Pendente</option>
+                            <option value="EM_ANALISE">Em Análise</option>
+                            <option value="CONCLUIDA">Concluída</option>
+                            <option value="CANCELADA">Cancelada</option>
+                        </select>
+                    </div>
+                    <div class="input-grupo">
+                        <label for="novo-prioridade-manutencao">Prioridade</label>
+                        <select id="novo-prioridade-manutencao" name="prioridade">
+                            <option value="">-- Selecione --</option>
+                            <option value="1">Alta</option>
+                            <option value="2">Média</option>
+                            <option value="3">Baixa</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-grupo">
+                    <label for="novo-notas-tecnicas">Notas Técnicas</label>
+                    <textarea id="novo-notas-tecnicas" name="notasTecnicas" rows="3"></textarea>
+                </div>
+                <input type="hidden" name="idUsuario" id="id-tecnico-manutencao">
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar fechar-modal">Cancelar</button>
+                <button type="submit" form="form-nova-manutencao" id="btn-cadastrar" class="btn-cadastrar">Cadastrar Manutenção</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Painel Editar Manutenção -->
+    <div id="modal-editar" class="modal modal-rodinha">
+        <div class="modal-conteudo">
+            <div class="modal-header">
+                <h2>Editar Manutenção</h2>
+            </div>
+            <form id="form-editar-manutencao" class="modal-corpo">
+                <input type="hidden" id="edit-id" name="id">
+                <div class="input-grupo">
+                    <label for="edit-equipamento">Equipamento</label>
+                    <input type="text" id="edit-equipamento" name="equipamento">
+                </div>
+                <div class="campo-duplo">
+                    <div class="input-grupo">
+                        <label for="edit-modelo">Modelo</label>
+                        <input type="text" id="edit-modelo" name="modelo">
+                    </div>
+                    <div class="input-grupo">
+                        <label for="edit-serie">Nº de Série</label>
+                        <input type="text" id="edit-serie" name="numeroSerie">
+                    </div>
+                </div>
+                <div class="input-grupo">
+                    <label for="edit-tecnico">Técnico Responsável</label>
+                    <input type="text" id="edit-tecnico" name="tecnico">
+                </div>
+                <div class="campo-duplo">
+                    <div class="input-grupo">
+                        <label for="edit-data">Data</label>
+                        <input type="date" id="edit-data" name="dataInicio">
+                    </div>
+                    <div class="input-grupo">
+                        <label for="edit-manutencao-status">Status</label>
+                        <select id="edit-manutencao-status" name="status">
+                            <option value="">-- Selecione --</option>
+                            <option value="PENDENTE">Pendente</option>
+                            <option value="EM_ANALISE">Em Análise</option>
+                            <option value="CONCLUIDA">Concluída</option>
+                            <option value="CANCELADA">Cancelada</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-grupo">
+                    <label for="edit-contexto">Contexto/Descrição</label>
+                    <textarea id="edit-contexto" name="notasTecnicas" rows="3"></textarea>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar fechar-modal">Cancelar</button>
+                <button type="submit" form="form-editar-manutencao" id="btn-salvar" class="btn-salvar">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/manutencao.js}"></script>
+</body>
+</html>
