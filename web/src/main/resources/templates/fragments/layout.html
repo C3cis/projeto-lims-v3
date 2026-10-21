@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- Peças comuns das páginas com menu. Uso numa página:
+     <head th:replace="~{fragments/layout :: head('Pedidos')}"></head>
+     <a th:replace="~{fragments/layout :: pular}"></a>
+     <nav th:replace="~{fragments/layout :: menu('pedidos')}"></nav>
+     <header th:replace="~{fragments/layout :: topo('Pedidos', 'Subtítulo', ~{::#acoes})}">
+         <div class="act" id="acoes">...botões...</div>   (dentro do header, para não repetir na página; ~{} sem ações)
+     </header>
+     <th:block th:replace="~{fragments/layout :: scripts}"></th:block> -->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · LIMS'">LIMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+
+<a th:fragment="pular" class="lb-pular" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- Menu lateral: grupos Operação / Cadastros / Análise. ativo = chave da página ('painel', 'pedidos'...).
+     data-niveis esconde o item para quem não usa (o backend continua barrando com 403). -->
+<nav th:fragment="menu(ativo)" class="lb-menu" aria-label="Menu principal">
+    <a class="lb-logo" th:href="@{/painel}"><b aria-hidden="true">L</b><span>LIMS<small>CBPF</small></span></a>
+
+    <div class="grupos">
+        <p class="grp" id="menu-operacao">Operação</p>
+        <ul aria-labelledby="menu-operacao">
+            <li><a class="lb-nav" th:href="@{/painel}" th:aria-current="${ativo == 'painel'} ? 'page'"><i data-i="grid"></i>Meu Painel</a></li>
+            <li><a class="lb-nav" th:href="@{/pedidos}" th:aria-current="${ativo == 'pedidos'} ? 'page'"><i data-i="inbox"></i>Pedidos<span class="badge" data-badge="pedidos"></span></a></li>
+            <li><a class="lb-nav" th:href="@{/manutencoes}" th:aria-current="${ativo == 'manutencoes'} ? 'page'"><i data-i="wrench"></i>Manutenções<span class="badge warn" data-badge="manutencoes"></span></a></li>
+        </ul>
+
+        <p class="grp" id="menu-cadastros">Cadastros</p>
+        <ul aria-labelledby="menu-cadastros">
+            <li><a class="lb-nav" th:href="@{/equipamentos}" th:aria-current="${ativo == 'equipamentos'} ? 'page'"><i data-i="box"></i>Equipamentos</a></li>
+            <li data-niveis="GERENTE"><a class="lb-nav" th:href="@{/funcionarios}" th:aria-current="${ativo == 'funcionarios'} ? 'page'"><i data-i="users"></i>Funcionários</a></li>
+        </ul>
+
+        <p class="grp" id="menu-analise" data-niveis="GERENTE">Análise</p>
+        <ul aria-labelledby="menu-analise" data-niveis="GERENTE">
+            <li><a class="lb-nav" th:href="@{/relatorios}" th:aria-current="${ativo == 'relatorios'} ? 'page'"><i data-i="chart"></i>Relatórios</a></li>
+        </ul>
+    </div>
+
+    <div class="lb-foot">
+        <div class="lb-avatar" aria-hidden="true" data-usuario-iniciais>?</div>
+        <div class="quem">
+            <span data-usuario-nome>Sessão não iniciada</span>
+            <small data-usuario-nivel></small>
+        </div>
+        <button type="button" class="sair" data-sair aria-label="Sair do sistema" title="Sair"><i data-i="logout"></i></button>
+    </div>
+</nav>
+
+<!-- Cabeçalho da página: título, subtítulo e até duas ações (secundária e primária) -->
+<header th:fragment="topo(titulo, subtitulo, acoes)" class="lb-top">
+    <div>
+        <h1 th:text="${titulo}">Título</h1>
+        <p th:if="${subtitulo}" th:text="${subtitulo}">Subtítulo</p>
+    </div>
+    <div class="act" th:replace="${acoes}"></div>
+</header>
+
+<th:block th:fragment="scripts">
+    <script type="module" th:src="@{/js/layout.js}"></script>
+</th:block>
+
+</body>
+</html>

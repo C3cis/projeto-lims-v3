@@ -31,20 +31,32 @@ Projeto separado do backend (pasta pai, porta 8080), no mesmo repositório. O we
 | Compilar | `./mvnw clean compile` |
 | Subir | `./mvnw spring-boot:run` |
 | Testes | `./mvnw test` |
-| Abrir | `http://localhost:8081` |
+| Abrir | `http://localhost:8081` (guia de componentes em `/componentes`) |
+
+- Templates e estáticos são servidos de `target/classes`: depois de editar, `./mvnw compile` copia e o DevTools reinicia.
+- Backend em outro endereço: variável `LIMS_API_URL` (padrão `http://localhost:8080`). Backend fora do ar = 502 `{"erro": ...}` do próprio web.
+- `.claude/launch.json` (na raiz do repositório) tem as configurações `web` e `backend` para o preview.
 
 ## Estrutura
 
 ```text
 src/main/java/cbpf/lims/web/
-  controller/          páginas (e, no Passo 1, o repasse de /api)
+  controller/PaginasController    rotas das páginas (/painel, /pedidos...); tela ainda não refeita = em-construcao
+  controller/ApiProxyController   repassa /api/** ao backend (método, query, corpo, Content-Type/Accept/X-Usuario-Id)
 src/main/resources/
-  templates/           uma página por tela; fragments/layout.html
-  static/css/          tokens.css, app.css
-  static/js/           api.js, ui.js, icons.js, pages/*.js
-  static/imagens/      logos (CBPF, LIMS)
-docs/design-system/    referência visual (não é servida)
+  templates/fragments/layout.html head, pular, menu(ativo), topo(titulo, subtitulo, acoes), scripts
+  templates/                      uma página por tela; componentes.html (guia, fora do menu)
+  static/css/                     tokens.css (design + complementos no fim), app.css
+  static/js/                      api.js, sessao.js, ui.js, icons.js, layout.js, pages/*.js
+  static/imagens/                 logos (CBPF, LIMS)
+docs/design-system/               referência visual (não é servida)
 ```
+
+- Ações do cabeçalho: o `<div class="act" id="acoes">` fica dentro do `<header th:replace=...>`, senão aparece duas vezes.
+- Sessão em `localStorage` (`lims.sessao`: id, nome, nomePerfil, nivelAcesso). Login = `POST /api/usuarios/login` + `GET /api/usuarios/{id}` para o `nivelAcesso`.
+- Menu: Funcionários e Relatórios só para GERENTE (`data-niveis`); o resto para todos.
+- Status: ponto `pendente` (âmbar), `andamento` (azul), `ok` (verde), `off` (cinza), `neg` (vermelho, só REPROVADO). Mapa em `ui.js` (`CLASSE_STATUS`).
+- Formulário: seção = `<section class="lb-fsec"><h3>`; grupo de rádios (controle segmentado) = `<fieldset class="lb-field"><legend>` + `.lb-seg`.
 
 ## Design × backend (decidido)
 
@@ -59,7 +71,7 @@ docs/design-system/    referência visual (não é servida)
 
 ## Lacunas no backend
 
-1. `UsuarioLogado` sem `nivelAcesso` (necessário para o menu por perfil).
+1. `UsuarioLogado` sem `nivelAcesso`: contornado no web (segunda chamada a `GET /api/usuarios/{id}`); incluir no login economizaria a chamada.
 2. `PedidoLinha` sem `descricao` (título da linha na lista).
 3. `PedidoCreate` sem projeto (o design tem select de projeto).
 4. Sem filtro de manutenções e pedidos por unidade/modelo (abas do detalhe do equipamento); hoje só o relatório (Gerente) traz.

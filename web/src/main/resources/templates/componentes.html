@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!-- Guia de componentes (só para desenvolvimento, fora do menu): mostra cada peça do app.css/ui.js
+     com valores reais dos enums, para revisar a base visual antes das telas. Os dados aqui são exemplos. -->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Guia de componentes')}"></head>
+<body>
+<a th:replace="~{fragments/layout :: pular}"></a>
+<div class="lb-shell">
+    <nav th:replace="~{fragments/layout :: menu('componentes')}"></nav>
+    <main class="lb-main" id="conteudo">
+        <!-- As ações ficam dentro do header substituído: entram no cabeçalho e não sobram no lugar original -->
+        <header th:replace="~{fragments/layout :: topo('Guia de componentes', 'Peças da interface com dados de exemplo. Não aparece no menu.', ~{::#acoes})}">
+            <div class="act" id="acoes">
+                <button type="button" class="lb-btn" id="btn-backend"><i data-i="cpu"></i>Testar backend</button>
+                <button type="button" class="lb-btn lb-btn--primary" id="btn-modal"><i data-i="plus"></i>Abrir modal</button>
+            </div>
+        </header>
+
+        <section class="lb-strip" aria-label="Contagem de exemplo">
+            <div><i data-i="clock"></i><span class="n">3</span><span class="l">Pedidos<br>pendentes</span></div>
+            <div><i data-i="wrench"></i><span class="n">2</span><span class="l">Manutenções<br>em andamento</span></div>
+            <div><i data-i="check"></i><span class="n">14</span><span class="l">Pedidos<br>concluídos</span></div>
+            <div><i data-i="alert" class="bad"></i><span class="n late">1</span><span class="l">Prioridade<br>urgente</span></div>
+        </section>
+
+        <div class="lb-toolbar">
+            <div class="lb-tabs" role="group" aria-label="Filtrar por status" id="abas">
+                <button type="button" data-filtro="TODOS" aria-pressed="true">Todos<em></em></button>
+                <button type="button" data-filtro="PENDENTE" aria-pressed="false">Pendentes<em></em></button>
+                <button type="button" data-filtro="APROVADO" aria-pressed="false">Aprovados<em></em></button>
+                <button type="button" data-filtro="REPROVADO" aria-pressed="false">Reprovados<em></em></button>
+                <button type="button" data-filtro="CONCLUIDO" aria-pressed="false">Concluídos<em></em></button>
+            </div>
+            <div class="lb-tools">
+                <div class="lb-search">
+                    <label for="busca" class="sr-only">Buscar pedido</label>
+                    <i data-i="search"></i>
+                    <input id="busca" class="lb-input" type="search" placeholder="Buscar por descrição, ID ou solicitante">
+                </div>
+            </div>
+        </div>
+
+        <section class="lb-tablebox" aria-labelledby="titulo-tabela">
+            <h2 id="titulo-tabela" class="sr-only">Pedidos de exemplo</h2>
+            <div class="lb-tablescroll">
+                <table class="lb-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Descrição</th>
+                        <th scope="col">Solicitante</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Prioridade</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="num">Itens</th>
+                        <th scope="col">Data</th>
+                        <th scope="col" class="acoes"><span class="sr-only">Ações</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+            <div class="lb-tablefoot"><span id="rodape-tabela"></span><span>Mais recentes primeiro</span></div>
+        </section>
+
+        <div class="lb-grid2">
+            <section class="lb-card">
+                <h2>Status (ponto + texto)</h2>
+                <div class="lb-chips" id="status"></div>
+            </section>
+            <section class="lb-card">
+                <h2>Prioridade, tipo, nível e prazo</h2>
+                <div class="lb-chips" id="chips"></div>
+            </section>
+            <section class="lb-card">
+                <h2>Botões</h2>
+                <div class="lb-chips">
+                    <button type="button" class="lb-btn lb-btn--primary">Primário</button>
+                    <button type="button" class="lb-btn">Secundário</button>
+                    <button type="button" class="lb-btn lb-btn--danger">Excluir</button>
+                    <button type="button" class="lb-btn" disabled>Desabilitado</button>
+                    <button type="button" class="lb-iconbtn" aria-label="Visualizar"><i data-i="eye"></i></button>
+                    <button type="button" class="lb-iconbtn" aria-label="Editar"><i data-i="edit"></i></button>
+                    <button type="button" class="lb-iconbtn danger" aria-label="Excluir"><i data-i="trash"></i></button>
+                </div>
+            </section>
+            <section class="lb-card">
+                <h2>Avisos</h2>
+                <div class="lb-form">
+                    <div class="lb-chips">
+                        <button type="button" class="lb-btn" id="btn-toast-ok">Aviso de sucesso</button>
+                        <button type="button" class="lb-btn" id="btn-toast-erro">Aviso de erro</button>
+                    </div>
+                    <p class="lb-aviso"><i data-i="alert"></i>Aviso fixo: use para algo que a pessoa precisa saber antes de agir.</p>
+                </div>
+            </section>
+            <section class="lb-card tudo">
+                <h2>Lista vazia</h2>
+                <div id="vazio"></div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- Modal de formulário (Novo pedido simplificado) -->
+<dialog class="lb-modal" id="modal" aria-labelledby="modal-titulo">
+    <form class="lb-dialogform" id="form-exemplo" novalidate>
+        <div class="lb-mh">
+            <div>
+                <h2 id="modal-titulo">Novo pedido</h2>
+                <p>Exemplo de formulário com seções, controle segmentado e erro de campo.</p>
+            </div>
+            <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+        </div>
+        <div class="lb-mb">
+            <section class="lb-fsec">
+                <h3>Pedido</h3>
+                <fieldset class="lb-field">
+                    <legend>Tipo <span class="obrig" aria-hidden="true">*</span></legend>
+                    <div class="lb-seg">
+                        <input type="radio" id="tipo-equip" name="tipoPedido" value="EQUIPAMENTO" checked><label for="tipo-equip">Equipamento</label>
+                        <input type="radio" id="tipo-geral" name="tipoPedido" value="USO_GERAL"><label for="tipo-geral">Uso geral</label>
+                    </div>
+                </fieldset>
+                <fieldset class="lb-field">
+                    <legend>Prioridade <span class="obrig" aria-hidden="true">*</span></legend>
+                    <div class="lb-seg">
+                        <input type="radio" id="p-baixa" name="prioridade" value="BAIXA"><label for="p-baixa">Baixa</label>
+                        <input type="radio" id="p-media" name="prioridade" value="MEDIA" checked><label for="p-media">Média</label>
+                        <input type="radio" id="p-alta" name="prioridade" value="ALTA"><label for="p-alta">Alta</label>
+                        <input type="radio" id="p-urgente" name="prioridade" value="URGENTE"><label for="p-urgente">Urgente</label>
+                    </div>
+                </fieldset>
+                <div class="lb-field">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" name="descricao" class="lb-input" placeholder="O que precisa e para quê"></textarea>
+                </div>
+            </section>
+            <section class="lb-fsec">
+                <h3>Item</h3>
+                <div class="lb-grid2">
+                    <div class="lb-field">
+                        <label for="equipamento">Equipamento <span class="obrig" aria-hidden="true">*</span></label>
+                        <div class="lb-inputmais">
+                            <select id="equipamento" name="idEquipamento" class="lb-input" aria-describedby="equipamento-ajuda" required>
+                                <option value="">Selecione</option>
+                                <option value="1">Fone de ouvido HD-200</option>
+                            </select>
+                            <button type="button" class="lb-iconbtn" aria-label="Cadastrar equipamento"><i data-i="plus"></i></button>
+                        </div>
+                        <p class="lb-help" id="equipamento-ajuda"></p>
+                    </div>
+                    <div class="lb-field">
+                        <label for="quantidade">Quantidade <span class="obrig" aria-hidden="true">*</span></label>
+                        <input id="quantidade" name="quantidade" class="lb-input" type="number" min="1" value="1" required>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="lb-mf">
+            <span class="meta">Envie sem escolher o equipamento para ver o erro</span>
+            <button type="button" class="lb-btn" data-fechar>Cancelar</button>
+            <button type="submit" class="lb-btn lb-btn--primary">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Painel lateral de detalhe -->
+<dialog class="lb-drawer" id="painel" aria-labelledby="painel-titulo">
+    <div class="lb-mh">
+        <div>
+            <p class="sobre">PEDIDO #5</p>
+            <h2 id="painel-titulo">Troca dos chips de memória</h2>
+            <div class="lb-chips" id="painel-chips"></div>
+        </div>
+        <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+    </div>
+    <div class="lb-mb">
+        <section class="lb-sec">
+            <h3>Detalhes</h3>
+            <dl class="lb-dl" id="painel-dados"></dl>
+        </section>
+        <section class="lb-sec">
+            <h3>Descrição</h3>
+            <p class="lb-quote">Os chips da bancada 2 estão falhando nos testes de carga.</p>
+        </section>
+        <section class="lb-sec">
+            <h3>Histórico</h3>
+            <ul class="lb-timeline">
+                <li><b>Pedido aberto</b><span>06/05/2026 · 09:12</span></li>
+                <li class="ok"><b>Aprovado por Cecília</b><span>07/05/2026 · 14:30</span></li>
+            </ul>
+        </section>
+    </div>
+    <div class="lb-mf">
+        <button type="button" class="lb-btn"><i data-i="edit"></i>Editar</button>
+        <button type="button" class="lb-btn lb-btn--primary">Concluir</button>
+    </div>
+</dialog>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script type="module" th:src="@{/js/pages/componentes.js}"></script>
+</body>
+</html>

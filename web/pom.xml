@@ -18,10 +18,15 @@
 		<java.version>25</java.version>
 	</properties>
 	<dependencies>
-		<!-- Páginas (controllers MVC) e, no Passo 1, o repasse de /api para o backend -->
+		<!-- Páginas (controllers MVC) e o repasse de /api para o backend -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<!-- RestClient.Builder usado pelo ApiProxyController (no Boot 4 fica neste starter) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-restclient</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
