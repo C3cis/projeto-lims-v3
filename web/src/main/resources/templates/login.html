@@ -1,55 +1,55 @@
 <!DOCTYPE html>
-<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>LIMS - Login</title>
-
-        <link rel="stylesheet" th:href="@{/css/base/reset.css}">
-        <link rel="stylesheet" th:href="@{/css/base/variables.css}">
-        <link rel="stylesheet" th:href="@{/css/components/botoes_safe.css}">
-        <link rel="stylesheet" th:href="@{/css/components/toasts.css}">
-        <link rel="stylesheet" th:href="@{/css/pages/login.css}">
-    </head>
-    <body class="login-page">
-        <div class="login-container">
-            <img th:src="@{/imagens/logoLIMS.png}" class="login-logo" alt="LIMS Logo">
-            <h1 class="login-titulo">Laboratory Information Management System</h1>
-
-            <section class="caixa-entrada login-form">
-                <form id="form-login">
-                    <div class="input-grupo">
-                        <label for="email-input">Email Institucional<br></label>
-                        <input type="email" id="email-input" name="email"
-                            placeholder="seu.nome@cbpf.gov.br" required autocomplete="email">
-                    </div>
-
-                    <div class="input-grupo">
-                        <label for="senha-input">Senha<br></label>
-                        <input type="password" id="senha-input" name="senha"
-                            placeholder="••••••••" required autocomplete="current-password">
-                    </div>
-
-                    <button type="submit" class="btn-login">Acessar Sistema</button>
-                </form>
-
-                <!-- Botões de atalho para demonstração -->
-                <div class="estilo">
-                    <button type="button" class="botao" onclick="prencherAdm()">Administrador</button>
-                    <button type="button" class="botao" onclick="prencherTec()">Técnico</button>
-                </div>
-            </section>
-
-            <div id="toast-container" class="toast-container"></div>
+<!-- Login (TelaLogin do design): painel da marca à esquerda e formulário à direita.
+     Sem "Manter conectado" e "Esqueci minha senha" (o backend não tem). O envio é feito por js/pages/login.js. -->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entrar')}"></head>
+<body>
+<main class="lb-login">
+    <section class="marca" aria-label="Sobre o sistema">
+        <div class="selo" aria-hidden="true">L</div>
+        <div class="txt">
+            <p class="sobre">LIMS · CBPF</p>
+            <h1>Laboratory Information Management System</h1>
+            <p class="apoio">Equipamentos, pedidos e manutenções do laboratório em um só lugar.</p>
         </div>
+        <div class="pontos" aria-hidden="true"></div>
+        <p class="rodape">Centro Brasileiro de Pesquisas Físicas</p>
+    </section>
 
-        <script type="module" th:src="@{/js/shared/authService.js}"></script>
+    <section class="entrada">
+        <form class="caixa lb-form" id="form-login" novalidate>
+            <div>
+                <h2>Entrar</h2>
+                <p class="sub">Use seu e-mail institucional para acessar o sistema.</p>
+            </div>
 
-        <!--
-            <script th:src="@{/js/common.js}"></script>
-        -->
+            <p class="lb-aviso err" id="login-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
 
-        <script type="module" th:src="@{/js/pages/login.js}"></script>
-    </body>
+            <div class="lb-field">
+                <label for="email">E-mail institucional</label>
+                <div class="lb-inputicon">
+                    <i data-i="mail"></i>
+                    <input class="lb-input" id="email" name="email" type="email" autocomplete="username"
+                           placeholder="seu.nome@cbpf.br" aria-describedby="email-ajuda" required>
+                </div>
+                <p class="lb-help" id="email-ajuda"></p>
+            </div>
 
+            <div class="lb-field">
+                <label for="senha">Senha</label>
+                <div class="lb-inputicon lb-senha">
+                    <i data-i="lock"></i>
+                    <input class="lb-input" id="senha" name="senha" type="password" autocomplete="current-password"
+                           aria-describedby="senha-ajuda" required>
+                    <button type="button" class="ver" id="ver-senha" aria-label="Mostrar senha" aria-pressed="false"><i data-i="eye"></i></button>
+                </div>
+                <p class="lb-help" id="senha-ajuda"></p>
+            </div>
+
+            <button type="submit" class="lb-btn lb-btn--primary lb-btn--block" id="btn-entrar">Acessar sistema</button>
+        </form>
+    </section>
+</main>
+<script type="module" th:src="@{/js/pages/login.js}"></script>
+</body>
 </html>

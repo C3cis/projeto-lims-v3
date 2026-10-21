@@ -65,7 +65,8 @@ docs/design-system/               referência visual (não é servida)
 - Equipamentos: uma linha por unidade (`EquipamentoItem`). Série é gerada pelo backend; "Quantidade" (1 a 50) só no cadastro; "Projeto" opcional; "Adicionar unidades" usa o disparo. Edição de unidade: localização, data de aquisição, status.
 - Manutenção: sem campos de data de início e status no cadastro (o backend preenche); tipos `PREVENTIVA`, `CORRETIVA`, `PREDITIVA`; responsável obrigatório (sem "Não atribuído"); ações Iniciar, Encerrar (notas técnicas), Cancelar. Faixa usa `/contagem` (total, urgentes, andamento, proximos).
 - Funcionários: tabela (não cards), abas por status (`ATIVO`, `FERIAS`, `INATIVO`) com `/contagem`.
-- Login sem "Manter conectado" e "Esqueci minha senha"; acesso rápido de demonstração só em dev.
+- Login sem "Manter conectado" e "Esqueci minha senha"; sem botões de acesso rápido (exigiriam senha no código da página). Erros do backend (401) aparecem como vieram, num aviso acima dos campos.
+- Páginas protegidas por `js/guarda.js` (script clássico no `<head>` do fragmento): sem sessão vai para `/login?voltar=<página>`; o login só aceita `voltar` interno.
 - Relatórios: exportar CSV/PDF e filtro de período ficam como estado vazio.
 - Fornecedor, Localização, Projeto e Perfil não têm tela no design: modais simples a partir do "+" e, depois, uma página de cadastros auxiliares.
 
