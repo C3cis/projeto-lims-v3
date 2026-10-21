@@ -1,6 +1,6 @@
 # LIMS CBPF (backend)
 
-Spring Boot 4.1.1 (Spring 7, Hibernate 7.4, Jackson 3), Java 21, Maven (`./mvnw`), MySQL 8 local, porta 8080.
+Spring Boot 4.1.1 (Spring 7, Hibernate 7.4, Jackson 3), Java 25, Maven (`./mvnw`), MySQL 8 local, porta 8080.
 Pacote base `cbpf.lims`. Um projeto só, organizado por domínio; o web (outro Spring Boot, porta 8081) consome por REST em `/api`.
 Fontes da verdade: briefing (seção "Atualizações de 18/10/2026" vale mais), doc principal (contratos na 3.4) e o banco (`lims_schema_v2.sql`).
 
