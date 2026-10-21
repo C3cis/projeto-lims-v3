@@ -75,7 +75,7 @@ postman/collections/   uma coleção por domínio, no formato local do Postman (
 
 - `NivelAcesso` é enum (OPERADOR, TECNICO, GERENTE, SOLICITANTE) e guarda a lista de limitações de cada nível.
 - Só o Gerente cadastra, edita, muda o status e exclui usuário (`POST`, `PUT`, `PATCH /status` e `DELETE` de `/api/usuarios` com `@PermitePerfis(GERENTE)`). Consultas, login e as rotas de Perfil seguem abertas por enquanto.
-- Gerente inicial de desenvolvimento: `docs/sql/03_gerente_inicial.sql` (cecilia.dev@cbpf.com, senha só como hash BCrypt), aplicado depois dos perfis.
+- Acessos de desenvolvimento, um por nível (Gerente, Operador, Técnico, Solicitante): `docs/sql/03_gerente_inicial.sql`, aplicado depois dos perfis; e-mails e senha no comentário do script, no banco só o hash BCrypt. Banco do zero: `00_limpar_dados.sql` → `02` → `03` → `04_dados_exemplo.sql` (o 04 conta com os acessos nos IDs 1 a 4).
 - Perfis iniciais: `docs/sql/02_perfis_iniciais.sql` (INSERT IGNORE, aplicado à mão).
 - Datas de criação via `@CreationTimestamp(source = SourceType.DB)`.
 - Segurança: `@PermitePerfis(...)` no método do Controller; o `PerfilInterceptor` lê o `X-Usuario-Id` (ausente ou não numérico = 400; usuário inexistente ou não ATIVO = 403; perfil fora da lista = 403) e guarda o ID em `UsuarioAtual` (`@RequestScope`) para a auditoria.
