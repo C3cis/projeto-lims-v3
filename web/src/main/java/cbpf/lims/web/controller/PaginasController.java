@@ -25,8 +25,8 @@ public class PaginasController {
     }
 
     @GetMapping("/pedidos")
-    public String pedidos(Model model) {
-        return emConstrucao(model, "pedidos", "Pedidos", "Solicitações de equipamentos e materiais de uso geral");
+    public String pedidos() {
+        return "pedidos";
     }
 
     @GetMapping("/manutencoes")

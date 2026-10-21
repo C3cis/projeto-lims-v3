@@ -217,12 +217,35 @@ select.lb-input { padding-right: var(--space-8); }
 .lb-seg label { display: grid; place-items: center; padding: 0 var(--space-2); border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--ink-muted); cursor: pointer; text-align: center; }
 .lb-seg input:checked + label { background: var(--surface-0); color: var(--ink); box-shadow: var(--shadow-card); font-weight: 600; }
 .lb-seg input:focus-visible + label { outline: 2px solid var(--blue-600); outline-offset: 1px; }
+.lb-input--compacto { width: auto; height: 36px; font-size: 13px; }
+/* Escolha em cartões (tipo do pedido): radios nativos, o label é o cartão */
+.lb-opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.lb-opcoes input { position: absolute; opacity: 0; pointer-events: none; }
+.lb-opcoes label { display: flex; align-items: center; gap: var(--space-3); padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-md); cursor: pointer; min-width: 0; }
+.lb-opcoes label:hover { background: var(--surface-100); }
+.lb-opcoes .ic { width: 40px; height: 40px; flex: none; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface-0); color: var(--blue-600); display: grid; place-items: center; }
+.lb-opcoes b { display: block; font-size: 14px; }
+.lb-opcoes small { display: block; font-size: 12px; color: var(--ink-muted); }
+.lb-opcoes .radio { margin-left: auto; width: 20px; height: 20px; flex: none; border-radius: var(--radius-full); border: 1.5px solid var(--border-field); display: grid; place-items: center; color: transparent; }
+.lb-opcoes .radio [data-i] { width: 12px; height: 12px; }
+.lb-opcoes input:checked + label { border-color: var(--blue-600); box-shadow: inset 0 0 0 1px var(--blue-600); background: var(--blue-50); }
+.lb-opcoes input:checked + label .radio { background: var(--blue-600); border-color: var(--blue-600); color: var(--surface-0); }
+.lb-opcoes input:focus-visible + label { outline: 2px solid var(--blue-600); outline-offset: 2px; }
+/* Linhas de item (pedido): campo principal, quantidade, remover; observação embaixo */
+.lb-itens { display: flex; flex-direction: column; gap: var(--space-3); }
+.lb-item { display: grid; grid-template-columns: minmax(0, 1fr) 88px 40px; gap: 10px; align-items: end; }
+.lb-item + .lb-item { padding-top: var(--space-3); border-top: 1px dashed var(--border); }
+.lb-item .obs { grid-column: 1 / 3; }
+.lb-item .lb-iconbtn { width: 40px; height: 40px; }
+.lb-addlink { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.lb-addlink [data-i] { width: 14px; height: 14px; }
 
 /* ===== Modal e painel lateral (<dialog>) ===== */
 dialog.lb-modal, dialog.lb-drawer { padding: 0; border: 0; color: var(--ink); background: var(--surface-0); }
 dialog.lb-modal::backdrop, dialog.lb-drawer::backdrop { background: var(--overlay); }
 dialog.lb-modal { width: min(var(--modal-width), calc(100vw - 32px)); max-height: calc(100dvh - 32px); border-radius: 16px; box-shadow: var(--shadow-modal); }
 dialog.lb-modal[open] { display: flex; flex-direction: column; }
+dialog.lb-modal--estreito { width: min(480px, calc(100vw - 32px)); }
 dialog.lb-drawer {
   width: min(var(--drawer-width), 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
   margin: 0 0 0 auto; box-shadow: var(--shadow-drawer);
@@ -342,7 +365,8 @@ dialog.lb-modal .lb-mf { border-radius: 0 0 16px 16px; }
   .lb-main { padding: 20px var(--space-4); }
   .lb-toolbar, .lb-tools { flex-direction: column; align-items: stretch; }
   .lb-search { width: 100%; }
-  .lb-grid2, .lb-dl { grid-template-columns: minmax(0, 1fr); }
+  .lb-grid2, .lb-dl, .lb-opcoes { grid-template-columns: minmax(0, 1fr); }
+  .lb-input--compacto { width: 100%; }
   .lb-mh, .lb-mb, .lb-mf { padding-left: var(--space-4); padding-right: var(--space-4); }
   .lb-toasts { left: var(--space-4); right: var(--space-4); bottom: var(--space-4); }
 }

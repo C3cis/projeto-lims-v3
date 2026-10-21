@@ -62,6 +62,7 @@ docs/design-system/               referência visual (não é servida)
 ## Design × backend (decidido)
 
 - Pedido: tipos `EQUIPAMENTO`/`USO_GERAL`; status `PENDENTE`, `APROVADO`, `REPROVADO`, `CONCLUIDO` (abas por eles); item USO_GERAL usa `descricaoItem`; item tem `observacao`. Sem regra de 10 caracteres na descrição. Ações por perfil: aprovar/reprovar e responder (Gerente), concluir (Operador).
+- Pedidos (tela): Solicitante lista `/meus`, os outros `/api/pedidos`; abas, busca (ID, solicitante) e filtro de tipo são no navegador. Título do detalhe = "Pedido de <tipo>" (a descrição vai numa seção). Sem projeto e sem `POST /{id}/itens` na tela (o PUT já substitui os itens). Ações num modal único (`ACOES` em pedidos.js); a observação só é obrigatória na resposta.
 - Prioridade tem 4 valores (`BAIXA`, `MEDIA`, `ALTA`, `URGENTE`) em pedido e manutenção.
 - Equipamentos: uma linha por unidade (`EquipamentoItem`). Série é gerada pelo backend; "Quantidade" (1 a 50) só no cadastro; "Projeto" opcional; "Adicionar unidades" usa o disparo. Edição de unidade: localização, data de aquisição, status.
 - Manutenção: sem campos de data de início e status no cadastro (o backend preenche); tipos `PREVENTIVA`, `CORRETIVA`, `PREDITIVA`; responsável obrigatório (sem "Não atribuído"); ações Iniciar, Encerrar (notas técnicas), Cancelar. Faixa usa `/contagem` (total, urgentes, andamento, proximos).
@@ -80,3 +81,5 @@ docs/design-system/               referência visual (não é servida)
 3. `PedidoCreate` sem projeto (o design tem select de projeto).
 4. Sem filtro de manutenções e pedidos por unidade/modelo (abas do detalhe do equipamento); hoje só o relatório (Gerente) traz.
 5. Painel: agenda da semana, tempo médio de atendimento e abertos × concluídos não têm endpoint.
+6. Pedido guarda só a última mudança de status (`respondidoPor`, `dataAtualizacaoStatus`): depois de concluído, o histórico perde quem aprovou e quando; a resposta do Gerente também sobrescreve esses campos.
+7. `PedidoLinha`/`PedidoDetalhe` sem o ID do solicitante: o web não sabe se o pedido é do usuário logado (contornado porque o Solicitante só lista `/meus`).
