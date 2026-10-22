@@ -4,7 +4,7 @@
 //   Unidades     GET /api/equipamentos/{id}/unidades
 //   Manutenções  GET /api/manutencoes?filtro=total, filtrado pelas séries do modelo (não há rota por modelo)
 //   Pedidos      GET /api/relatorios/equipamentos/{id} (só Gerente; é a única rota que liga pedido a modelo)
-// Escritas (Operador ou Gerente) em equipamento-forms.js. Link aceito: ?status=EM_MANUTENCAO (aba).
+// Escritas (Operador ou Gerente) em equipamento-forms.js. Links aceitos: ?status=EM_MANUTENCAO (aba), ?unidade=N (abre o painel).
 import { api } from '../api.js';
 import { icone, pintarIcones } from '../icons.js';
 import { sessao } from '../sessao.js';
@@ -430,7 +430,9 @@ dom.novo.addEventListener('click', () => formModelo.abrirNovo(tiposExistentes())
 pintarIcones(dom.painel);
 dom.tbody.replaceChildren(el('tr', {}, el('td', { colspan: 7 }, carregando())));
 carregarLista().then(() => {
-    const status = new URLSearchParams(window.location.search).get('status');
-    dom.abas.querySelector(`button[data-filtro="${status}"]`)?.click();
-    if (status) history.replaceState(null, '', window.location.pathname);
+    const parametros = new URLSearchParams(window.location.search);
+    dom.abas.querySelector(`button[data-filtro="${parametros.get('status')}"]`)?.click();
+    const unidade = Number(parametros.get('unidade'));
+    if (unidade) abrirPainel(unidade);
+    if (parametros.toString()) history.replaceState(null, '', window.location.pathname);
 });

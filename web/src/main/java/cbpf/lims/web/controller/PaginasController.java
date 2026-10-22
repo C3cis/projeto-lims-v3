@@ -30,8 +30,8 @@ public class PaginasController {
     }
 
     @GetMapping("/manutencoes")
-    public String manutencoes(Model model) {
-        return emConstrucao(model, "manutencoes", "Manutenções", "Chamados abertos, em andamento e preventivas");
+    public String manutencoes() {
+        return "manutencoes";
     }
 
     @GetMapping("/equipamentos")

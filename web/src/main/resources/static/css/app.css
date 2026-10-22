@@ -68,6 +68,9 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lb-foot .sair { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--navy-300); }
 .lb-foot .sair:hover { background: var(--navy-850); color: var(--surface-0); }
 .lb-foot .sair [data-i] { width: 16px; height: 16px; }
+/* Pessoa numa célula: avatar pequeno com iniciais + nome */
+.lb-pessoa { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.lb-pessoa .lb-avatar { width: 26px; height: 26px; font-size: 11px; }
 .lb-avatar { width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--blue-600); color: var(--surface-0); display: grid; place-items: center; font-weight: 600; font-size: 12px; flex: none; }
 
 /* ===== Cabeçalho da página ===== */
@@ -183,7 +186,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 /* ===== Formulários ===== */
 .lb-form { display: flex; flex-direction: column; gap: 18px; }
 .lb-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 0; margin: 0; padding: 0; }
-.lb-field > label, .lb-field > legend { padding: 0; font-size: 12px; font-weight: 600; color: var(--ink); }
+.lb-field > label, .lb-field > legend, .lb-field > .lb-rotulo { padding: 0; font-size: 12px; font-weight: 600; color: var(--ink); }
 /* legend não participa do gap do flex */
 .lb-field > legend { margin-bottom: 6px; }
 .lb-field .obrig { color: var(--red-700); margin-left: 2px; }
@@ -265,6 +268,7 @@ dialog.lb-modal .lb-mf { border-radius: 0 0 16px 16px; }
 .lb-mf .meta { margin-right: auto; font-size: 12px; color: var(--ink-muted); }
 .lb-chips { display: flex; gap: var(--space-2); align-items: center; margin-top: 10px; flex-wrap: wrap; }
 .lb-cabeca { display: flex; gap: 14px; align-items: flex-start; min-width: 0; }
+.lb-cabeca .mono { color: var(--ink-muted); }
 .lb-thumb--grande { width: 48px; height: 48px; }
 .lb-thumb--grande [data-i] { width: 22px; height: 22px; }
 .lb-abapainel { display: flex; flex-direction: column; gap: 18px; }
