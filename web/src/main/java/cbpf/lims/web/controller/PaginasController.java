@@ -40,8 +40,8 @@ public class PaginasController {
     }
 
     @GetMapping("/funcionarios")
-    public String funcionarios(Model model) {
-        return emConstrucao(model, "funcionarios", "Funcionários", "Pessoas com acesso ao sistema e seus níveis");
+    public String funcionarios() {
+        return "funcionarios";
     }
 
     @GetMapping("/relatorios")

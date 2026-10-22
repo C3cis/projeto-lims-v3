@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<!-- Funcionários (TelaFuncionarios do design, em tabela em vez de cards, como as outras listas).
+     Abas por status (ATIVO, FERIAS, INATIVO) com /api/usuarios/contagem; o selo de perfil usa o nível de /api/perfis.
+     Escritas só do Gerente: cadastrar, editar, mudar status (botão rápido na linha e no painel) e excluir.
+     Comportamento em js/pages/funcionarios.js. -->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Funcionários')}"></head>
+<body>
+<a th:replace="~{fragments/layout :: pular}"></a>
+<div class="lb-shell">
+    <nav th:replace="~{fragments/layout :: menu('funcionarios')}"></nav>
+    <main class="lb-main" id="conteudo">
+        <header th:replace="~{fragments/layout :: topo('Funcionários', 'Pessoas com acesso ao sistema e seus níveis', ~{::#acoes})}">
+            <div class="act" id="acoes">
+                <button type="button" class="lb-btn lb-btn--primary" id="btn-novo" data-niveis="GERENTE"><i data-i="plus"></i>Novo funcionário</button>
+            </div>
+        </header>
+
+        <section class="lb-strip" aria-label="Funcionários por status">
+            <div><i data-i="users"></i><span class="n" id="n-total">…</span><span class="l">Funcionários
+cadastrados</span></div>
+            <div><i data-i="check"></i><span class="n" id="n-ativos">…</span><span class="l">Com acesso
+ativo</span></div>
+            <div><i data-i="calendar" id="i-ferias"></i><span class="n" id="n-ferias">…</span><span class="l">De
+férias</span></div>
+            <div><i data-i="ban"></i><span class="n" id="n-inativos">…</span><span class="l">Inativos
+(sem acesso)</span></div>
+        </section>
+
+        <div class="lb-toolbar">
+            <div class="lb-tabs" role="group" aria-label="Filtrar por status" id="abas">
+                <button type="button" data-filtro="TODOS" aria-pressed="true">Todos<em></em></button>
+                <button type="button" data-filtro="ATIVO" aria-pressed="false">Ativos<em></em></button>
+                <button type="button" data-filtro="FERIAS" aria-pressed="false">Férias<em></em></button>
+                <button type="button" data-filtro="INATIVO" aria-pressed="false">Inativos<em></em></button>
+            </div>
+            <div class="lb-tools">
+                <div class="lb-search">
+                    <label for="busca" class="sr-only">Buscar funcionário</label>
+                    <i data-i="search"></i>
+                    <input id="busca" class="lb-input" type="search" placeholder="Buscar por nome ou e-mail">
+                </div>
+                <label for="filtro-perfil" class="sr-only">Filtrar por perfil</label>
+                <select id="filtro-perfil" class="lb-input lb-input--compacto">
+                    <option value="">Todos os perfis</option>
+                </select>
+            </div>
+        </div>
+
+        <section class="lb-tablebox" aria-labelledby="titulo-lista">
+            <h2 id="titulo-lista" class="sr-only">Lista de funcionários</h2>
+            <div class="lb-tablescroll">
+                <table class="lb-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Funcionário</th>
+                        <th scope="col">Perfil</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="acoes"><span class="sr-only">Ações</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+            <div class="lb-tablefoot"><span id="rodape-lista"></span><span>Ordenado por nome</span></div>
+        </section>
+    </main>
+</div>
+
+<!-- Painel lateral: detalhe do funcionário -->
+<dialog class="lb-drawer" id="painel" aria-labelledby="painel-titulo">
+    <div class="lb-mh">
+        <div class="lb-cabeca">
+            <span class="lb-avatar lb-avatar--grande" id="painel-avatar" aria-hidden="true"></span>
+            <div>
+                <h2 id="painel-titulo">Funcionário</h2>
+                <p id="painel-email"></p>
+                <div class="lb-chips" id="painel-chips"></div>
+            </div>
+        </div>
+        <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+    </div>
+    <div class="lb-mb" id="painel-corpo"></div>
+    <div class="lb-mf" id="painel-acoes"></div>
+</dialog>
+
+<!-- Modal: novo / editar funcionário -->
+<dialog class="lb-modal" id="modal-funcionario" aria-labelledby="form-titulo">
+    <form class="lb-dialogform" id="form-funcionario" novalidate>
+        <div class="lb-mh">
+            <div>
+                <h2 id="form-titulo">Novo funcionário</h2>
+                <p id="form-sub">O acesso nasce ativo, com o perfil escolhido.</p>
+            </div>
+            <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+        </div>
+        <div class="lb-mb">
+            <p class="lb-aviso err" id="form-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
+            <section class="lb-fsec">
+                <h3>Identificação</h3>
+                <div class="lb-grid2">
+                    <div class="lb-field">
+                        <label for="f-nome">Nome <span class="obrig" aria-hidden="true">*</span></label>
+                        <input id="f-nome" name="nome" class="lb-input" maxlength="100" required autocomplete="off">
+                        <p class="lb-help"></p>
+                    </div>
+                    <div class="lb-field">
+                        <label for="f-email">E-mail institucional <span class="obrig" aria-hidden="true">*</span></label>
+                        <input id="f-email" name="email" class="lb-input" type="email" maxlength="150" required autocomplete="off" placeholder="nome@cbpf.br">
+                        <p class="lb-help"></p>
+                    </div>
+                    <div class="lb-field tudo">
+                        <label for="f-perfil">Perfil <span class="obrig" aria-hidden="true">*</span></label>
+                        <select id="f-perfil" name="idPerfil" class="lb-input" required></select>
+                        <p class="lb-help" id="f-perfil-ajuda"></p>
+                    </div>
+                </div>
+            </section>
+            <section class="lb-fsec">
+                <h3 id="titulo-senha">Senha de acesso</h3>
+                <div class="lb-grid2">
+                    <div class="lb-field">
+                        <label for="f-senha" id="rotulo-senha">Senha <span class="obrig" aria-hidden="true">*</span></label>
+                        <div class="lb-inputicon lb-senha">
+                            <i data-i="lock"></i>
+                            <input id="f-senha" name="senha" class="lb-input" type="password" minlength="8" maxlength="72" autocomplete="new-password">
+                            <button type="button" class="ver" data-ver-senha="f-senha" aria-label="Mostrar senha" aria-pressed="false"><i data-i="eye"></i></button>
+                        </div>
+                        <p class="lb-help" id="f-senha-ajuda"></p>
+                    </div>
+                    <div class="lb-field">
+                        <label for="f-confirmacao">Repita a senha</label>
+                        <div class="lb-inputicon lb-senha">
+                            <i data-i="lock"></i>
+                            <input id="f-confirmacao" class="lb-input" type="password" maxlength="72" autocomplete="new-password">
+                            <button type="button" class="ver" data-ver-senha="f-confirmacao" aria-label="Mostrar senha" aria-pressed="false"><i data-i="eye"></i></button>
+                        </div>
+                        <p class="lb-help"></p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="lb-mf">
+            <span class="meta" id="form-meta"></span>
+            <button type="button" class="lb-btn" data-fechar>Cancelar</button>
+            <button type="submit" class="lb-btn lb-btn--primary" id="btn-salvar">Cadastrar funcionário</button>
+        </div>
+    </form>
+</dialog>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script type="module" th:src="@{/js/pages/funcionarios.js}"></script>
+</body>
+</html>

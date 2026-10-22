@@ -5,7 +5,7 @@ import { icone } from '../icons.js';
 import {
     el, valorOu, formatarData, rotulo, pontoStatus, chipPrioridade, estadoVazio, linhaUnica,
     abrirDialogo, fecharDialogo, configurarAbas, atualizarContadores, abaAtiva, configurarBusca,
-    normalizar, marcarErro, limparErros, avisar, ROTULOS
+    normalizar, marcarErro, limparErros, avisar, ROTULOS, FECHADO
 } from '../ui.js';
 
 const PEDIDOS = [
@@ -120,7 +120,7 @@ dom.form.addEventListener('submit', evento => {
     fecharDialogo(dom.modal);
     avisar('Pedido salvo (exemplo, nada foi enviado).');
 });
-dom.modal.addEventListener('close', () => limparErros(dom.form));
+dom.modal.addEventListener(FECHADO, () => limparErros(dom.form));
 
 document.getElementById('btn-modal').addEventListener('click', () => abrirDialogo(dom.modal));
 document.getElementById('btn-toast-ok').addEventListener('click', () => avisar('Pedido aprovado.'));

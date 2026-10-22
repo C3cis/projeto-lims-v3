@@ -4,7 +4,7 @@
 //   const novo = await cadastroRapido('localizacao');   // null se cancelar
 import { api } from './api.js';
 import { icone } from './icons.js';
-import { el, abrirDialogo, marcarErro, limparErros } from './ui.js';
+import { el, abrirDialogo, fecharDialogo, FECHADO, marcarErro, limparErros } from './ui.js';
 
 const TIPOS = {
     localizacao: {
@@ -102,7 +102,7 @@ export function cadastroRapido(chave) {
             try {
                 const resposta = await api.post(tipo.url, dados);
                 criado = { id: resposta.id, nome: tipo.nome(resposta) };
-                dialogo.close();
+                fecharDialogo(dialogo);
             } catch (e) {
                 erro.querySelector('span').textContent = e.message;
                 erro.hidden = false;
@@ -110,7 +110,7 @@ export function cadastroRapido(chave) {
                 botao.disabled = false;
             }
         });
-        dialogo.addEventListener('close', () => {
+        dialogo.addEventListener(FECHADO, () => {
             dialogo.remove();
             resolve(criado);
         });
