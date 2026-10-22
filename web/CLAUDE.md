@@ -63,6 +63,7 @@ docs/design-system/               referência visual (não é servida)
 
 - Pedido: tipos `EQUIPAMENTO`/`USO_GERAL`; status `PENDENTE`, `APROVADO`, `REPROVADO`, `CONCLUIDO` (abas por eles); item USO_GERAL usa `descricaoItem`; item tem `observacao`. Sem regra de 10 caracteres na descrição. Ações por perfil: aprovar/reprovar e responder (Gerente), concluir (Operador).
 - Pedidos (tela): Solicitante lista `/meus`, os outros `/api/pedidos`; abas, busca (ID, solicitante) e filtro de tipo são no navegador. Título do detalhe = "Pedido de <tipo>" (a descrição vai numa seção). Sem projeto e sem `POST /{id}/itens` na tela (o PUT já substitui os itens). Ações num modal único (`ACOES` em pedidos.js); a observação só é obrigatória na resposta.
+- Equipamentos (tela): lista por unidade com abas pelo status da unidade; o painel mostra o modelo da unidade clicada com abas Dados, Unidades, Manutenções (lista total filtrada pelas séries) e Pedidos (só Gerente, via relatório). Editar modelo sempre; Adicionar unidades e Inativar só em modelo ATIVO (o backend barra o disparo e não tem reativar). Na edição de unidade, `EM_MANUTENCAO` fica travado (quem muda é o chamado). O "+" de localização, fornecedor e projeto usa `js/cadastro-rapido.js`; `confirmar()` do `ui.js` substitui o `window.confirm`.
 - Prioridade tem 4 valores (`BAIXA`, `MEDIA`, `ALTA`, `URGENTE`) em pedido e manutenção.
 - Equipamentos: uma linha por unidade (`EquipamentoItem`). Série é gerada pelo backend; "Quantidade" (1 a 50) só no cadastro; "Projeto" opcional; "Adicionar unidades" usa o disparo. Edição de unidade: localização, data de aquisição, status.
 - Manutenção: sem campos de data de início e status no cadastro (o backend preenche); tipos `PREVENTIVA`, `CORRETIVA`, `PREDITIVA`; responsável obrigatório (sem "Não atribuído"); ações Iniciar, Encerrar (notas técnicas), Cancelar. Faixa usa `/contagem` (total, urgentes, andamento, proximos).
@@ -83,3 +84,6 @@ docs/design-system/               referência visual (não é servida)
 5. Painel: agenda da semana, tempo médio de atendimento e abertos × concluídos não têm endpoint.
 6. Pedido guarda só a última mudança de status (`respondidoPor`, `dataAtualizacaoStatus`): depois de concluído, o histórico perde quem aprovou e quando; a resposta do Gerente também sobrescreve esses campos.
 7. `PedidoLinha`/`PedidoDetalhe` sem o ID do solicitante: o web não sabe se o pedido é do usuário logado (contornado porque o Solicitante só lista `/meus`).
+8. `PUT /api/unidades/{id}` aceita qualquer status, inclusive `EM_MANUTENCAO`, sem chamado aberto (e tirar de `EM_MANUTENCAO` à mão deixa o chamado sem efeito). O web trava, mas a regra devia estar no Service.
+9. Modelo inativado não volta: não há rota de reativar.
+10. `EquipamentoItem` sem o status do modelo: a lista não consegue marcar unidades de modelos inativos.

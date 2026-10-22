@@ -199,6 +199,34 @@ export function fecharDialogo(dialogo) {
     if (dialogo.open) dialogo.close();
 }
 
+// Pergunta de confirmação montada na hora: resolve true no botão de confirmar, false em Cancelar/Esc/fora.
+// const ok = await confirmar({ titulo: 'Inativar modelo?', texto: '...', botao: 'Inativar', perigo: true });
+export function confirmar({ titulo, texto, botao = 'Confirmar', perigo = false }) {
+    return new Promise(resolve => {
+        let confirmado = false;
+        const dialogo = el('dialog', { class: 'lb-modal lb-modal--estreito', 'aria-labelledby': 'confirmar-titulo' },
+            el('div', { class: 'lb-mh' },
+                el('div', {}, el('h2', { id: 'confirmar-titulo', text: titulo })),
+                el('button', { type: 'button', class: 'lb-iconbtn', 'data-fechar': true, 'aria-label': 'Fechar' }, icone('x'))
+            ),
+            el('div', { class: 'lb-mb' }, el('p', { text: texto })),
+            el('div', { class: 'lb-mf' },
+                el('button', { type: 'button', class: 'lb-btn', 'data-fechar': true, text: 'Cancelar' }),
+                el('button', {
+                    type: 'button', class: `lb-btn ${perigo ? 'lb-btn--danger' : 'lb-btn--primary'}`, text: botao,
+                    onclick: () => { confirmado = true; dialogo.close(); }
+                })
+            )
+        );
+        dialogo.addEventListener('close', () => {
+            dialogo.remove();
+            resolve(confirmado);
+        });
+        document.body.append(dialogo);
+        abrirDialogo(dialogo);
+    });
+}
+
 // ===== Abas com contador (filtros da lista) =====
 // HTML: <div class="lb-tabs" role="group" aria-label="..."><button type="button" data-filtro="TODOS" aria-pressed="true">Todos<em></em></button>…</div>
 

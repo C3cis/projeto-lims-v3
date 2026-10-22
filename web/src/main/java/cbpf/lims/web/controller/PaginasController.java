@@ -35,8 +35,8 @@ public class PaginasController {
     }
 
     @GetMapping("/equipamentos")
-    public String equipamentos(Model model) {
-        return emConstrucao(model, "equipamentos", "Equipamentos", "Inventário de unidades por modelo, localização e status");
+    public String equipamentos() {
+        return "equipamentos";
     }
 
     @GetMapping("/funcionarios")

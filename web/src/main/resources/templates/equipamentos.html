@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<!-- Equipamentos (TelaEquipamentos, TelaEquipamentoDetalhe e TelaEquipamentoEditar do design).
+     A lista tem uma linha por UNIDADE (decisão do backend: EquipamentoItem); o painel lateral mostra o MODELO
+     da unidade clicada, com abas Dados, Unidades, Manutenções e Pedidos (Pedidos só para Gerente, via relatório).
+     Modais: modelo (novo/editar), adicionar unidades (disparo) e editar unidade.
+     Comportamento em js/pages/equipamentos.js e js/pages/equipamento-forms.js. -->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Equipamentos')}"></head>
+<body>
+<a th:replace="~{fragments/layout :: pular}"></a>
+<div class="lb-shell">
+    <nav th:replace="~{fragments/layout :: menu('equipamentos')}"></nav>
+    <main class="lb-main" id="conteudo">
+        <header th:replace="~{fragments/layout :: topo('Equipamentos', 'Inventário de unidades por modelo, localização e status', ~{::#acoes})}">
+            <div class="act" id="acoes">
+                <button type="button" class="lb-btn lb-btn--primary" id="btn-novo" data-niveis="OPERADOR"><i data-i="plus"></i>Novo equipamento</button>
+            </div>
+        </header>
+
+        <section class="lb-strip" aria-label="Inventário em números">
+            <div><i data-i="box"></i><span class="n" id="n-modelos">…</span><span class="l" id="l-modelos">Modelos
+cadastrados</span></div>
+            <div><i data-i="cpu"></i><span class="n" id="n-unidades">…</span><span class="l">Unidades
+no inventário</span></div>
+            <div><i data-i="check"></i><span class="n" id="n-disponiveis">…</span><span class="l">Disponíveis
+para uso</span></div>
+            <div><i data-i="wrench" id="i-manutencao"></i><span class="n" id="n-manutencao">…</span><span class="l">Em
+manutenção</span></div>
+        </section>
+
+        <div class="lb-toolbar">
+            <div class="lb-tabs" role="group" aria-label="Filtrar por status da unidade" id="abas">
+                <button type="button" data-filtro="TODOS" aria-pressed="true">Todas<em></em></button>
+                <button type="button" data-filtro="DISPONIVEL" aria-pressed="false">Disponíveis<em></em></button>
+                <button type="button" data-filtro="EM_USO" aria-pressed="false">Em uso<em></em></button>
+                <button type="button" data-filtro="EM_MANUTENCAO" aria-pressed="false">Em manutenção<em></em></button>
+                <button type="button" data-filtro="RECICLADA" aria-pressed="false">Recicladas<em></em></button>
+            </div>
+            <div class="lb-tools">
+                <div class="lb-search">
+                    <label for="busca" class="sr-only">Buscar equipamento</label>
+                    <i data-i="search"></i>
+                    <input id="busca" class="lb-input" type="search" placeholder="Buscar por nome, modelo, série ou fabricante">
+                </div>
+                <label for="filtro-tipo" class="sr-only">Filtrar por tipo</label>
+                <select id="filtro-tipo" class="lb-input lb-input--compacto">
+                    <option value="">Todos os tipos</option>
+                </select>
+            </div>
+        </div>
+
+        <section class="lb-tablebox" aria-labelledby="titulo-lista">
+            <h2 id="titulo-lista" class="sr-only">Lista de unidades</h2>
+            <div class="lb-tablescroll">
+                <table class="lb-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Série</th>
+                        <th scope="col">Equipamento</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Localização</th>
+                        <th scope="col">Aquisição</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="acoes"><span class="sr-only">Ações</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+            <div class="lb-tablefoot"><span id="rodape-lista"></span><span>Ordenado por equipamento e série</span></div>
+        </section>
+    </main>
+</div>
+
+<!-- Painel lateral: modelo da unidade, com abas -->
+<dialog class="lb-drawer" id="painel" aria-labelledby="painel-titulo">
+    <div class="lb-mh">
+        <div class="lb-cabeca">
+            <span class="lb-thumb lb-thumb--grande"><i data-i="box"></i></span>
+            <div>
+                <h2 id="painel-titulo">Equipamento</h2>
+                <p id="painel-sub"></p>
+                <div class="lb-chips" id="painel-chips"></div>
+            </div>
+        </div>
+        <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+    </div>
+    <div class="lb-dtabs" role="tablist" aria-label="Seções do equipamento" id="painel-abas">
+        <button type="button" role="tab" id="aba-dados" aria-controls="secao-dados" aria-selected="true" data-aba="dados">Dados</button>
+        <button type="button" role="tab" id="aba-unidades" aria-controls="secao-unidades" aria-selected="false" tabindex="-1" data-aba="unidades">Unidades</button>
+        <button type="button" role="tab" id="aba-manutencoes" aria-controls="secao-manutencoes" aria-selected="false" tabindex="-1" data-aba="manutencoes">Manutenções</button>
+        <button type="button" role="tab" id="aba-pedidos" aria-controls="secao-pedidos" aria-selected="false" tabindex="-1" data-aba="pedidos" data-niveis="GERENTE">Pedidos</button>
+    </div>
+    <div class="lb-mb">
+        <div role="tabpanel" id="secao-dados" aria-labelledby="aba-dados" class="lb-abapainel"></div>
+        <div role="tabpanel" id="secao-unidades" aria-labelledby="aba-unidades" class="lb-abapainel" hidden></div>
+        <div role="tabpanel" id="secao-manutencoes" aria-labelledby="aba-manutencoes" class="lb-abapainel" hidden></div>
+        <div role="tabpanel" id="secao-pedidos" aria-labelledby="aba-pedidos" class="lb-abapainel" hidden></div>
+    </div>
+    <div class="lb-mf" id="painel-acoes"></div>
+</dialog>
+
+<!-- Modal: novo / editar modelo -->
+<dialog class="lb-modal" id="modal-modelo" aria-labelledby="modelo-titulo">
+    <form class="lb-dialogform" id="form-modelo" novalidate>
+        <div class="lb-mh">
+            <div>
+                <h2 id="modelo-titulo">Novo equipamento</h2>
+                <p id="modelo-sub">O cadastro já cria as unidades, cada uma com seu número de série.</p>
+            </div>
+            <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+        </div>
+        <div class="lb-mb">
+            <p class="lb-aviso err" id="modelo-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
+            <section class="lb-fsec">
+                <h3>Identificação</h3>
+                <div class="lb-grid2">
+                    <div class="lb-field">
+                        <label for="m-nome">Nome <span class="obrig" aria-hidden="true">*</span></label>
+                        <input id="m-nome" name="nome" class="lb-input" maxlength="100" required placeholder="Ex.: Osciloscópio Digital">
+                        <p class="lb-help"></p>
+                    </div>
+                    <div class="lb-field">
+                        <label for="m-modelo">Modelo</label>
+                        <input id="m-modelo" name="modelo" class="lb-input" maxlength="100" placeholder="Ex.: TBS1104">
+                        <p class="lb-help"></p>
+                    </div>
+                    <div class="lb-field">
+                        <label for="m-fabricante">Fabricante</label>
+                        <input id="m-fabricante" name="fabricante" class="lb-input" maxlength="100">
+                        <p class="lb-help"></p>
+                    </div>
+                    <div class="lb-field">
+                        <label for="m-tipo">Tipo</label>
+                        <input id="m-tipo" name="tipo" class="lb-input" maxlength="50" list="tipos-existentes" placeholder="Ex.: Medição">
+                        <datalist id="tipos-existentes"></datalist>
+                        <p class="lb-help"></p>
+                    </div>
+                    <div class="lb-field" id="campo-quantidade">
+                        <label for="m-quantidade">Unidades <span class="obrig" aria-hidden="true">*</span></label>
+                        <input id="m-quantidade" name="quantidade" class="lb-input" type="number" min="1" max="50" step="1" value="1" required>
+                        <p class="lb-help" data-padrao="De 1 a 50. O número de série de cada uma é gerado pelo sistema.">De 1 a 50. O número de série de cada uma é gerado pelo sistema.</p>
+                    </div>
+                    <div class="lb-field" id="campo-aquisicao">
+                        <label for="m-aquisicao">Data de aquisição <span class="obrig" aria-hidden="true">*</span></label>
+                        <input id="m-aquisicao" name="dataAquisicao" class="lb-input" type="date" required>
+                        <p class="lb-help" data-padrao="Vale para todas as unidades criadas.">Vale para todas as unidades criadas.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="lb-fsec">
+                <h3>Localização e fornecedor</h3>
+                <div class="lb-grid2">
+                    <div class="lb-field">
+                        <label for="m-localizacao">Localização <span class="obrig" aria-hidden="true">*</span></label>
+                        <div class="lb-inputmais">
+                            <select id="m-localizacao" name="idLocalizacao" class="lb-input" required></select>
+                            <button type="button" class="lb-iconbtn" data-cadastro="localizacao" data-alvo="m-localizacao" aria-label="Cadastrar localização"><i data-i="plus"></i></button>
+                        </div>
+                        <p class="lb-help" id="m-localizacao-ajuda"></p>
+                    </div>
+                    <div class="lb-field">
+                        <label for="m-fornecedor">Fornecedor</label>
+                        <div class="lb-inputmais">
+                            <select id="m-fornecedor" name="idFornecedor" class="lb-input"></select>
+                            <button type="button" class="lb-iconbtn" data-cadastro="fornecedor" data-alvo="m-fornecedor" aria-label="Cadastrar fornecedor"><i data-i="plus"></i></button>
+                        </div>
+                        <p class="lb-help"></p>
+                    </div>
+                    <div class="lb-field tudo">
+                        <label for="m-projeto">Projeto</label>
+                        <div class="lb-inputmais">
+                            <select id="m-projeto" name="idProjeto" class="lb-input"></select>
+                            <button type="button" class="lb-iconbtn" data-cadastro="projeto" data-alvo="m-projeto" aria-label="Cadastrar projeto"><i data-i="plus"></i></button>
+                        </div>
+                        <p class="lb-help" id="m-projeto-ajuda"></p>
+                    </div>
+                </div>
+                <div class="lb-field">
+                    <label for="m-descricao">Descrição</label>
+                    <textarea id="m-descricao" name="descricao" class="lb-input"></textarea>
+                </div>
+            </section>
+        </div>
+        <div class="lb-mf">
+            <span class="meta" id="modelo-meta"></span>
+            <button type="button" class="lb-btn" data-fechar>Cancelar</button>
+            <button type="submit" class="lb-btn lb-btn--primary" id="modelo-salvar">Cadastrar equipamento</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Modal: adicionar unidades a um modelo (disparo) -->
+<dialog class="lb-modal lb-modal--estreito" id="modal-disparo" aria-labelledby="disparo-titulo">
+    <form class="lb-dialogform" id="form-disparo" novalidate>
+        <div class="lb-mh">
+            <div>
+                <h2 id="disparo-titulo">Adicionar unidades</h2>
+                <p id="disparo-sub"></p>
+            </div>
+            <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+        </div>
+        <div class="lb-mb">
+            <p class="lb-aviso err" id="disparo-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
+            <div class="lb-field">
+                <label for="d-quantidade">Quantidade <span class="obrig" aria-hidden="true">*</span></label>
+                <input id="d-quantidade" name="quantidade" class="lb-input" type="number" min="1" max="50" step="1" value="1" required>
+                <p class="lb-help" data-padrao="De 1 a 50.">De 1 a 50.</p>
+            </div>
+            <div class="lb-field">
+                <label for="d-aquisicao">Data de aquisição <span class="obrig" aria-hidden="true">*</span></label>
+                <input id="d-aquisicao" name="dataAquisicao" class="lb-input" type="date" required>
+                <p class="lb-help"></p>
+            </div>
+            <div class="lb-field">
+                <label for="d-localizacao">Localização <span class="obrig" aria-hidden="true">*</span></label>
+                <div class="lb-inputmais">
+                    <select id="d-localizacao" name="idLocalizacao" class="lb-input" required></select>
+                    <button type="button" class="lb-iconbtn" data-cadastro="localizacao" data-alvo="d-localizacao" aria-label="Cadastrar localização"><i data-i="plus"></i></button>
+                </div>
+                <p class="lb-help"></p>
+            </div>
+            <div class="lb-field">
+                <label for="d-projeto">Projeto</label>
+                <div class="lb-inputmais">
+                    <select id="d-projeto" name="idProjeto" class="lb-input"></select>
+                    <button type="button" class="lb-iconbtn" data-cadastro="projeto" data-alvo="d-projeto" aria-label="Cadastrar projeto"><i data-i="plus"></i></button>
+                </div>
+                <p class="lb-help"></p>
+            </div>
+        </div>
+        <div class="lb-mf">
+            <button type="button" class="lb-btn" data-fechar>Cancelar</button>
+            <button type="submit" class="lb-btn lb-btn--primary" id="disparo-salvar">Adicionar</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Modal: editar unidade -->
+<dialog class="lb-modal lb-modal--estreito" id="modal-unidade" aria-labelledby="unidade-titulo">
+    <form class="lb-dialogform" id="form-unidade" novalidate>
+        <div class="lb-mh">
+            <div>
+                <h2 id="unidade-titulo">Editar unidade</h2>
+                <p id="unidade-sub"></p>
+            </div>
+            <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+        </div>
+        <div class="lb-mb">
+            <p class="lb-aviso err" id="unidade-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
+            <div class="lb-field">
+                <label for="u-localizacao">Localização</label>
+                <div class="lb-inputmais">
+                    <select id="u-localizacao" name="idLocalizacao" class="lb-input"></select>
+                    <button type="button" class="lb-iconbtn" data-cadastro="localizacao" data-alvo="u-localizacao" aria-label="Cadastrar localização"><i data-i="plus"></i></button>
+                </div>
+                <p class="lb-help"></p>
+            </div>
+            <div class="lb-field">
+                <label for="u-aquisicao">Data de aquisição</label>
+                <input id="u-aquisicao" name="dataAquisicao" class="lb-input" type="date">
+                <p class="lb-help"></p>
+            </div>
+            <div class="lb-field">
+                <label for="u-status">Status <span class="obrig" aria-hidden="true">*</span></label>
+                <select id="u-status" name="status" class="lb-input" required aria-describedby="u-status-ajuda">
+                    <option value="DISPONIVEL">Disponível</option>
+                    <option value="EM_USO">Em uso</option>
+                    <option value="RECICLADA">Reciclada</option>
+                    <option value="EM_MANUTENCAO" disabled>Em manutenção (muda pelo chamado)</option>
+                </select>
+                <p class="lb-help" id="u-status-ajuda"></p>
+            </div>
+        </div>
+        <div class="lb-mf">
+            <span class="meta" id="unidade-meta"></span>
+            <button type="button" class="lb-btn" data-fechar>Cancelar</button>
+            <button type="submit" class="lb-btn lb-btn--primary" id="unidade-salvar">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script type="module" th:src="@{/js/pages/equipamentos.js}"></script>
+</body>
+</html>
