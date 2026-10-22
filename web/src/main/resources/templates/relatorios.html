@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!-- Relatórios (TelaRelatorios do design), só para o Gerente.
+     O relatório do backend é por MODELO: primeiro a escolha do modelo (cartões de GET /api/relatorios/equipamentos),
+     depois a ficha (GET /api/relatorios/equipamentos/{id}): dados, unidades, manutenções e pedidos.
+     Período, CSV (por tabela) e impressão/PDF são feitos no navegador com os dados do relatório.
+     Comportamento em js/pages/relatorios.js. Link aceito: /relatorios?id=N. -->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Relatórios')}"></head>
+<body>
+<a th:replace="~{fragments/layout :: pular}"></a>
+<div class="lb-shell">
+    <nav th:replace="~{fragments/layout :: menu('relatorios')}"></nav>
+    <main class="lb-main" id="conteudo">
+        <header th:replace="~{fragments/layout :: topo('Relatórios', 'Ficha completa de cada modelo de equipamento', ~{::#acoes})}">
+            <div class="act" id="acoes">
+                <button type="button" class="lb-btn lb-btn--primary" id="btn-imprimir" hidden><i data-i="download"></i>Imprimir ou salvar PDF</button>
+            </div>
+        </header>
+
+        <p class="lb-aviso err" id="sem-acesso" role="alert" hidden><i data-i="lock"></i><span></span></p>
+
+        <!-- 1. Escolha do modelo -->
+        <section id="escolha" aria-labelledby="titulo-escolha" class="lb-form">
+            <h2 id="titulo-escolha" class="sr-only">Escolha o modelo</h2>
+            <div class="lb-toolbar">
+                <div class="lb-tabs" role="group" aria-label="Filtrar por status do modelo" id="abas">
+                    <button type="button" data-filtro="TODOS" aria-pressed="true">Todos<em></em></button>
+                    <button type="button" data-filtro="ATIVO" aria-pressed="false">Ativos<em></em></button>
+                    <button type="button" data-filtro="INATIVO" aria-pressed="false">Inativos<em></em></button>
+                </div>
+                <div class="lb-tools">
+                    <div class="lb-search">
+                        <label for="busca" class="sr-only">Buscar modelo</label>
+                        <i data-i="search"></i>
+                        <input id="busca" class="lb-input" type="search" placeholder="Buscar por nome, modelo ou fabricante">
+                    </div>
+                    <label for="filtro-tipo" class="sr-only">Filtrar por tipo</label>
+                    <select id="filtro-tipo" class="lb-input lb-input--compacto">
+                        <option value="">Todos os tipos</option>
+                    </select>
+                </div>
+            </div>
+            <div class="lb-cartoes" id="cartoes"></div>
+        </section>
+
+        <!-- 2. Relatório do modelo -->
+        <section id="relatorio" aria-labelledby="rel-titulo" class="lb-relatorio" hidden>
+            <div class="lb-relbarra">
+                <button type="button" class="lb-btn" id="btn-voltar"><i data-i="arrow"></i>Escolher outro modelo</button>
+                <div class="lb-field lb-field--linha">
+                    <label for="periodo">Período</label>
+                    <select id="periodo" class="lb-input lb-input--compacto">
+                        <option value="">Todo o período</option>
+                        <option value="30">Últimos 30 dias</option>
+                        <option value="90">Últimos 90 dias</option>
+                        <option value="365">Últimos 12 meses</option>
+                    </select>
+                </div>
+                <span class="muted" id="rel-gerado"></span>
+            </div>
+
+            <section class="lb-card">
+                <div class="lb-cabeca lb-cabeca--rel">
+                    <span class="lb-thumb lb-thumb--grande"><i data-i="box"></i></span>
+                    <div>
+                        <h2 id="rel-titulo" class="lb-reltitulo">Equipamento</h2>
+                        <p class="muted" id="rel-sub"></p>
+                    </div>
+                    <span id="rel-status"></span>
+                </div>
+                <dl class="lb-dl lb-dl--cinco" id="rel-dados"></dl>
+                <p class="lb-quote" id="rel-descricao" hidden></p>
+            </section>
+
+            <section class="lb-strip" aria-label="Resumo do modelo">
+                <div><i data-i="cpu"></i><span class="n" id="n-unidades">0</span><span class="l" id="l-unidades">Unidades</span></div>
+                <div><i data-i="wrench" id="i-chamados"></i><span class="n" id="n-chamados">0</span><span class="l" id="l-chamados">Chamados</span></div>
+                <div><i data-i="calendar"></i><span class="n lb-n--data" id="n-ultima">–</span><span class="l">Última
+manutenção</span></div>
+                <div><i data-i="inbox"></i><span class="n" id="n-pedidos">0</span><span class="l" id="l-pedidos">Pedidos</span></div>
+            </section>
+
+            <section class="lb-card" aria-labelledby="t-unidades">
+                <h2><span id="t-unidades">Unidades</span><button type="button" class="lb-linkbtn lb-csv" data-csv="unidades"><i data-i="download"></i>CSV</button></h2>
+                <div id="rel-unidades"></div>
+            </section>
+
+            <section class="lb-card" aria-labelledby="t-manutencoes">
+                <h2><span id="t-manutencoes">Manutenções</span><span class="lb-h2acoes"><a class="lb-semimpressao" th:href="@{/manutencoes(acao='nova')}">Registrar manutenção</a><button type="button" class="lb-linkbtn lb-csv" data-csv="manutencoes"><i data-i="download"></i>CSV</button></span></h2>
+                <div id="rel-manutencoes"></div>
+            </section>
+
+            <section class="lb-card" aria-labelledby="t-pedidos">
+                <h2><span id="t-pedidos">Pedidos que citam o modelo</span><span class="lb-h2acoes"><a class="lb-semimpressao" th:href="@{/pedidos(acao='novo')}">Novo pedido</a><button type="button" class="lb-linkbtn lb-csv" data-csv="pedidos"><i data-i="download"></i>CSV</button></span></h2>
+                <div id="rel-pedidos"></div>
+            </section>
+
+            <section class="lb-card" aria-labelledby="t-registro">
+                <h2 id="t-registro">Registro do modelo</h2>
+                <dl class="lb-dl" id="rel-registro"></dl>
+            </section>
+        </section>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script type="module" th:src="@{/js/pages/relatorios.js}"></script>
+</body>
+</html>

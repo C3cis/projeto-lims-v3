@@ -1,11 +1,9 @@
 package cbpf.lims.web.controller;
 
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 // Só entrega as páginas (templates). Os dados chegam depois, pelo JS de cada página, via /api.
-// Enquanto uma tela não é refeita, a rota mostra o template "em-construcao" com o menu já marcando a página.
 @Controller
 public class PaginasController {
 
@@ -45,20 +43,13 @@ public class PaginasController {
     }
 
     @GetMapping("/relatorios")
-    public String relatorios(Model model) {
-        return emConstrucao(model, "relatorios", "Relatórios", "Ficha completa de cada modelo de equipamento");
+    public String relatorios() {
+        return "relatorios";
     }
 
     // Guia de componentes (desenvolvimento): fora do menu
     @GetMapping("/componentes")
     public String componentes() {
         return "componentes";
-    }
-
-    private String emConstrucao(Model model, String pagina, String titulo, String subtitulo) {
-        model.addAttribute("pagina", pagina);
-        model.addAttribute("titulo", titulo);
-        model.addAttribute("subtitulo", subtitulo);
-        return "em-construcao";
     }
 }

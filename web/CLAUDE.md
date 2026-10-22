@@ -42,7 +42,7 @@ Projeto separado do backend (pasta pai, porta 8080), no mesmo repositório. O we
 
 ```text
 src/main/java/cbpf/lims/web/
-  controller/PaginasController    rotas das páginas (/painel, /pedidos...); tela ainda não refeita = em-construcao
+  controller/PaginasController    rotas das páginas (/login, /painel, /pedidos, /manutencoes, /equipamentos, /funcionarios, /relatorios, /componentes)
   controller/ApiProxyController   repassa /api/** ao backend (método, query, corpo, Content-Type/Accept/X-Usuario-Id)
 src/main/resources/
   templates/fragments/layout.html head, pular, menu(ativo), topo(titulo, subtitulo, acoes), scripts
@@ -73,7 +73,7 @@ docs/design-system/               referência visual (não é servida)
 - Funcionários: tabela (não cards), abas por status (`ATIVO`, `FERIAS`, `INATIVO`) com `/contagem`.
 - Login sem "Manter conectado" e "Esqueci minha senha"; sem botões de acesso rápido (exigiriam senha no código da página). Erros do backend (401) aparecem como vieram, num aviso acima dos campos.
 - Páginas protegidas por `js/guarda.js` (script clássico no `<head>` do fragmento): sem sessão vai para `/login?voltar=<página>`; o login só aceita `voltar` interno.
-- Relatórios: exportar CSV/PDF e filtro de período ficam como estado vazio.
+- Relatórios (tela, só Gerente): o relatório do backend é por modelo; primeiro cartões dos modelos (abas ativo/inativo, busca, tipo), depois a ficha (dados, faixa, unidades com projetos, manutenções, pedidos com a quantidade do modelo, registro). Período (30/90/365 dias), CSV por tabela (`;` + BOM, descrição única em `COLUNAS` para tela e CSV) e "Imprimir ou salvar PDF" (`window.print` + `@media print`) são feitos no navegador. Outro nível recebe 403 e a tela explica. Link aceito: `/relatorios?id=N`.
 - Painel: faixa (chamados abertos, urgentes em aberto, pedidos aguardando, % de unidades operacionais sem as RECICLADAS), "Próximas preventivas" no lugar da agenda da semana (sem horário no backend; usa a `dataProximaPreventiva` do chamado mais recente de cada unidade, vencidas + próximos 30 dias), 3 pedidos mais urgentes (Solicitante vê `/meus`) e unidades EM_MANUTENCAO com o chamado aberto. Contadores do menu: pedidos PENDENTES (Gerente) e urgentes (Técnico/Operador).
 - Links que as telas precisam atender: `/pedidos?acao=novo`, `/pedidos?id=N`, `/pedidos?status=PENDENTE`, `/manutencoes?acao=nova`, `/manutencoes?filtro=proximos`, `/equipamentos?status=EM_MANUTENCAO`.
 - Fornecedor, Localização, Projeto e Perfil não têm tela no design: modais simples a partir do "+" e, depois, uma página de cadastros auxiliares.
