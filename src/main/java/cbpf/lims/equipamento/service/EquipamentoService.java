@@ -1,5 +1,6 @@
 package cbpf.lims.equipamento.service;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +64,7 @@ public class EquipamentoService {
         modelo.setIdUsuarioAtualizacao(usuarioAtual.getId());
         equipamentoRepository.save(modelo);
 
-        gerarUnidades(modelo, dto.quantidade(), localizacao, dto.idProjeto());
+        gerarUnidades(modelo, dto.quantidade(), localizacao, dto.idProjeto(), dto.dataAquisicao());
         return montarDetalhe(modelo);
     }
 
@@ -76,7 +77,7 @@ public class EquipamentoService {
         }
         Localizacao localizacao = localizacaoService.buscarEntidade(dto.idLocalizacao());
         verificarProjeto(dto.idProjeto());
-        return unidadeMapper.toItens(gerarUnidades(modelo, dto.quantidade(), localizacao, dto.idProjeto()));
+        return unidadeMapper.toItens(gerarUnidades(modelo, dto.quantidade(), localizacao, dto.idProjeto(), dto.dataAquisicao()));
     }
 
     @Transactional(readOnly = true)
@@ -179,8 +180,8 @@ public class EquipamentoService {
     }
 
     private List<EquipamentoUnidade> gerarUnidades(EquipamentoModelo modelo, int quantidade, Localizacao localizacao,
-            Integer idProjeto) {
-        List<EquipamentoUnidade> unidades = unidadeService.criarUnidades(modelo, quantidade, localizacao);
+            Integer idProjeto, LocalDate dataAquisicao) {
+        List<EquipamentoUnidade> unidades = unidadeService.criarUnidades(modelo, quantidade, localizacao, dataAquisicao);
         if (idProjeto != null) {
             projetoService.vincularUnidades(idProjeto, unidades);
         }

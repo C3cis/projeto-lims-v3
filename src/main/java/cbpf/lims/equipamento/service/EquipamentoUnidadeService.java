@@ -1,5 +1,6 @@
 package cbpf.lims.equipamento.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -42,14 +43,17 @@ public class EquipamentoUnidadeService {
     private final UsuarioAtual usuarioAtual;
 
     // Chamado pelo EquipamentoService no cadastro e no disparo, dentro da transação dele:
-    // se uma unidade falhar, nenhuma fica salva
+    // se uma unidade falhar, nenhuma fica salva. Sem data de aquisição informada, vale a data do cadastro.
     @Transactional
-    public List<EquipamentoUnidade> criarUnidades(EquipamentoModelo modelo, int quantidade, Localizacao localizacao) {
+    public List<EquipamentoUnidade> criarUnidades(EquipamentoModelo modelo, int quantidade, Localizacao localizacao,
+            LocalDate dataAquisicao) {
+        LocalDate aquisicao = dataAquisicao != null ? dataAquisicao : LocalDate.now();
         List<EquipamentoUnidade> criadas = new ArrayList<>(quantidade);
         for (int i = 0; i < quantidade; i++) {
             EquipamentoUnidade unidade = new EquipamentoUnidade();
             unidade.setEquipamento(modelo);
             unidade.setLocalizacao(localizacao);
+            unidade.setDataAquisicao(aquisicao);
             unidade.setStatus(StatusUnidade.DISPONIVEL);
             // Na criação, quem criou também é o último editor (a auditoria nunca fica vazia)
             unidade.setIdUsuarioCriacao(usuarioAtual.getId());

@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/equipamentos/{{equipamentoId}}/unidades/disparo"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{operadorId}}"
+body:
+  type: text
+  content: |-
+    {
+      "idLocalizacao": {{localizacaoId}},
+      "quantidade": 1,
+      "dataAquisicao": "2999-01-01"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 400", () => pm.response.to.have.status(400));
+      pm.test("Explica o campo", () => pm.expect(pm.response.json().erro).to.include("dataAquisicao"));
+    language: text/javascript
+order: 17200
