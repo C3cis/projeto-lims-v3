@@ -12,7 +12,7 @@ import { el } from '../utils/dom.js';
 import { valorOu, normalizar } from '../utils/texto.js';
 import { formatarData, formatarDataHora } from '../utils/datas.js';
 import { rotulo } from '../utils/rotulos.js';
-import { pontoStatus, chipPrioridade } from '../componentes/chips.js';
+import { pontoStatus, chipPrioridade, chipTipoManutencao } from '../componentes/chips.js';
 import { estadoVazio, linhaUnica, carregando } from '../componentes/estados.js';
 import { abrirDialogo, confirmar } from '../componentes/dialogos.js';
 import { configurarAbas, atualizarContadores, abaAtiva, configurarBusca } from '../componentes/barra-ferramentas.js';
@@ -259,11 +259,11 @@ async function mostrarManutencoes() {
             return;
         }
         dom.secoes.manutencoes.replaceChildren(tabela(
-            [{ texto: 'Chamado' }, { texto: 'Unidade' }, { texto: 'Tipo' }, { texto: 'Prioridade' }, { texto: 'Status' }, { texto: 'Início' }],
+            [{ texto: 'Chamado' }, { texto: 'Unidade' }, { texto: 'Tipo' }, { texto: 'Prioridade' }, { texto: 'Status' }, { texto: 'Abertura' }],
             chamados.map(m => el('tr', {},
                 el('td', { class: 'mono nowrap', text: `#${m.id}` }),
                 el('td', { class: 'mono nowrap', text: m.numeroSerie }),
-                el('td', { text: rotulo('tipoManutencao', m.tipo) }),
+                el('td', {}, chipTipoManutencao(m.tipo)),
                 el('td', {}, chipPrioridade(m.prioridade)),
                 el('td', {}, pontoStatus('statusManutencao', m.status)),
                 el('td', { class: 'nowrap' }, valorOu(formatarData(m.dataInicio)))

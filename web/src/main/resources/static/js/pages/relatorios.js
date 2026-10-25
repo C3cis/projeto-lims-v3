@@ -9,7 +9,7 @@ import { el } from '../utils/dom.js';
 import { valorOu, normalizar } from '../utils/texto.js';
 import { formatarData, formatarDataHora, hojeIso } from '../utils/datas.js';
 import { rotulo } from '../utils/rotulos.js';
-import { pontoStatus, chipPrioridade } from '../componentes/chips.js';
+import { pontoStatus, chipPrioridade, chipTipoManutencao } from '../componentes/chips.js';
 import { estadoVazio, carregando } from '../componentes/estados.js';
 import { configurarAbas, atualizarContadores, abaAtiva, configurarBusca } from '../componentes/barra-ferramentas.js';
 import { avisar } from '../componentes/avisos.js';
@@ -110,11 +110,11 @@ const COLUNAS = {
     manutencoes: [
         { titulo: 'Chamado', classe: 'nowrap', texto: m => `#${m.id}`, celula: m => el('a', { href: `/manutencoes?id=${m.id}`, class: 'mono', text: `#${m.id}` }) },
         { titulo: 'Unidade', classe: 'mono nowrap', texto: m => m.numeroSerie },
-        { titulo: 'Tipo', texto: m => rotulo('tipoManutencao', m.tipo) },
+        { titulo: 'Tipo', texto: m => rotulo('tipoManutencao', m.tipo), celula: m => chipTipoManutencao(m.tipo) },
         { titulo: 'Prioridade', texto: m => rotulo('prioridade', m.prioridade), celula: m => chipPrioridade(m.prioridade) },
         { titulo: 'Status', texto: m => rotulo('statusManutencao', m.status), celula: m => pontoStatus('statusManutencao', m.status) },
         { titulo: 'Responsável', texto: m => m.nomeResponsavel ?? '', celula: m => valorOu(m.nomeResponsavel) },
-        { titulo: 'Início', classe: 'nowrap', texto: m => formatarDataHora(m.dataInicio) ?? '', celula: m => valorOu(formatarData(m.dataInicio)) },
+        { titulo: 'Abertura', classe: 'nowrap', texto: m => formatarDataHora(m.dataInicio) ?? '', celula: m => valorOu(formatarData(m.dataInicio)) },
         { titulo: 'Fim', classe: 'nowrap', texto: m => formatarDataHora(m.dataFim) ?? '', celula: m => valorOu(formatarData(m.dataFim), 'Em aberto') },
         { titulo: 'Notas técnicas', texto: m => m.notasTecnicas ?? '', csvApenas: true }
     ],

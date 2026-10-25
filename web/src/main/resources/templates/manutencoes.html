@@ -41,7 +41,7 @@ nos próximos 30 dias</span></div>
                 <select id="filtro-backend" class="lb-input lb-input--compacto">
                     <option value="total">Todos os chamados</option>
                     <option value="urgentes">Urgentes em aberto</option>
-                    <option value="proximos">Preventivas em 30 dias</option>
+                    <option value="proximos">Agendados em 30 dias</option>
                 </select>
                 <label for="filtro-tipo" class="sr-only">Filtrar por tipo</label>
                 <select id="filtro-tipo" class="lb-input lb-input--compacto">
@@ -65,8 +65,8 @@ nos próximos 30 dias</span></div>
                         <th scope="col">Responsável</th>
                         <th scope="col">Prioridade</th>
                         <th scope="col">Status</th>
-                        <th scope="col">Início</th>
-                        <th scope="col">Próx. preventiva</th>
+                        <th scope="col">Abertura</th>
+                        <th scope="col">Agendamento</th>
                         <th scope="col" class="acoes"><span class="sr-only">Ações</span></th>
                     </tr>
                     </thead>
@@ -132,10 +132,10 @@ nos próximos 30 dias</span></div>
                     <select id="f-responsavel" name="idUsuarioResponsavel" class="lb-input" required></select>
                     <p class="lb-help" data-padrao="Só funcionários ativos.">Só funcionários ativos.</p>
                 </div>
-                <div class="lb-field" id="campo-preventiva" hidden>
-                    <label for="f-preventiva">Próxima preventiva</label>
-                    <input id="f-preventiva" name="dataProximaPreventiva" class="lb-input" type="date">
-                    <p class="lb-help" data-padrao="Aparece no painel e no filtro de preventivas.">Aparece no painel e no filtro de preventivas.</p>
+                <div class="lb-field">
+                    <label for="f-agendamento">Agendamento <span class="obrig" aria-hidden="true">*</span></label>
+                    <input id="f-agendamento" name="dataAgendamento" class="lb-input" type="date" required>
+                    <p class="lb-help" data-padrao="Dia marcado para o serviço (hoje ou depois).">Dia marcado para o serviço (hoje ou depois).</p>
                 </div>
             </div>
 

@@ -10,9 +10,9 @@ import { icone, pintarIcones } from '../icons.js';
 import { sessao } from '../sessao.js';
 import { el } from '../utils/dom.js';
 import { valorOu, iniciais, normalizar } from '../utils/texto.js';
-import { formatarData, formatarDataHora } from '../utils/datas.js';
+import { formatarData, formatarDataHora, hojeIso } from '../utils/datas.js';
 import { rotulo } from '../utils/rotulos.js';
-import { pontoStatus, chipPrioridade, seloPrazo } from '../componentes/chips.js';
+import { pontoStatus, chipPrioridade, chipTipoManutencao, seloAgendamento } from '../componentes/chips.js';
 import { estadoVazio, linhaUnica, carregando } from '../componentes/estados.js';
 import { abrirDialogo, fecharDialogo, confirmar } from '../componentes/dialogos.js';
 import { configurarAbas, atualizarContadores, abaAtiva, configurarBusca } from '../componentes/barra-ferramentas.js';
@@ -48,7 +48,6 @@ const dom = {
     campoUnidade: document.getElementById('campo-unidade'),
     campoUnidadeFixa: document.getElementById('campo-unidade-fixa'),
     unidadeFixa: document.getElementById('f-unidade-fixa'),
-    campoPreventiva: document.getElementById('campo-preventiva'),
     salvar: document.getElementById('btn-salvar'),
     modalEncerrar: document.getElementById('modal-encerrar'),
     formEncerrar: document.getElementById('form-encerrar'),
@@ -94,12 +93,12 @@ function linhaChamado(m) {
     return el('tr', {},
         el('td', { class: 'mono nowrap', text: `#${m.id}` }),
         el('td', { class: 'largo' }, el('span', { class: 'principal', text: m.equipamento }), el('span', { class: 'sub mono', text: m.numeroSerie })),
-        el('td', {}, el('span', { class: 'lb-type', text: rotulo('tipoManutencao', m.tipo) })),
+        el('td', {}, chipTipoManutencao(m.tipo)),
         el('td', {}, pessoa(m.nomeResponsavel)),
         el('td', {}, chipPrioridade(m.prioridade)),
         el('td', {}, pontoStatus('statusManutencao', m.status)),
         el('td', { class: 'nowrap' }, valorOu(formatarData(m.dataInicio)), el('span', { class: 'sub', text: formatarDataHora(m.dataInicio)?.split(' · ')[1] ?? '' })),
-        el('td', { class: 'nowrap' }, m.dataProximaPreventiva ? seloPrazo(m.dataProximaPreventiva) : valorOu(null, 'Não agendada')),
+        el('td', { class: 'nowrap' }, m.dataAgendamento ? seloAgendamento(m.dataAgendamento, m.status) : valorOu(null, 'Não agendado')),
         el('td', { class: 'acoes' }, acoes)
     );
 }
@@ -190,12 +189,12 @@ function mostrarDetalhe(d) {
     dom.painelCorpo.replaceChildren(
         secao('Detalhes', el('dl', { class: 'lb-dl' },
             campo('Responsável', pessoa(d.nomeResponsavel)),
-            campo('Tipo', valorOu(rotulo('tipoManutencao', d.tipo))),
-            campo('Aberto em', valorOu(formatarDataHora(d.dataInicio))),
+            campo('Tipo', chipTipoManutencao(d.tipo)),
+            campo('Abertura', valorOu(formatarDataHora(d.dataInicio))),
             campo('Encerrado em', valorOu(formatarDataHora(d.dataFim), EM_ABERTO.includes(d.status) ? 'Em aberto' : 'Não informado')),
-            campo('Próxima preventiva', d.dataProximaPreventiva
-                ? el('span', {}, `${formatarData(d.dataProximaPreventiva)} `, seloPrazo(d.dataProximaPreventiva))
-                : valorOu(null, 'Não agendada'))
+            campo('Agendamento', d.dataAgendamento
+                ? el('span', {}, `${formatarData(d.dataAgendamento)} `, seloAgendamento(d.dataAgendamento, d.status))
+                : valorOu(null, 'Não agendado'))
         )),
         secao('Descrição', d.descricao ? el('p', { class: 'lb-quote', text: d.descricao }) : valorOu(null, 'Sem descrição')),
         secao('Notas técnicas', d.notasTecnicas ? el('p', { class: 'lb-quote', text: d.notasTecnicas }) : valorOu(null, 'Registradas ao encerrar o chamado')),
@@ -327,8 +326,8 @@ async function prepararFormulario({ titulo, sub, botao, edicao }) {
     dom.campoUnidade.hidden = edicao;
     dom.form.elements.idUnidade.disabled = edicao;
     dom.campoUnidadeFixa.hidden = !edicao;
-    dom.campoPreventiva.hidden = !edicao;
-    dom.form.elements.dataProximaPreventiva.disabled = !edicao;
+    // Novo agendamento: só hoje ou depois. Na edição a data atual (mesmo vencida) pode ser mantida.
+    dom.form.elements.dataAgendamento.min = edicao ? '' : hojeIso();
     abrirDialogo(dom.modal);
 }
 
@@ -352,7 +351,7 @@ async function abrirEdicao(d) {
     dom.form.elements.tipo.value = d.tipo;
     dom.form.elements.prioridade.value = d.prioridade;
     dom.form.elements.descricao.value = d.descricao ?? '';
-    dom.form.elements.dataProximaPreventiva.value = d.dataProximaPreventiva ?? '';
+    dom.form.elements.dataAgendamento.value = d.dataAgendamento ?? '';
     try {
         await carregarResponsaveis(d.idUsuarioResponsavel, d.nomeResponsavel);
     } catch (erro) {
@@ -376,6 +375,7 @@ dom.form.addEventListener('submit', async evento => {
     const f = dom.form.elements;
     if (!estado.idEmEdicao && !f.idUnidade.value) marcarErro(f.idUnidade, 'Escolha a unidade.');
     if (!f.idUsuarioResponsavel.value) marcarErro(f.idUsuarioResponsavel, 'Escolha quem vai atender.');
+    if (!f.dataAgendamento.value) marcarErro(f.dataAgendamento, 'Escolha o dia do serviço.');
     const primeiro = dom.form.querySelector('[aria-invalid="true"]');
     if (primeiro) {
         primeiro.focus();
@@ -386,12 +386,13 @@ dom.form.addEventListener('submit', async evento => {
         idUsuarioResponsavel: Number(f.idUsuarioResponsavel.value),
         tipo: f.tipo.value,
         prioridade: f.prioridade.value,
-        descricao: f.descricao.value.trim() || null
+        descricao: f.descricao.value.trim() || null,
+        dataAgendamento: f.dataAgendamento.value
     };
     dom.salvar.disabled = true;
     try {
         const detalhe = estado.idEmEdicao
-            ? await api.put(`/api/manutencoes/${estado.idEmEdicao}`, { ...comum, dataProximaPreventiva: f.dataProximaPreventiva.value || null })
+            ? await api.put(`/api/manutencoes/${estado.idEmEdicao}`, comum)
             : await api.post('/api/manutencoes', { ...comum, idUnidade: Number(f.idUnidade.value) });
         fecharDialogo(dom.modal);
         aposSalvar(detalhe, estado.idEmEdicao

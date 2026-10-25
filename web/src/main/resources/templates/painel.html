@@ -9,7 +9,7 @@
         <header th:replace="~{fragments/layout :: topo('Meu Painel', 'Resumo do laboratório', ~{::#acoes})}">
             <div class="act" id="acoes">
                 <a class="lb-btn" th:href="@{/manutencoes(acao='nova')}" data-niveis="TECNICO"><i data-i="wrench"></i>Nova manutenção</a>
-                <a class="lb-btn lb-btn--primary" th:href="@{/pedidos(acao='novo')}" data-niveis="SOLICITANTE"><i data-i="plus"></i>Novo pedido</a>
+                <a class="lb-btn lb-btn--primary" th:href="@{/pedidos(acao='novo')}" data-niveis="SOLICITANTE,OPERADOR"><i data-i="plus"></i>Novo pedido</a>
             </div>
         </header>
 
@@ -24,13 +24,13 @@ aguardando</span></div>
 operacionais</span></div>
         </section>
 
-        <section class="lb-card" aria-labelledby="titulo-preventivas">
-            <h2><span id="titulo-preventivas">Próximas preventivas</span><a th:href="@{/manutencoes(filtro='proximos')}">Ver manutenções</a></h2>
-            <div id="preventivas"></div>
+        <section class="lb-card" aria-labelledby="titulo-agendamentos" data-niveis="TECNICO,OPERADOR">
+            <h2><span id="titulo-agendamentos">Próximos agendamentos</span><a th:href="@{/manutencoes(filtro='proximos')}">Ver manutenções</a></h2>
+            <div id="agendamentos"></div>
         </section>
 
         <div class="lb-painel-cols">
-            <section class="lb-card" aria-labelledby="titulo-pedidos">
+            <section class="lb-card" aria-labelledby="titulo-pedidos" data-niveis="SOLICITANTE,OPERADOR">
                 <h2><span id="titulo-pedidos">Pedidos aguardando análise</span><a id="link-fila" th:href="@{/pedidos(status='PENDENTE')}">Ver fila</a></h2>
                 <div id="pedidos"></div>
             </section>

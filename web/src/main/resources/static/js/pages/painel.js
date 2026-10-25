@@ -1,8 +1,8 @@
 // Meu Painel: responde "está tudo bem? o que eu preciso fazer agora?" (docs/design-system/o-que-mostrar.md).
 // Quatro chamadas em paralelo; cada bloco se vira sozinho se a sua falhar.
 //   /api/manutencoes/contagem      -> urgentes em aberto (regra do backend)
-//   /api/manutencoes?filtro=total  -> chamados abertos, próximas preventivas, chamado de cada unidade parada
-//   /api/pedidos?status=PENDENTE   -> fila de pedidos (Solicitante vê só os seus, em /meus)
+//   /api/manutencoes?filtro=total  -> chamados abertos, próximos agendamentos, chamado de cada unidade parada
+//   /api/pedidos?status=PENDENTE   -> fila de pedidos (Solicitante e Operador veem só os seus, em /meus)
 //   /api/equipamentos              -> unidades operacionais e fora de operação
 import { api } from '../api.js';
 import { icone } from '../icons.js';
@@ -10,18 +10,18 @@ import { sessao } from '../sessao.js';
 import { el } from '../utils/dom.js';
 import { tempoDesde, formatarData, hojeIso, diasEntre, dataPorExtenso } from '../utils/datas.js';
 import { rotulo } from '../utils/rotulos.js';
-import { chipPrioridade, pontoStatus, seloPrazo } from '../componentes/chips.js';
+import { chipPrioridade, pontoStatus, seloAgendamento } from '../componentes/chips.js';
 import { estadoVazio, carregando } from '../componentes/estados.js';
 
-const EH_SOLICITANTE = sessao.nivel() === 'SOLICITANTE';
+const SO_OS_MEUS = ['SOLICITANTE', 'OPERADOR'].includes(sessao.nivel());
 const EM_ABERTO = ['ABERTA', 'EM_ANDAMENTO'];
 const PESO_PRIORIDADE = { URGENTE: 0, ALTA: 1, MEDIA: 2, BAIXA: 3 };
-const JANELA_PREVENTIVAS_DIAS = 30;
-const MAX_LINHAS = { preventivas: 6, pedidos: 3, fora: 5 };
+const JANELA_AGENDAMENTO_DIAS = 30;
+const MAX_LINHAS = { agendamentos: 6, pedidos: 3, fora: 5 };
 
 const dom = {
     subtitulo: document.querySelector('.lb-top p'),
-    preventivas: document.getElementById('preventivas'),
+    agendamentos: document.getElementById('agendamentos'),
     pedidos: document.getElementById('pedidos'),
     fora: document.getElementById('fora'),
     tituloPedidos: document.getElementById('titulo-pedidos'),
@@ -51,58 +51,51 @@ function plural(n, singular, varios) {
     return `${n} ${n === 1 ? singular : varios}`;
 }
 
-// A próxima preventiva de cada unidade vem do chamado mais recente dela (os antigos ficam desatualizados)
-function proximasPreventivas(manutencoes) {
-    const maisRecentePorUnidade = new Map();
-    manutencoes.forEach(m => {
-        const atual = maisRecentePorUnidade.get(m.numeroSerie);
-        if (!atual || (m.dataInicio ?? '') > (atual.dataInicio ?? '')) {
-            maisRecentePorUnidade.set(m.numeroSerie, m);
-        }
-    });
+// Chamados em aberto com agendamento vencido ou nos próximos 30 dias, do mais próximo para o mais distante
+function proximosAgendamentos(manutencoes) {
     const hoje = hojeIso();
-    return [...maisRecentePorUnidade.values()]
-        .filter(m => m.dataProximaPreventiva && diasEntre(hoje, m.dataProximaPreventiva) <= JANELA_PREVENTIVAS_DIAS)
-        .sort((a, b) => a.dataProximaPreventiva.localeCompare(b.dataProximaPreventiva));
+    return manutencoes
+        .filter(m => EM_ABERTO.includes(m.status) && m.dataAgendamento && diasEntre(hoje, m.dataAgendamento) <= JANELA_AGENDAMENTO_DIAS)
+        .sort((a, b) => a.dataAgendamento.localeCompare(b.dataAgendamento));
 }
 
-function mostrarPreventivas(manutencoes) {
-    const lista = proximasPreventivas(manutencoes);
+function mostrarAgendamentos(manutencoes) {
+    const lista = proximosAgendamentos(manutencoes);
     if (!lista.length) {
-        dom.preventivas.replaceChildren(estadoVazio({
+        dom.agendamentos.replaceChildren(estadoVazio({
             icone: 'calendar',
-            titulo: `Nenhuma preventiva nos próximos ${JANELA_PREVENTIVAS_DIAS} dias`,
-            texto: 'Ao atualizar um chamado, informe a próxima preventiva para ela aparecer aqui.'
+            titulo: `Nenhum serviço agendado nos próximos ${JANELA_AGENDAMENTO_DIAS} dias`,
+            texto: 'Os chamados em aberto aparecem aqui pela data de agendamento.'
         }));
         return;
     }
-    const vencidas = lista.filter(m => m.dataProximaPreventiva < hojeIso()).length;
-    const linhas = lista.slice(0, MAX_LINHAS.preventivas).map(m => el('li', {},
-        seloPrazo(m.dataProximaPreventiva),
+    const vencidos = lista.filter(m => m.dataAgendamento < hojeIso()).length;
+    const linhas = lista.slice(0, MAX_LINHAS.agendamentos).map(m => el('li', {},
+        seloAgendamento(m.dataAgendamento, m.status),
         el('div', { class: 'cresce' },
             el('b', { text: m.equipamento }),
-            el('span', { class: 'sub' }, el('span', { class: 'mono', text: m.numeroSerie }), ` · último chamado: ${rotulo('tipoManutencao', m.tipo)}, ${m.nomeResponsavel ?? 'sem responsável'}`)
+            el('span', { class: 'sub' }, el('span', { class: 'mono', text: m.numeroSerie }), ` · ${rotulo('tipoManutencao', m.tipo)}, ${m.nomeResponsavel ?? 'sem responsável'}`)
         ),
-        el('span', { class: 'lado', text: formatarData(m.dataProximaPreventiva) })
+        el('span', { class: 'lado', text: formatarData(m.dataAgendamento) })
     ));
     const conteudo = [el('ul', { class: 'lb-lista' }, linhas)];
-    if (lista.length > MAX_LINHAS.preventivas || vencidas) {
+    if (lista.length > MAX_LINHAS.agendamentos || vencidos) {
         conteudo.push(rodape(
-            el('span', { text: vencidas ? `${plural(vencidas, 'vencida', 'vencidas')} · ${lista.length} no total` : `${lista.length} no total` }),
-            lista.length > MAX_LINHAS.preventivas ? el('span', { text: `mostrando as ${MAX_LINHAS.preventivas} primeiras` }) : null
+            el('span', { text: vencidos ? `${plural(vencidos, 'vencido', 'vencidos')} · ${lista.length} no total` : `${lista.length} no total` }),
+            lista.length > MAX_LINHAS.agendamentos ? el('span', { text: `mostrando os ${MAX_LINHAS.agendamentos} primeiros` }) : null
         ));
     }
-    dom.preventivas.replaceChildren(...conteudo);
+    dom.agendamentos.replaceChildren(...conteudo);
 }
 
 function mostrarPedidos(pendentes) {
-    dom.linkFila.textContent = EH_SOLICITANTE ? 'Ver meus pedidos' : `Ver fila (${pendentes.length})`;
+    dom.linkFila.textContent = SO_OS_MEUS ? 'Ver meus pedidos' : `Ver fila (${pendentes.length})`;
     if (!pendentes.length) {
         dom.pedidos.replaceChildren(estadoVazio({
             icone: 'check',
-            titulo: EH_SOLICITANTE ? 'Você não tem pedidos pendentes' : 'Nenhum pedido aguardando análise',
-            texto: EH_SOLICITANTE ? 'Quando precisar de algo, abra um pedido.' : 'Tudo em dia por aqui.',
-            acao: EH_SOLICITANTE ? { rotulo: 'Novo pedido', aoClicar: () => { window.location.href = '/pedidos?acao=novo'; } } : undefined
+            titulo: SO_OS_MEUS ? 'Você não tem pedidos pendentes' : 'Nenhum pedido aguardando análise',
+            texto: SO_OS_MEUS ? 'Quando precisar de algo, abra um pedido.' : 'Tudo em dia por aqui.',
+            acao: SO_OS_MEUS ? { rotulo: 'Novo pedido', aoClicar: () => { window.location.href = '/pedidos?acao=novo'; } } : undefined
         }));
         return;
     }
@@ -155,16 +148,16 @@ async function carregar() {
     const usuario = sessao.obter();
     const primeiroNome = usuario?.nome?.split(' ')[0];
     dom.subtitulo.textContent = `${primeiroNome ? `Olá, ${primeiroNome} · ` : ''}${dataPorExtenso()}`;
-    if (EH_SOLICITANTE) {
+    if (SO_OS_MEUS) {
         dom.tituloPedidos.textContent = 'Meus pedidos pendentes';
         dom.linkFila.href = '/pedidos';
     }
-    [dom.preventivas, dom.pedidos, dom.fora].forEach(bloco => bloco.replaceChildren(carregando()));
+    [dom.agendamentos, dom.pedidos, dom.fora].forEach(bloco => bloco.replaceChildren(carregando()));
 
     const [contagem, manutencoes, pendentes, unidades] = await Promise.allSettled([
         api.get('/api/manutencoes/contagem'),
         api.get('/api/manutencoes?filtro=total'),
-        api.get(EH_SOLICITANTE ? '/api/pedidos/meus?status=PENDENTE' : '/api/pedidos?status=PENDENTE'),
+        api.get(SO_OS_MEUS ? '/api/pedidos/meus?status=PENDENTE' : '/api/pedidos?status=PENDENTE'),
         api.get('/api/equipamentos')
     ]);
 
@@ -179,16 +172,16 @@ async function carregar() {
         const abertos = manutencoes.value.filter(m => EM_ABERTO.includes(m.status));
         const andamento = abertos.filter(m => m.status === 'EM_ANDAMENTO').length;
         faixa('chamados', abertos.length, `Chamados abertos\n${andamento} em andamento`);
-        mostrarPreventivas(manutencoes.value);
+        mostrarAgendamentos(manutencoes.value);
     } else {
         faixaComErro('chamados', 'Chamados');
-        erroNoBloco(dom.preventivas, manutencoes.reason);
+        erroNoBloco(dom.agendamentos, manutencoes.reason);
     }
 
     if (pendentes.status === 'fulfilled') {
         const lista = pendentes.value;
         const fortes = lista.filter(p => p.prioridade === 'URGENTE' || p.prioridade === 'ALTA').length;
-        const titulo = EH_SOLICITANTE ? 'Meus pedidos pendentes' : 'Pedidos aguardando';
+        const titulo = SO_OS_MEUS ? 'Meus pedidos pendentes' : 'Pedidos aguardando';
         faixa('pedidos', lista.length, `${titulo}\n${fortes ? `${fortes} urgente${fortes === 1 ? '' : 's'} ou alta` : 'nenhum urgente'}`);
         mostrarPedidos(lista);
     } else {

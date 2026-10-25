@@ -1,7 +1,7 @@
-// Pedidos: lista (Solicitante vê só os seus, em /meus), painel de detalhe e ações por nível.
-//   Solicitante (dono) ou Gerente: editar, só PENDENTE         -> modal de pedido-form.js (PUT)
+// Pedidos: lista (Solicitante e Operador veem só os seus, em /meus), painel de detalhe e ações por nível.
+//   Dono (Solicitante ou Operador) ou Gerente: editar, só PENDENTE -> modal de pedido-form.js (PUT)
 //   Gerente: aprovar/reprovar PENDENTE (PATCH /aprovacao) e responder em qualquer status (POST /resposta)
-//   Operador: concluir APROVADO (PATCH /status com CONCLUIDO)
+//   Gerente: concluir APROVADO (PATCH /status com CONCLUIDO)
 // O backend confere tudo de novo (403/409); os botões só aparecem quando a ação faz sentido.
 // Links aceitos: ?status=PENDENTE (aba), ?id=N (abre o detalhe), ?acao=novo (abre o formulário).
 import { api } from '../api.js';
@@ -19,10 +19,10 @@ import { marcarErro, limparErros } from '../componentes/formularios.js';
 import { avisar } from '../componentes/avisos.js';
 import { criarFormularioPedido } from './pedido-form.js';
 
-const EH_SOLICITANTE = sessao.nivel() === 'SOLICITANTE';
-const PODE_ABRIR = sessao.temNivel('SOLICITANTE');
+const SO_OS_MEUS = ['SOLICITANTE', 'OPERADOR'].includes(sessao.nivel());
+const PODE_ABRIR = sessao.temNivel('SOLICITANTE', 'OPERADOR');
 const EH_GERENTE = sessao.isGerente();
-const PODE_CONCLUIR = sessao.temNivel('OPERADOR');
+const PODE_CONCLUIR = sessao.isGerente();
 const EM_ABERTO = ['PENDENTE', 'APROVADO'];
 
 const dom = {
@@ -58,7 +58,7 @@ const formulario = criarFormularioPedido({
     }
 });
 
-const podeEditar = p => p.status === 'PENDENTE' && PODE_ABRIR;
+const podeEditar = p => p.status === 'PENDENTE' && (sessao.isGerente() || p.idUsuario === sessao.obter()?.id);
 const tituloDoPedido = p => `Pedido de ${rotulo('tipoPedido', p.tipoPedido).toLowerCase()}`;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
@@ -77,6 +77,21 @@ function atualizarFaixa() {
     atualizarContadores(dom.abas, contagens);
 }
 
+const MAX_ITENS_NA_LINHA = 1;
+
+// Equipamento = nome + modelo; uso geral = descrição. Os que passam do limite viram "+N" (lista completa no title).
+function etiquetasItens(itens = []) {
+    if (!itens.length) return valorOu(null, 'Sem itens');
+    const nome = item => item.equipamento ?? item.descricaoItem;
+    const etiquetas = itens.slice(0, MAX_ITENS_NA_LINHA).map(item =>
+        el('span', { class: 'lb-etiqueta', title: nome(item) }, el('span', { text: nome(item) }), item.quantidade > 1 ? el('small', { text: `×${item.quantidade}` }) : null));
+    const resto = itens.length - MAX_ITENS_NA_LINHA;
+    if (resto > 0) {
+        etiquetas.push(el('span', { class: 'lb-etiqueta lb-etiqueta--mais', title: itens.slice(MAX_ITENS_NA_LINHA).map(nome).join(', '), text: `+${resto}` }));
+    }
+    return el('div', { class: 'lb-etiquetas' }, etiquetas);
+}
+
 function linhaPedido(p) {
     const acoes = [el('button', { type: 'button', class: 'lb-iconbtn', 'aria-label': `Ver pedido ${p.id}`, title: 'Ver', onclick: () => abrirDetalhe(p.id) }, icone('eye'))];
     if (podeEditar(p)) {
@@ -88,7 +103,7 @@ function linhaPedido(p) {
         el('td', { class: 'nowrap' }, valorOu(p.nomeSolicitante, 'Solicitante não informado')),
         el('td', {}, chipPrioridade(p.prioridade)),
         el('td', {}, pontoStatus('statusPedido', p.status)),
-        el('td', { class: 'num', text: p.totalItens }),
+        el('td', {}, etiquetasItens(p.itens)),
         el('td', { class: 'nowrap muted', text: formatarData(p.dataPedido) }),
         el('td', { class: 'acoes' }, acoes)
     );
@@ -100,12 +115,12 @@ function renderizarLista() {
     const visiveis = estado.pedidos
         .filter(p => aba === 'TODOS' || p.status === aba)
         .filter(p => !tipo || p.tipoPedido === tipo)
-        .filter(p => !estado.termo || normalizar(`${p.id} #${p.id} ${p.nomeSolicitante ?? ''}`).includes(estado.termo));
+        .filter(p => !estado.termo || normalizar(`${p.id} #${p.id} ${p.nomeSolicitante ?? ''} ${(p.itens ?? []).map(i => i.equipamento ?? i.descricaoItem).join(' ')}`).includes(estado.termo));
 
     if (!estado.pedidos.length) {
         linhaUnica(dom.tbody, estadoVazio({
             icone: 'inbox',
-            titulo: EH_SOLICITANTE ? 'Você ainda não abriu pedidos' : 'Nenhum pedido cadastrado',
+            titulo: SO_OS_MEUS ? 'Você ainda não abriu pedidos' : 'Nenhum pedido cadastrado',
             texto: PODE_ABRIR ? 'Abra um pedido para solicitar equipamentos ou materiais.' : 'Os pedidos abertos pelos solicitantes aparecem aqui.',
             acao: PODE_ABRIR ? { rotulo: 'Novo pedido', aoClicar: () => formulario.abrirNovo() } : undefined
         }));
@@ -121,7 +136,7 @@ function renderizarLista() {
 
 async function carregarLista() {
     try {
-        const lista = await api.get(EH_SOLICITANTE ? '/api/pedidos/meus' : '/api/pedidos');
+        const lista = await api.get(SO_OS_MEUS ? '/api/pedidos/meus' : '/api/pedidos');
         estado.pedidos = lista.sort((a, b) => (b.dataPedido ?? '').localeCompare(a.dataPedido ?? '') || b.id - a.id);
         atualizarFaixa();
         renderizarLista();
@@ -236,7 +251,7 @@ async function editar(id) {
 
 const ACOES = {
     aprovar: {
-        titulo: id => `Aprovar pedido #${id}`, sub: 'O pedido segue para conclusão pelo Operador.',
+        titulo: id => `Aprovar pedido #${id}`, sub: 'O pedido segue para a entrega e a conclusão.',
         rotulo: 'Observação (opcional)', obrigatorio: false, botao: 'Aprovar', perigo: false, aviso: 'aprovado',
         enviar: (id, observacao) => api.patch(`/api/pedidos/${id}/aprovacao`, { decisao: 'APROVADO', observacao })
     },

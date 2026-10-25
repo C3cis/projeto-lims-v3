@@ -8,7 +8,7 @@
     <main class="lb-main" id="conteudo">
         <header th:replace="~{fragments/layout :: topo('Pedidos', 'Solicitações de equipamentos e de materiais de uso geral', ~{::#acoes})}">
             <div class="act" id="acoes">
-                <button type="button" class="lb-btn lb-btn--primary" id="btn-novo" data-niveis="SOLICITANTE"><i data-i="plus"></i>Novo pedido</button>
+                <button type="button" class="lb-btn lb-btn--primary" id="btn-novo" data-niveis="SOLICITANTE,OPERADOR"><i data-i="plus"></i>Novo pedido</button>
             </div>
         </header>
 
@@ -56,7 +56,7 @@ em aberto</span></div>
                         <th scope="col">Solicitante</th>
                         <th scope="col">Prioridade</th>
                         <th scope="col">Status</th>
-                        <th scope="col" class="num">Itens</th>
+                        <th scope="col">Itens</th>
                         <th scope="col">Data</th>
                         <th scope="col" class="acoes"><span class="sr-only">Ações</span></th>
                     </tr>

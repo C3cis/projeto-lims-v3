@@ -1,4 +1,5 @@
 .lb-painel-cols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-4); align-items: start; }
+.lb-painel-cols:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); }
 .lb-lista { list-style: none; margin: 0; padding: 0; }
 .lb-lista li { display: flex; align-items: center; gap: var(--space-3); padding: 10px 0; border-top: 1px solid var(--border); min-width: 0; }
 .lb-lista li:first-child { border-top: 0; padding-top: 0; }

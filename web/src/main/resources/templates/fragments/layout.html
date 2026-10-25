@@ -47,8 +47,8 @@
         <p class="grp" id="menu-operacao">Operação</p>
         <ul aria-labelledby="menu-operacao">
             <li><a class="lb-nav" th:href="@{/painel}" th:aria-current="${ativo == 'painel'} ? 'page'"><i data-i="grid"></i>Meu Painel</a></li>
-            <li><a class="lb-nav" th:href="@{/pedidos}" th:aria-current="${ativo == 'pedidos'} ? 'page'"><i data-i="inbox"></i>Pedidos<span class="badge" data-badge="pedidos"></span></a></li>
-            <li><a class="lb-nav" th:href="@{/manutencoes}" th:aria-current="${ativo == 'manutencoes'} ? 'page'"><i data-i="wrench"></i>Manutenções<span class="badge warn" data-badge="manutencoes"></span></a></li>
+            <li data-niveis="SOLICITANTE,OPERADOR"><a class="lb-nav" th:href="@{/pedidos}" th:aria-current="${ativo == 'pedidos'} ? 'page'"><i data-i="inbox"></i>Pedidos<span class="badge" data-badge="pedidos"></span></a></li>
+            <li data-niveis="TECNICO,OPERADOR"><a class="lb-nav" th:href="@{/manutencoes}" th:aria-current="${ativo == 'manutencoes'} ? 'page'"><i data-i="wrench"></i>Manutenções<span class="badge warn" data-badge="manutencoes"></span></a></li>
         </ul>
 
         <p class="grp" id="menu-cadastros">Cadastros</p>
