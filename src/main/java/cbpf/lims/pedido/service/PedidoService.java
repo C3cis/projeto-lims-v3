@@ -160,12 +160,13 @@ public class PedidoService {
     }
 
     private List<PedidoLinha> montarLinhas(List<Pedido> pedidos) {
-        Map<Integer, Long> totais = itemService.contarPorPedido(pedidos.stream().map(Pedido::getId).toList());
+        Map<Integer, List<PedidoItemDetalhe>> itens = itemService.listarDetalhesPorPedidos(pedidos.stream().map(Pedido::getId).toList());
         Map<Integer, String> nomes = usuarioService.buscarNomesParaExibicao(pedidos.stream().map(Pedido::getIdUsuario).toList());
         return pedidos.stream()
-                .map(pedido -> pedidoMapper.toLinha(pedido,
-                        nomes.get(pedido.getIdUsuario()),
-                        totais.getOrDefault(pedido.getId(), 0L)))
+                .map(pedido -> {
+                    List<PedidoItemDetalhe> itensDoPedido = itens.getOrDefault(pedido.getId(), List.of());
+                    return pedidoMapper.toLinha(pedido, nomes.get(pedido.getIdUsuario()), itensDoPedido.size(), itensDoPedido);
+                })
                 .toList();
     }
 

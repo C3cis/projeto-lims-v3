@@ -18,7 +18,6 @@ import cbpf.lims.pedido.entity.Pedido;
 import cbpf.lims.pedido.entity.PedidoItem;
 import cbpf.lims.pedido.enums.TipoPedido;
 import cbpf.lims.pedido.mapper.PedidoItemMapper;
-import cbpf.lims.pedido.repository.PedidoItemRepository.TotalItensPorPedido;
 import cbpf.lims.pedido.repository.PedidoItemRepository;
 import cbpf.lims.shared.exception.RequisicaoInvalidaException;
 import lombok.RequiredArgsConstructor;
@@ -81,14 +80,6 @@ public class PedidoItemService {
         return itemRepository.buscarIdsPedidoPorEquipamento(idEquipamento);
     }
 
-    @Transactional(readOnly = true)
-    public Map<Integer, Long> contarPorPedido(Collection<Integer> idsPedido) {
-        if (idsPedido.isEmpty()) {
-            return Map.of();
-        }
-        return itemRepository.contarPorPedido(idsPedido).stream()
-                .collect(Collectors.toMap(TotalItensPorPedido::getIdPedido, TotalItensPorPedido::getTotal));
-    }
 
     private void validar(TipoPedido tipo, List<PedidoItemCreate> dtos) {
         for (PedidoItemCreate dto : dtos) {

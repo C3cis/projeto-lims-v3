@@ -17,7 +17,6 @@ public interface ManutencaoMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "dataInicio", ignore = true)
     @Mapping(target = "dataFim", ignore = true)
-    @Mapping(target = "dataProximaPreventiva", ignore = true)
     @Mapping(target = "notasTecnicas", ignore = true)
     @Mapping(target = "dataCriacao", ignore = true)
     @Mapping(target = "idUsuarioCriacao", ignore = true)

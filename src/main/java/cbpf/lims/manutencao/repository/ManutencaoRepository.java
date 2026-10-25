@@ -18,7 +18,8 @@ public interface ManutencaoRepository extends JpaRepository<Manutencao, Integer>
 
     List<Manutencao> findByStatusOrderByDataInicioDesc(StatusManutencao status);
 
-    List<Manutencao> findByDataProximaPreventivaBetweenOrderByDataProximaPreventivaAsc(LocalDate inicio, LocalDate fim);
+    List<Manutencao> findByStatusInAndDataAgendamentoBetweenOrderByDataAgendamentoAsc(
+            Collection<StatusManutencao> status, LocalDate inicio, LocalDate fim);
 
     long countByPrioridadeAndStatusIn(Prioridade prioridade, Collection<StatusManutencao> status);
 
@@ -26,5 +27,5 @@ public interface ManutencaoRepository extends JpaRepository<Manutencao, Integer>
 
     List<Manutencao> findByIdUnidadeInOrderByDataInicioDesc(Collection<Integer> idsUnidade);
 
-    long countByDataProximaPreventivaBetween(LocalDate inicio, LocalDate fim);
+    long countByStatusInAndDataAgendamentoBetween(Collection<StatusManutencao> status, LocalDate inicio, LocalDate fim);
 }

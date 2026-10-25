@@ -7,6 +7,7 @@
 -- Os acessos do 03 usam a senha 123devtester (e-mails no próprio 03).
 -- Campos opcionais preenchidos. Ficam vazios só os que o status exige: dataFim de manutenção ainda
 -- aberta, dataConclusao de pedido não concluído e idEquipamento de item de uso geral.
+-- DATA_AGENDAMENTO_11 é a data marcada para o serviço (05_agendamento_manutencao.sql).
 
 -- =========================================================== lims_usuarios
 -- Perfis (02): 1 Operador, 2 Técnico, 3 Gerente, 4 Solicitante
@@ -88,25 +89,25 @@ INSERT INTO lims_equipamentos.PROJETO_EQUIPAMENTO_10 (ID_VINCULO_10, ID_PROJETO_
 -- =========================================================== lims_manutencao
 -- Responsáveis: Elisa (9) e Isabela Dev (3), técnicas ativas. Encerramentos pela Operadora Ana (5).
 INSERT INTO lims_manutencao.MANUTENCAO_11
-    (ID_MANUTENCAO_11, ID_UNIDADE_11, ID_USUARIO_RESPONSAVEL_11, TIPO_11, DATA_INICIO_11, DATA_FIM_11, DATA_PROXIMA_PREVENTIVA_11,
+    (ID_MANUTENCAO_11, ID_UNIDADE_11, ID_USUARIO_RESPONSAVEL_11, TIPO_11, DATA_INICIO_11, DATA_FIM_11, DATA_AGENDAMENTO_11,
      STATUS_11, PRIORIDADE_11, DESCRICAO_11, NOTAS_TECNICAS_11,
      DATA_CRIACAO_11, ID_USUARIO_CRIACAO_11, DATA_ATUALIZACAO_11, ID_USUARIO_ATUALIZACAO_11) VALUES
-    (1, 3,  9, 'PREVENTIVA', '2026-09-02 09:00:00', '2026-09-03 16:30:00', '2026-11-05', 'CONCLUIDA',    'MEDIA',
+    (1, 3,  9, 'PREVENTIVA', '2026-09-02 09:00:00', '2026-09-03 16:30:00', '2026-09-02', 'CONCLUIDA',    'MEDIA',
         'Calibração semestral do osciloscópio.', 'Calibrado com gerador de referência; desvio dentro de 0,5%.',
         '2026-09-02 09:00:00', 9, '2026-09-03 16:30:00', 5),
-    (2, 5,  3, 'CORRETIVA',  '2026-10-13 10:00:00', NULL,                  '2027-01-20', 'EM_ANDAMENTO', 'ALTA',
+    (2, 5,  3, 'CORRETIVA',  '2026-10-13 10:00:00', NULL,                  '2026-10-28', 'EM_ANDAMENTO', 'ALTA',
         'Leitura de tensão instável na escala de 20 V.', 'Suspeita de oxidação no seletor; contatos em limpeza.',
         '2026-10-13 10:00:00', 3, '2026-10-14 08:30:00', 3),
-    (3, 9,  9, 'PREDITIVA',  '2026-10-19 13:00:00', NULL,                  '2026-12-10', 'ABERTA',       'URGENTE',
+    (3, 9,  9, 'PREDITIVA',  '2026-10-19 13:00:00', NULL,                  '2026-11-04', 'ABERTA',       'URGENTE',
         'Potência de saída caindo 8% em uma semana.', 'Aguardando medidor de potência para diagnóstico.',
         '2026-10-19 13:00:00', 9, '2026-10-19 13:00:00', 9),
-    (4, 11, 3, 'CORRETIVA',  '2026-09-20 14:00:00', '2026-09-22 11:00:00', '2027-02-15', 'CANCELADA',    'BAIXA',
+    (4, 11, 3, 'CORRETIVA',  '2026-09-20 14:00:00', '2026-09-22 11:00:00', '2026-09-21', 'CANCELADA',    'BAIXA',
         'Ventoinha ruidosa.', 'Cancelado: ruído normal após aquecimento, sem defeito.',
         '2026-09-20 14:00:00', 3, '2026-09-22 11:00:00', 3),
-    (5, 14, 9, 'PREVENTIVA', '2026-09-24 09:00:00', '2026-09-25 17:00:00', '2027-01-10', 'CONCLUIDA',    'BAIXA',
+    (5, 14, 9, 'PREVENTIVA', '2026-09-24 09:00:00', '2026-09-25 17:00:00', '2026-09-24', 'CONCLUIDA',    'BAIXA',
         'Troca preventiva das almofadas.', 'Almofadas e cabo substituídos; teste de áudio aprovado.',
         '2026-09-24 09:00:00', 9, '2026-09-25 17:00:00', 5),
-    (6, 17, 3, 'PREVENTIVA', '2026-09-29 10:00:00', '2026-09-30 15:00:00', '2026-11-15', 'CONCLUIDA',    'MEDIA',
+    (6, 17, 3, 'PREVENTIVA', '2026-09-29 10:00:00', '2026-09-30 15:00:00', '2026-09-29', 'CONCLUIDA',    'MEDIA',
         'Limpeza das objetivas e alinhamento.', 'Objetivas limpas; iluminação realinhada.',
         '2026-09-29 10:00:00', 3, '2026-09-30 15:00:00', 5);
 

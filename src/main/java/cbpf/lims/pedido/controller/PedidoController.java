@@ -43,8 +43,8 @@ public class PedidoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PermitePerfis(NivelAcesso.SOLICITANTE)
-    @Operation(summary = "Abrir pedido com itens (Solicitante): nasce PENDENTE")
+    @PermitePerfis({NivelAcesso.SOLICITANTE, NivelAcesso.OPERADOR})
+    @Operation(summary = "Abrir pedido com itens (Solicitante ou Operador): nasce PENDENTE")
     public PedidoDetalhe abrir(@RequestBody @Valid PedidoCreate dto) {
         return pedidoService.abrir(dto);
     }
@@ -56,8 +56,8 @@ public class PedidoController {
     }
 
     @GetMapping("/meus")
-    @PermitePerfis(NivelAcesso.SOLICITANTE)
-    @Operation(summary = "Listar os pedidos do usuário do X-Usuario-Id (Solicitante acompanha o status)")
+    @PermitePerfis({NivelAcesso.SOLICITANTE, NivelAcesso.OPERADOR})
+    @Operation(summary = "Listar os pedidos do usuário do X-Usuario-Id (Solicitante e Operador acompanham o status)")
     public List<PedidoLinha> listarMeus(@RequestParam(required = false) StatusPedido status) {
         return pedidoService.listarMeus(status);
     }
@@ -69,7 +69,7 @@ public class PedidoController {
     }
 
     @PutMapping("/{id}")
-    @PermitePerfis(NivelAcesso.SOLICITANTE)
+    @PermitePerfis({NivelAcesso.SOLICITANTE, NivelAcesso.OPERADOR})
     @Operation(summary = "Editar pedido PENDENTE (dono ou Gerente): a lista de itens substitui a atual")
     public PedidoDetalhe atualizar(@PathVariable Integer id, @RequestBody @Valid PedidoUpdate dto) {
         return pedidoService.atualizar(id, dto);
@@ -77,7 +77,7 @@ public class PedidoController {
 
     @PostMapping("/{idPedido}/itens")
     @ResponseStatus(HttpStatus.CREATED)
-    @PermitePerfis(NivelAcesso.SOLICITANTE)
+    @PermitePerfis({NivelAcesso.SOLICITANTE, NivelAcesso.OPERADOR})
     @Operation(summary = "Acrescentar itens a um pedido PENDENTE (dono ou Gerente)")
     public List<PedidoItemDetalhe> adicionarItens(@PathVariable Integer idPedido,
             @RequestBody @NotEmpty List<@Valid PedidoItemCreate> itens) {
@@ -99,8 +99,8 @@ public class PedidoController {
     }
 
     @PatchMapping("/{id}/status")
-    @PermitePerfis(NivelAcesso.OPERADOR)
-    @Operation(summary = "Concluir pedido APROVADO (Operador): só aceita status CONCLUIDO")
+    @PermitePerfis(NivelAcesso.GERENTE)
+    @Operation(summary = "Concluir pedido APROVADO (Gerente): só aceita status CONCLUIDO")
     public PedidoDetalhe alterarStatus(@PathVariable Integer id, @RequestBody @Valid PedidoStatus dto) {
         return pedidoService.alterarStatus(id, dto);
     }

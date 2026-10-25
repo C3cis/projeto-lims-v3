@@ -36,7 +36,7 @@ public interface PedidoMapper {
     @Mapping(target = "dataConclusao", ignore = true)
     void atualizar(PedidoUpdate dto, @MappingTarget Pedido pedido);
 
-    PedidoLinha toLinha(Pedido pedido, String nomeSolicitante, long totalItens);
+    PedidoLinha toLinha(Pedido pedido, String nomeSolicitante, long totalItens, List<PedidoItemDetalhe> itens);
 
     PedidoDetalhe toDetalhe(Pedido pedido, String nomeSolicitante, String respondidoPor, List<PedidoItemDetalhe> itens);
 }

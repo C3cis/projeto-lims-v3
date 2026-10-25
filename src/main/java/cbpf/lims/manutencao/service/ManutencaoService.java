@@ -31,6 +31,7 @@ import cbpf.lims.manutencao.repository.ManutencaoRepository;
 import cbpf.lims.shared.enums.Prioridade;
 import cbpf.lims.shared.exception.RecursoNaoEncontradoException;
 import cbpf.lims.shared.exception.RegraDeNegocioException;
+import cbpf.lims.shared.exception.RequisicaoInvalidaException;
 import cbpf.lims.shared.seguranca.UsuarioAtual;
 import cbpf.lims.usuario.dto.response.UsuarioDetalhe;
 import cbpf.lims.usuario.enums.StatusUsuario;
@@ -41,8 +42,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ManutencaoService {
 
-    // "Próximas preventivas": de hoje até daqui a 30 dias (decisão de 18/10)
-    public static final int JANELA_PREVENTIVAS_DIAS = 30;
+    // "Próximos" = chamados em aberto agendados de hoje até daqui a 30 dias
+    public static final int JANELA_AGENDAMENTO_DIAS = 30;
 
     private static final Set<StatusManutencao> EM_ABERTO = EnumSet.of(StatusManutencao.ABERTA, StatusManutencao.EM_ANDAMENTO);
     private static final Set<StatusUnidade> UNIDADE_INDISPONIVEL = EnumSet.of(StatusUnidade.EM_MANUTENCAO, StatusUnidade.RECICLADA);
@@ -102,11 +103,15 @@ public class ManutencaoService {
         return salvarComAuditoria(manutencao);
     }
 
-    // Vale em qualquer status: é ao concluir uma preventiva que se marca a próxima
+    // Vale em qualquer status. Um agendamento novo não pode ser no passado; manter a data de um
+    // chamado antigo (já vencida) é permitido, para dar para corrigir os outros campos.
     @Transactional
     public ManutencaoDetalhe atualizar(Integer id, ManutencaoUpdate dto) {
         Manutencao manutencao = buscarEntidade(id);
         validarResponsavel(dto.idUsuarioResponsavel());
+        if (!dto.dataAgendamento().equals(manutencao.getDataAgendamento()) && dto.dataAgendamento().isBefore(LocalDate.now())) {
+            throw new RequisicaoInvalidaException("O agendamento não pode ser no passado");
+        }
         manutencaoMapper.atualizar(dto, manutencao);
         return salvarComAuditoria(manutencao);
     }
@@ -122,14 +127,14 @@ public class ManutencaoService {
             case TOTAL -> manutencaoRepository.findAllByOrderByDataInicioDesc();
             case URGENTES -> manutencaoRepository.findByPrioridadeAndStatusInOrderByDataInicioDesc(Prioridade.URGENTE, EM_ABERTO);
             case ANDAMENTO -> manutencaoRepository.findByStatusOrderByDataInicioDesc(StatusManutencao.EM_ANDAMENTO);
-            case PROXIMOS -> buscarProximasPreventivas();
+            case PROXIMOS -> buscarProximosAgendamentos();
         };
         return montarItens(manutencoes);
     }
 
     @Transactional(readOnly = true)
-    public List<ManutencaoItem> listarProximasPreventivas() {
-        return montarItens(buscarProximasPreventivas());
+    public List<ManutencaoItem> listarProximosAgendamentos() {
+        return montarItens(buscarProximosAgendamentos());
     }
 
     @Transactional(readOnly = true)
@@ -139,7 +144,7 @@ public class ManutencaoService {
                 manutencaoRepository.count(),
                 manutencaoRepository.countByPrioridadeAndStatusIn(Prioridade.URGENTE, EM_ABERTO),
                 manutencaoRepository.countByStatus(StatusManutencao.EM_ANDAMENTO),
-                manutencaoRepository.countByDataProximaPreventivaBetween(hoje, hoje.plusDays(JANELA_PREVENTIVAS_DIAS)));
+                manutencaoRepository.countByStatusInAndDataAgendamentoBetween(EM_ABERTO, hoje, hoje.plusDays(JANELA_AGENDAMENTO_DIAS)));
     }
 
     @Transactional(readOnly = true)
@@ -165,10 +170,10 @@ public class ManutencaoService {
                 .toList();
     }
 
-    private List<Manutencao> buscarProximasPreventivas() {
+    private List<Manutencao> buscarProximosAgendamentos() {
         LocalDate hoje = LocalDate.now();
-        return manutencaoRepository.findByDataProximaPreventivaBetweenOrderByDataProximaPreventivaAsc(
-                hoje, hoje.plusDays(JANELA_PREVENTIVAS_DIAS));
+        return manutencaoRepository.findByStatusInAndDataAgendamentoBetweenOrderByDataAgendamentoAsc(
+                EM_ABERTO, hoje, hoje.plusDays(JANELA_AGENDAMENTO_DIAS));
     }
 
     private void validarResponsavel(Integer idResponsavel) {

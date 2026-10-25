@@ -10,7 +10,8 @@ body:
     {
       "idUnidade": {{unidadeId}},
       "tipo": "CORRETIVA",
-      "prioridade": "ALTA"
+      "prioridade": "ALTA",
+      "dataAgendamento": "2027-01-15"
     }
 scripts:
   - type: afterResponse

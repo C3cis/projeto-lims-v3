@@ -12,7 +12,7 @@ body:
       "tipo": "PREVENTIVA",
       "prioridade": "URGENTE",
       "descricao": "Calibração periódica (Postman)",
-      "dataProximaPreventiva": "2027-04-15"
+      "dataAgendamento": "2027-04-15"
     }
 scripts:
   - type: afterResponse

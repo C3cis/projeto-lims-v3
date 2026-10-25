@@ -52,8 +52,8 @@ public class Manutencao {
     @Column(name = "DATA_FIM_11")
     private LocalDateTime dataFim;
 
-    @Column(name = "DATA_PROXIMA_PREVENTIVA_11")
-    private LocalDate dataProximaPreventiva;
+    @Column(name = "DATA_AGENDAMENTO_11")
+    private LocalDate dataAgendamento;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "STATUS_11", nullable = false, length = 30)
