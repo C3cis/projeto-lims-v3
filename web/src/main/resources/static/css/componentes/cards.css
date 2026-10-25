@@ -1,0 +1,16 @@
+/* Componente: cards e faixa de contagem. */
+
+/* ===== Cards e faixa de contagem ===== */
+.lb-card { background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 20px; min-width: 0; }
+.lb-card > h2 { margin: 0 0 14px; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.lb-card > h2 a { font-size: 12px; font-weight: 600; }
+.lb-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.lb-strip > div { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) 20px; border-left: 1px solid var(--border); min-width: 0; }
+.lb-strip > div:first-child { border-left: 0; }
+.lb-strip [data-i] { color: var(--blue-600); width: 20px; height: 20px; }
+.lb-strip [data-i].bad { color: var(--red-600); }
+.lb-strip [data-i].warn { color: var(--amber-700); }
+.lb-strip .n { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+.lb-strip .n.late { color: var(--red-700); }
+.lb-strip .n.warn { color: var(--amber-700); }
+.lb-strip .l { font-size: 12px; color: var(--ink-muted); line-height: 16px; white-space: pre-line; }

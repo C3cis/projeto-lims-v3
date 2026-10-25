@@ -1,0 +1,15 @@
+/* LIMS · impressão (relatório): só o conteúdo, sem menu, botões e sombras. Carregado por último. */
+
+/* ===== Impressão (relatório): só o conteúdo, sem menu, botões e sombras ===== */
+@media print {
+  body { background: var(--surface-0); font-size: 12px; }
+  .lb-shell { display: block; }
+  .lb-menu, .lb-pular, .lb-top .act, .lb-relbarra button, .lb-relbarra .lb-field, .lb-csv, .lb-semimpressao, #escolha, .lb-toasts { display: none !important; }
+  .lb-main { padding: 0; gap: 12px; }
+  .lb-card, .lb-strip, .lb-tablebox { box-shadow: none; }
+  .lb-tablescroll { overflow: visible; }
+  .lb-table tr, .lb-card { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}

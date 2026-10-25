@@ -1,0 +1,17 @@
+/* Componente: barra de ferramentas (abas com contador, busca, filtros). */
+
+/* ===== Barra de ferramentas: abas com contador, busca, filtros ===== */
+.lb-toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.lb-tools { display: flex; gap: 10px; flex-wrap: wrap; }
+.lb-tabs { display: flex; gap: 2px; background: var(--surface-200); padding: 3px; border-radius: var(--radius-md); overflow-x: auto; max-width: 100%; }
+.lb-tabs button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px var(--space-3); white-space: nowrap;
+  border: 0; border-radius: 7px; background: transparent; font-size: 13px; font-weight: 500; color: var(--ink-muted);
+}
+.lb-tabs button:hover { color: var(--ink); }
+.lb-tabs button[aria-pressed="true"] { background: var(--surface-0); color: var(--ink); box-shadow: var(--shadow-card); }
+.lb-tabs em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink-muted); background: var(--surface-100); border-radius: var(--radius-full); padding: 0 6px; line-height: 16px; }
+.lb-tabs [aria-pressed="true"] em { background: var(--blue-50); color: var(--blue-700); }
+.lb-search { position: relative; width: 280px; max-width: 100%; }
+.lb-search [data-i] { position: absolute; left: var(--space-3); top: 10px; width: 16px; height: 16px; color: var(--ink-muted); pointer-events: none; }
+.lb-search input { padding-left: 36px; height: 36px; }

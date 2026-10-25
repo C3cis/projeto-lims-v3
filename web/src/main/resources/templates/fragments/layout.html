@@ -18,7 +18,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
     <link rel="stylesheet" th:href="@{/css/tokens.css}">
-    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <!-- A ordem importa (empate de regras: vale a última): base, componentes, páginas, responsivo, impressão -->
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/componentes/pessoa.css}">
+    <link rel="stylesheet" th:href="@{/css/componentes/botoes.css}">
+    <link rel="stylesheet" th:href="@{/css/componentes/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/componentes/barra-ferramentas.css}">
+    <link rel="stylesheet" th:href="@{/css/componentes/tabela.css}">
+    <link rel="stylesheet" th:href="@{/css/componentes/chips.css}">
+    <link rel="stylesheet" th:href="@{/css/componentes/formularios.css}">
+    <link rel="stylesheet" th:href="@{/css/componentes/dialogos.css}">
+    <link rel="stylesheet" th:href="@{/css/componentes/estados.css}">
+    <link rel="stylesheet" th:href="@{/css/paginas/painel.css}">
+    <link rel="stylesheet" th:href="@{/css/paginas/relatorios.css}">
+    <link rel="stylesheet" th:href="@{/css/paginas/login.css}">
+    <link rel="stylesheet" th:href="@{/css/responsivo.css}">
+    <link rel="stylesheet" th:href="@{/css/impressao.css}">
 </head>
 
 <body>
