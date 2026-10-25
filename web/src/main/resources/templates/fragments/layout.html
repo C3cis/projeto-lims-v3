@@ -43,7 +43,7 @@
 <!-- Menu lateral: grupos Operação / Cadastros / Análise. ativo = chave da página ('painel', 'pedidos'...).
      data-niveis esconde o item para quem não usa (o backend continua barrando com 403). -->
 <nav th:fragment="menu(ativo)" class="lb-menu" aria-label="Menu principal">
-    <a class="lb-logo" th:href="@{/painel}"><b aria-hidden="true">L</b><span>LIMS<small>CBPF</small></span></a>
+    <a class="lb-logo" th:href="@{/painel}"><b><img th:src="@{/imagens/logoLIMS-icone.png}" alt=""></b><span>LIMS<small>CBPF</small></span></a>
 
     <div class="grupos">
         <p class="grp" id="menu-operacao">Operação</p>

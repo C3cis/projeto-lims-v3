@@ -48,7 +48,8 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lb-menu :focus-visible { outline-color: var(--navy-300); }
 .lb-logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px 8px; color: var(--surface-0); font-weight: 700; font-size: 15px; }
 .lb-logo:hover { text-decoration: none; }
-.lb-logo b { width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--blue-600); display: grid; place-items: center; font-size: 16px; }
+.lb-logo b { width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--surface-0); display: grid; place-items: center; padding: 3px; }
+.lb-logo b img { width: 100%; height: 100%; object-fit: contain; }
 .lb-logo small { display: block; font-size: 11px; font-weight: 500; color: var(--navy-400); }
 .lb-menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .lb-menu .grp { margin: 18px 10px 6px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--navy-400); }

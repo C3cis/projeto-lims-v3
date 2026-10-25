@@ -3,7 +3,8 @@
 /* ===== Login (painel da marca + formulário) ===== */
 .lb-login { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(360px, 520px) minmax(0, 1fr); }
 .lb-login .marca { position: relative; display: flex; flex-direction: column; padding: 48px; background: var(--navy-950); color: var(--surface-0); }
-.lb-login .selo { width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--blue-600); display: grid; place-items: center; font-size: 28px; font-weight: 700; }
+.lb-login .selo { width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--surface-0); display: grid; place-items: center; padding: 6px; }
+.lb-login .selo img { width: 100%; height: 100%; object-fit: contain; }
 .lb-login .txt { margin: auto 0; max-width: 400px; }
 .lb-login .sobre { margin-bottom: var(--space-3); font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--navy-400); }
 .lb-login h1 { font-size: 34px; line-height: 40px; letter-spacing: -.02em; }
