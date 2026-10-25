@@ -61,7 +61,6 @@ async function requisicao(metodo, url, corpo) {
     return dados;
 }
 
-// Monta a query ignorando filtros vazios: comParametros('/api/equipamentos', { nome: 'fone', tipo: '' })
 export function comParametros(url, parametros = {}) {
     const query = new URLSearchParams();
     Object.entries(parametros).forEach(([chave, valor]) => {

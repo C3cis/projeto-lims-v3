@@ -40,8 +40,6 @@
 
 <a th:fragment="pular" class="lb-pular" href="#conteudo">Pular para o conteúdo</a>
 
-<!-- Menu lateral: grupos Operação / Cadastros / Análise. ativo = chave da página ('painel', 'pedidos'...).
-     data-niveis esconde o item para quem não usa (o backend continua barrando com 403). -->
 <nav th:fragment="menu(ativo)" class="lb-menu" aria-label="Menu principal">
     <a class="lb-logo" th:href="@{/painel}"><b><img th:src="@{/imagens/logoLIMS-icone.png}" alt=""></b><span>LIMS<small>CBPF</small></span></a>
 
@@ -75,7 +73,6 @@
     </div>
 </nav>
 
-<!-- Cabeçalho da página: título, subtítulo e até duas ações (secundária e primária) -->
 <header th:fragment="topo(titulo, subtitulo, acoes)" class="lb-top">
     <div>
         <h1 th:text="${titulo}">Título</h1>

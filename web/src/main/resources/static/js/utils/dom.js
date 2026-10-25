@@ -1,6 +1,3 @@
-// Montagem de elementos sem innerHTML: a base de todas as telas.
-
-// el('td', { class: 'nowrap', text: 'Olá' }) ou el('div', { class: 'x' }, filho1, 'texto', null)
 // Texto sempre entra como textContent: dado da API nunca vira HTML.
 export function el(tag, props = {}, ...filhos) {
     const elemento = document.createElement(tag);

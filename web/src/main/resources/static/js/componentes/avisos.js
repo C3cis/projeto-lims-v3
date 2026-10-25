@@ -1,5 +1,3 @@
-// Avisos (toast) no canto da tela: avisar('Pedido criado.') ou avisar(erro.message, 'erro').
-
 import { el } from '../utils/dom.js';
 import { icone } from '../icons.js';
 

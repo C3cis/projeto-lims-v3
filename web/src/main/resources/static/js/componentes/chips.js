@@ -1,5 +1,3 @@
-// Chips e status (mesmos nomes de css/componentes/chips.css): ponto de status, prioridade e selo de prazo.
-
 import { el } from '../utils/dom.js';
 import { valorOu } from '../utils/texto.js';
 import { hojeIso, diasEntre } from '../utils/datas.js';
@@ -14,19 +12,16 @@ const CLASSE_STATUS = {
     statusPedido: { PENDENTE: 'pendente', APROVADO: 'andamento', REPROVADO: 'neg', CONCLUIDO: 'ok' }
 };
 
-// pontoStatus('statusPedido', 'PENDENTE') -> <span class="lb-status lb-status--pendente">Pendente</span>
 export function pontoStatus(dominio, valor) {
     const classe = CLASSE_STATUS[dominio]?.[valor] ?? 'off';
     return el('span', { class: `lb-status lb-status--${classe}`, text: rotulo(dominio, valor) });
 }
 
-// chipPrioridade('ALTA') -> <span class="lb-prio lb-prio--alta">Alta</span>
 export function chipPrioridade(valor) {
     if (!valor) return valorOu(null);
     return el('span', { class: `lb-prio lb-prio--${valor.toLowerCase()}`, text: rotulo('prioridade', valor) });
 }
 
-// Selo de prazo do design: vencida (vermelho), até 7 dias (âmbar), mais longe (cinza)
 export function seloPrazo(isoData) {
     const dias = diasEntre(hojeIso(), isoData);
     if (dias === null) return valorOu(null, 'Sem data');

@@ -80,7 +80,6 @@ export function criarFormularioPedido({ aoSalvar }) {
     }
 
     // Copia o que está na tela para a memória antes de redesenhar (trocar tipo, adicionar, remover).
-    // tipoNaTela: o tipo que as linhas estão mostrando (na troca de tipo, o rádio já mudou).
     function lerItensDaTela(tipoNaTela = tipoAtual()) {
         dom.itens.querySelectorAll('.lb-item').forEach(linha => {
             const item = itens[Number(linha.dataset.indice)];
@@ -190,7 +189,6 @@ export function criarFormularioPedido({ aoSalvar }) {
 
     dom.form.addEventListener('change', evento => {
         if (evento.target.name === 'tipoPedido') {
-            // Troca o campo principal das linhas mantendo quantidade e observação
             lerItensDaTela(evento.target.value === 'EQUIPAMENTO' ? 'USO_GERAL' : 'EQUIPAMENTO');
             renderizarItens();
         }

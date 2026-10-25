@@ -1,7 +1,6 @@
 // Botão "+" ao lado de um select: cadastra localização, fornecedor ou projeto pela rota própria
 // (POST /api/localizacoes, /api/fornecedores, /api/projetos) num modal pequeno e devolve { id, nome }
 // para o select usar o ID criado. O modal é montado na hora e abre por cima do formulário que chamou.
-//   const novo = await cadastroRapido('localizacao');   // null se cancelar
 import { api } from './api.js';
 import { icone } from './icons.js';
 import { el } from './utils/dom.js';
@@ -37,7 +36,6 @@ const TIPOS = {
             { nome: 'dataInicio', rotulo: 'Início', tipo: 'date' },
             { nome: 'dataFim', rotulo: 'Fim', tipo: 'date' }
         ],
-        // Mesma regra do backend (400): fim antes do início
         validar: dados => (dados.dataInicio && dados.dataFim && dados.dataFim < dados.dataInicio)
             ? { campo: 'dataFim', mensagem: 'O fim não pode ser antes do início.' }
             : null,

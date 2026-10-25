@@ -47,7 +47,6 @@ public class PaginasController {
         return "relatorios";
     }
 
-    // Guia de componentes (desenvolvimento): fora do menu
     @GetMapping("/componentes")
     public String componentes() {
         return "componentes";

@@ -1,8 +1,4 @@
 <!DOCTYPE html>
-<!-- Funcionários (TelaFuncionarios do design, em tabela em vez de cards, como as outras listas).
-     Abas por status (ATIVO, FERIAS, INATIVO) com /api/usuarios/contagem; o selo de perfil usa o nível de /api/perfis.
-     Escritas só do Gerente: cadastrar, editar, mudar status (botão rápido na linha e no painel) e excluir.
-     Comportamento em js/pages/funcionarios.js. -->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Funcionários')}"></head>
 <body>
@@ -67,7 +63,6 @@ férias</span></div>
     </main>
 </div>
 
-<!-- Painel lateral: detalhe do funcionário -->
 <dialog class="lb-drawer" id="painel" aria-labelledby="painel-titulo">
     <div class="lb-mh">
         <div class="lb-cabeca">
@@ -84,7 +79,6 @@ férias</span></div>
     <div class="lb-mf" id="painel-acoes"></div>
 </dialog>
 
-<!-- Modal: novo / editar funcionário -->
 <dialog class="lb-modal" id="modal-funcionario" aria-labelledby="form-titulo">
     <form class="lb-dialogform" id="form-funcionario" novalidate>
         <div class="lb-mh">

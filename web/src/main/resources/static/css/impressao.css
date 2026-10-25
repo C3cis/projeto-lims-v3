@@ -1,6 +1,3 @@
-/* LIMS · impressão (relatório): só o conteúdo, sem menu, botões e sombras. Carregado por último. */
-
-/* ===== Impressão (relatório): só o conteúdo, sem menu, botões e sombras ===== */
 @media print {
   body { background: var(--surface-0); font-size: 12px; }
   .lb-shell { display: block; }

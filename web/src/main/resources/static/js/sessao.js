@@ -40,7 +40,6 @@ export const sessao = {
         return ler()?.nivelAcesso ?? null;
     },
 
-    // GERENTE é o administrador: passa em qualquer verificação, como no backend
     temNivel(...niveis) {
         const nivel = this.nivel();
         return nivel === 'GERENTE' || niveis.includes(nivel);

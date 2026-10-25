@@ -1,8 +1,4 @@
 <!DOCTYPE html>
-<!-- Manutenções (TelaManutencoes, TelaManutencaoDetalhe e TelaManutencaoNova do design).
-     Lista de chamados com abas por status e o filtro do backend (?filtro=urgentes|proximos), painel de detalhe
-     com histórico e ações por nível, modal de novo/editar chamado e modal de encerramento (notas técnicas).
-     Sem data de início e status no formulário: o backend preenche. Comportamento em js/pages/manutencoes.js. -->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Manutenções')}"></head>
 <body>
@@ -82,7 +78,6 @@ nos próximos 30 dias</span></div>
     </main>
 </div>
 
-<!-- Painel lateral: detalhe do chamado -->
 <dialog class="lb-drawer" id="painel" aria-labelledby="painel-titulo">
     <div class="lb-mh">
         <div class="lb-cabeca">
@@ -100,7 +95,6 @@ nos próximos 30 dias</span></div>
     <div class="lb-mf" id="painel-acoes"></div>
 </dialog>
 
-<!-- Modal: nova manutenção / editar -->
 <dialog class="lb-modal" id="modal-manutencao" aria-labelledby="form-titulo">
     <form class="lb-dialogform" id="form-manutencao" novalidate>
         <div class="lb-mh">
@@ -168,7 +162,6 @@ nos próximos 30 dias</span></div>
     </form>
 </dialog>
 
-<!-- Modal: encerrar chamado (notas técnicas obrigatórias) -->
 <dialog class="lb-modal lb-modal--estreito" id="modal-encerrar" aria-labelledby="encerrar-titulo">
     <form class="lb-dialogform" id="form-encerrar" novalidate>
         <div class="lb-mh">

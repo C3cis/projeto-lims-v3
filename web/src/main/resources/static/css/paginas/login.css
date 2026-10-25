@@ -1,6 +1,3 @@
-/* Página: login (painel da marca + formulário). */
-
-/* ===== Login (painel da marca + formulário) ===== */
 .lb-login { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(360px, 520px) minmax(0, 1fr); }
 .lb-login .marca { position: relative; display: flex; flex-direction: column; padding: 48px; background: var(--navy-950); color: var(--surface-0); }
 .lb-login .selo { width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--surface-0); display: grid; place-items: center; padding: 6px; }

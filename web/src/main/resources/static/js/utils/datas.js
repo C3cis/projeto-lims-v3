@@ -17,7 +17,6 @@ export function formatarDataHora(iso) {
     return p.hora ? `${p.dia}/${p.mes}/${p.ano} · ${p.hora}:${p.minuto}` : `${p.dia}/${p.mes}/${p.ano}`;
 }
 
-// Data de hoje no formato do backend (LocalDate), no fuso do navegador
 export function hojeIso() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -31,7 +30,6 @@ export function diasEntre(de, ate) {
     return Math.round((Date.UTC(b.ano, b.mes - 1, b.dia) - Date.UTC(a.ano, a.mes - 1, a.dia)) / 86400000);
 }
 
-// "hoje", "ontem", "há 4 dias"
 export function tempoDesde(iso) {
     const dias = diasEntre(iso, hojeIso());
     if (dias === null) return null;
@@ -39,7 +37,6 @@ export function tempoDesde(iso) {
     return dias === 1 ? 'ontem' : `há ${dias} dias`;
 }
 
-// "quarta-feira, 21 de outubro"
 export function dataPorExtenso(data = new Date()) {
     return new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(data);
 }

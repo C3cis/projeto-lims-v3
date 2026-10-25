@@ -1,4 +1,3 @@
-// Modal e painel lateral (<dialog>, css/componentes/dialogos.css) e a confirmação que substitui o window.confirm.
 // showModal prende o foco no diálogo. Todo fechamento passa por fecharDialogo, que dispara o evento
 // 'lb-fechado' na hora: não dependemos do evento nativo 'close', que nem todo navegador entrega
 // (o Chrome do preview do Claude Code não entrega). Fecham: Esc, botões [data-fechar] e clique fora.
@@ -40,7 +39,6 @@ export function fecharDialogo(dialogo) {
 }
 
 // Pergunta de confirmação montada na hora: resolve true no botão de confirmar, false em Cancelar/Esc/fora.
-// const ok = await confirmar({ titulo: 'Inativar modelo?', texto: '...', botao: 'Inativar', perigo: true });
 export function confirmar({ titulo, texto, botao = 'Confirmar', perigo = false }) {
     return new Promise(resolve => {
         let confirmado = false;

@@ -1,8 +1,5 @@
-// Barra de ferramentas das listas (css/componentes/barra-ferramentas.css): abas com contador e busca.
-
 import { normalizar } from '../utils/texto.js';
 
-// ===== Abas com contador (filtros da lista) =====
 // HTML: <div class="lb-tabs" role="group" aria-label="..."><button type="button" data-filtro="TODOS" aria-pressed="true">Todos<em></em></button>…</div>
 
 export function configurarAbas(grupo, aoMudar) {
@@ -14,7 +11,6 @@ export function configurarAbas(grupo, aoMudar) {
     });
 }
 
-// atualizarContadores(grupo, { TODOS: 12, PENDENTE: 3 })
 export function atualizarContadores(grupo, contagens) {
     grupo.querySelectorAll('button[data-filtro]').forEach(botao => {
         const em = botao.querySelector('em');
@@ -25,8 +21,6 @@ export function atualizarContadores(grupo, contagens) {
 export function abaAtiva(grupo) {
     return grupo.querySelector('button[aria-pressed="true"]')?.dataset.filtro ?? null;
 }
-
-// ===== Busca =====
 
 export function configurarBusca(input, aoMudar, espera = 200) {
     let temporizador;

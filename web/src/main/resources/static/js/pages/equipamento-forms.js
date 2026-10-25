@@ -54,7 +54,6 @@ function validarAquisicao(campo) {
     else if (campo.value > hojeIso()) marcarErro(campo, 'A data não pode ser no futuro.');
 }
 
-// "Cadastrado em 10/08/2026 · 09:00 por Ana · atualizado em ... por ..."
 export function linhaDeAuditoria(registro) {
     const partes = [`Cadastrado em ${formatarDataHora(registro.dataCriacao) ?? 'data não informada'}${registro.criadoPor ? ` por ${registro.criadoPor}` : ''}`];
     if (registro.dataAtualizacao && registro.dataAtualizacao !== registro.dataCriacao) {
@@ -63,7 +62,6 @@ export function linhaDeAuditoria(registro) {
     return partes.join(' · ');
 }
 
-// "+" ao lado dos selects: o novo registro entra em todos os selects do mesmo tipo e fica escolhido no que pediu
 document.addEventListener('click', async evento => {
     const botao = evento.target.closest('[data-cadastro]');
     if (!botao) return;
@@ -77,8 +75,6 @@ document.addEventListener('click', async evento => {
     alvo.value = novo.id;
     alvo.focus();
 });
-
-// ===== Modelo (novo / editar) =====
 
 export function criarFormularioModelo({ aoSalvar }) {
     const dom = {
@@ -113,7 +109,6 @@ export function criarFormularioModelo({ aoSalvar }) {
             : 'O cadastro já cria as unidades, cada uma com seu número de série.';
         dom.salvar.textContent = detalhe ? 'Salvar alterações' : 'Cadastrar equipamento';
         dom.meta.textContent = detalhe ? linhaDeAuditoria(detalhe) : '';
-        // Quantidade e data de aquisição só existem no cadastro (na edição, a data é por unidade)
         dom.campoQuantidade.hidden = Boolean(detalhe);
         dom.form.elements.quantidade.disabled = Boolean(detalhe);
         dom.campoAquisicao.hidden = Boolean(detalhe);
@@ -191,8 +186,6 @@ export function criarFormularioModelo({ aoSalvar }) {
     };
 }
 
-// ===== Disparo (adicionar unidades) =====
-
 export function criarFormularioDisparo({ aoSalvar }) {
     const dom = {
         dialogo: document.getElementById('modal-disparo'),
@@ -254,8 +247,6 @@ export function criarFormularioDisparo({ aoSalvar }) {
         }
     };
 }
-
-// ===== Unidade =====
 
 export function criarFormularioUnidade({ aoSalvar }) {
     const dom = {

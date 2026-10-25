@@ -92,7 +92,6 @@ dom.verSenha.addEventListener('click', () => {
 
 dom.form.addEventListener('submit', entrar);
 
-// Já logado: não faz sentido ver o login de novo
 if (sessao.obter()) {
     window.location.replace(destino());
 } else {

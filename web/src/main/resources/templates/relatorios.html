@@ -1,9 +1,4 @@
 <!DOCTYPE html>
-<!-- Relatórios (TelaRelatorios do design), só para o Gerente.
-     O relatório do backend é por MODELO: primeiro a escolha do modelo (cartões de GET /api/relatorios/equipamentos),
-     depois a ficha (GET /api/relatorios/equipamentos/{id}): dados, unidades, manutenções e pedidos.
-     Período, CSV (por tabela) e impressão/PDF são feitos no navegador com os dados do relatório.
-     Comportamento em js/pages/relatorios.js. Link aceito: /relatorios?id=N. -->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Relatórios')}"></head>
 <body>
@@ -19,7 +14,6 @@
 
         <p class="lb-aviso err" id="sem-acesso" role="alert" hidden><i data-i="lock"></i><span></span></p>
 
-        <!-- 1. Escolha do modelo -->
         <section id="escolha" aria-labelledby="titulo-escolha" class="lb-form">
             <h2 id="titulo-escolha" class="sr-only">Escolha o modelo</h2>
             <div class="lb-toolbar">
@@ -43,7 +37,6 @@
             <div class="lb-cartoes" id="cartoes"></div>
         </section>
 
-        <!-- 2. Relatório do modelo -->
         <section id="relatorio" aria-labelledby="rel-titulo" class="lb-relatorio" hidden>
             <div class="lb-relbarra">
                 <button type="button" class="lb-btn" id="btn-voltar"><i data-i="arrow"></i>Escolher outro modelo</button>

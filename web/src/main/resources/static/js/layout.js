@@ -1,6 +1,3 @@
-// Carregado em todas as páginas com menu (fragments/layout :: scripts).
-// Pinta os ícones, mostra quem está logado no rodapé do menu, esconde o que
-// o nível de acesso não usa (data-niveis), liga o botão Sair e preenche os contadores do menu.
 import { api } from './api.js';
 import { pintarIcones } from './icons.js';
 import { sessao } from './sessao.js';
@@ -36,7 +33,6 @@ function ligarSair() {
     });
 }
 
-// Contadores do menu: pedidos aguardando decisão (Gerente) e manutenções urgentes em aberto (quem atende chamados).
 // São só um atalho visual: se a chamada falhar, o contador fica vazio (escondido) e a página segue.
 async function preencherContadores() {
     const pedidos = document.querySelector('[data-badge="pedidos"]');

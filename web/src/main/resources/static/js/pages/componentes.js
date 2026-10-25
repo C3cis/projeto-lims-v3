@@ -1,5 +1,3 @@
-// Guia de componentes: monta os exemplos com as mesmas funções que as telas vão usar.
-// As linhas têm o formato de PedidoLinha (backend) + descricao, que ainda falta na PedidoLinha.
 import { api } from '../api.js';
 import { icone } from '../icons.js';
 import { el } from '../utils/dom.js';
@@ -131,7 +129,6 @@ document.getElementById('btn-modal').addEventListener('click', () => abrirDialog
 document.getElementById('btn-toast-ok').addEventListener('click', () => avisar('Pedido aprovado.'));
 document.getElementById('btn-toast-erro').addEventListener('click', () => avisar('Só pedidos PENDENTES podem ser editados.', 'erro'));
 
-// Prova da integração: web (8081) -> /api repassado -> backend (8080)
 document.getElementById('btn-backend').addEventListener('click', async () => {
     try {
         const contagem = await api.get('/api/usuarios/contagem');

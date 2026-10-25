@@ -1,6 +1,3 @@
-/* Componente: pessoa (avatar com iniciais + nome) em células, listas e painéis. */
-
-/* Pessoa numa célula: avatar pequeno com iniciais + nome */
 .lb-pessoa { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
 .lb-pessoa .lb-avatar { width: 26px; height: 26px; font-size: 11px; }
 .lb-pessoa--lista .lb-avatar { width: 36px; height: 36px; font-size: 13px; }

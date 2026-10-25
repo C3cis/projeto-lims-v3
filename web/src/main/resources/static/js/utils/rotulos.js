@@ -1,5 +1,3 @@
-// Rótulos dos enums do backend: rotulo('statusPedido', 'PENDENTE') -> 'Pendente'.
-
 import { NAO_INFORMADO } from './texto.js';
 
 export const ROTULOS = {

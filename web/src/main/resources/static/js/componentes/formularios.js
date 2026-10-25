@@ -1,5 +1,3 @@
-// Erros de campo dos formulários (css/componentes/formularios.css), só depois de tentar enviar.
-
 export function marcarErro(campo, mensagem) {
     campo.setAttribute('aria-invalid', 'true');
     const ajuda = campo.closest('.lb-field')?.querySelector('.lb-help');

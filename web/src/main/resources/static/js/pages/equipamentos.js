@@ -44,7 +44,6 @@ const estado = {
     // IDs dos modelos ATIVOS (de /api/equipamentos/select): a linha da tabela não traz o status do modelo
     modelosAtivos: new Set(),
     termo: '',
-    // Painel aberto: modelo, unidade clicada, unidades do modelo e as abas que já foram carregadas
     painel: null
 };
 
@@ -77,8 +76,6 @@ const formUnidade = criarFormularioUnidade({
         if (estado.painel?.idEquipamento === unidade.idEquipamento) abrirPainel(estado.painel.idUnidade, abaDoPainel());
     }
 });
-
-// ===== Lista =====
 
 function atualizarFaixa(contagem) {
     const contar = status => estado.unidades.filter(u => u.status === status).length;
@@ -170,7 +167,6 @@ async function carregarLista() {
         api.get('/api/equipamentos/contagem'),
         PODE_ESCREVER ? api.get('/api/equipamentos/select') : Promise.resolve([])
     ]);
-    // Sem a lista de ativos o botão rápido de inativar some (o painel continua oferecendo)
     estado.modelosAtivos = new Set(ativos.status === 'fulfilled' ? ativos.value.map(m => m.id) : []);
     if (unidades.status === 'rejected') {
         linhaUnica(dom.tbody, el('div', { class: 'lb-empty' },
@@ -185,8 +181,6 @@ async function carregarLista() {
     atualizarFiltroTipo();
     renderizarLista();
 }
-
-// ===== Painel do modelo =====
 
 function campo(rotuloCampo, valor) {
     return el('div', {}, el('dt', { text: rotuloCampo }), el('dd', {}, valor));
@@ -391,7 +385,6 @@ async function editarUnidade(idUnidade) {
     }
 }
 
-// Inativa o MODELO (todas as unidades dele): chamado pelo botão da linha e pelo rodapé do painel
 async function inativarModelo({ id, nome, totalUnidades }) {
     const ok = await confirmar({
         titulo: `Inativar ${nome}?`,
@@ -410,7 +403,6 @@ async function inativarModelo({ id, nome, totalUnidades }) {
     }
 }
 
-// Abas do painel: clique e setas (padrão de tablist)
 dom.painelAbas.addEventListener('click', evento => {
     const botao = evento.target.closest('[role="tab"]');
     if (botao) selecionarAba(botao.dataset.aba);
@@ -424,8 +416,6 @@ dom.painelAbas.addEventListener('keydown', evento => {
     evento.preventDefault();
     selecionarAba(alvo.dataset.aba, true);
 });
-
-// ===== Início =====
 
 configurarAbas(dom.abas, renderizarLista);
 configurarBusca(dom.busca, termo => { estado.termo = termo; renderizarLista(); });

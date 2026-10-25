@@ -65,7 +65,6 @@ public class ApiProxyController {
         });
     }
 
-    // Backend fora do ar ou inalcançável: responde no mesmo formato de erro da API
     @ExceptionHandler(ResourceAccessException.class)
     public ResponseEntity<Map<String, String>> backendIndisponivel(ResourceAccessException ex) {
         log.warn("Backend indisponível em {}: {}", apiUrl, ex.getMessage());

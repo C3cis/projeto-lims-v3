@@ -28,8 +28,6 @@ const dom = {
     linkFila: document.getElementById('link-fila')
 };
 
-// ===== Faixa de contagem =====
-
 function faixa(chave, numero, legenda, alerta = false) {
     document.getElementById(`n-${chave}`).textContent = numero;
     document.getElementById(`l-${chave}`).textContent = legenda;
@@ -40,8 +38,6 @@ function faixa(chave, numero, legenda, alerta = false) {
 function faixaComErro(chave, legenda) {
     faixa(chave, '–', `${legenda}\nnão carregou`);
 }
-
-// ===== Blocos =====
 
 function erroNoBloco(container, erro) {
     container.replaceChildren(el('p', { class: 'lb-aviso err', role: 'alert' }, icone('alert'), el('span', { text: erro.message })));
@@ -154,8 +150,6 @@ function mostrarForaDeOperacao(unidades, manutencoes) {
     }
     dom.fora.replaceChildren(...conteudo);
 }
-
-// ===== Carga =====
 
 async function carregar() {
     const usuario = sessao.obter();

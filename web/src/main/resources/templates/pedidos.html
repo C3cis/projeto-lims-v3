@@ -1,8 +1,4 @@
 <!DOCTYPE html>
-<!-- Pedidos (TelaPedidos, TelaPedidoDetalhe e TelaNovoPedido do design).
-     Lista em tabela com abas por status, painel lateral de detalhe com as ações por nível,
-     modal de novo/editar pedido (tipo + itens) e modal de ação (aprovar, reprovar, responder, concluir).
-     Comportamento em js/pages/pedidos.js e js/pages/pedido-form.js. -->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Pedidos')}"></head>
 <body>
@@ -73,7 +69,6 @@ em aberto</span></div>
     </main>
 </div>
 
-<!-- Painel lateral: detalhe do pedido -->
 <dialog class="lb-drawer" id="painel" aria-labelledby="painel-titulo">
     <div class="lb-mh">
         <div>
@@ -87,7 +82,6 @@ em aberto</span></div>
     <div class="lb-mf" id="painel-acoes"></div>
 </dialog>
 
-<!-- Modal: novo pedido / editar pedido -->
 <dialog class="lb-modal" id="modal-pedido" aria-labelledby="form-titulo">
     <form class="lb-dialogform" id="form-pedido" novalidate>
         <div class="lb-mh">
@@ -146,7 +140,6 @@ em aberto</span></div>
     </form>
 </dialog>
 
-<!-- Modal: ação sobre o pedido (aprovar, reprovar, responder, concluir) -->
 <dialog class="lb-modal lb-modal--estreito" id="modal-acao" aria-labelledby="acao-titulo">
     <form class="lb-dialogform" id="form-acao" novalidate>
         <div class="lb-mh">

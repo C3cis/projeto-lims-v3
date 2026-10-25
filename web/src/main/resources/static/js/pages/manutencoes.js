@@ -71,8 +71,6 @@ function pessoa(nome) {
     return el('span', { class: 'lb-pessoa' }, el('span', { class: 'lb-avatar', 'aria-hidden': 'true', text: iniciais(nome) }), nome);
 }
 
-// ===== Faixa e lista =====
-
 async function atualizarFaixa() {
     try {
         const c = await api.get('/api/manutencoes/contagem');
@@ -151,8 +149,6 @@ async function carregarLista() {
     }
 }
 
-// ===== Detalhe =====
-
 function campo(rotuloCampo, valor) {
     return el('div', {}, el('dt', { text: rotuloCampo }), el('dd', {}, valor));
 }
@@ -229,14 +225,11 @@ async function abrirDetalhe(id) {
     }
 }
 
-// Depois de qualquer escrita: atualiza lista, faixa e o painel (se estiver aberto)
 function aposSalvar(detalhe, mensagem) {
     avisar(mensagem);
     carregarLista();
     mostrarDetalhe(detalhe);
 }
-
-// ===== Ações =====
 
 async function iniciar(d) {
     try {
@@ -292,8 +285,6 @@ dom.formEncerrar.addEventListener('submit', async evento => {
         dom.btnEncerrar.disabled = false;
     }
 });
-
-// ===== Formulário (novo / editar) =====
 
 async function carregarResponsaveis(selecionado, nomeAtual) {
     const usuarios = await api.get('/api/usuarios/select');
@@ -412,8 +403,6 @@ dom.form.addEventListener('submit', async evento => {
         dom.salvar.disabled = false;
     }
 });
-
-// ===== Início =====
 
 function aplicarLinkRecebido() {
     const parametros = new URLSearchParams(window.location.search);

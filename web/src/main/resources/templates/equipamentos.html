@@ -1,9 +1,4 @@
 <!DOCTYPE html>
-<!-- Equipamentos (TelaEquipamentos, TelaEquipamentoDetalhe e TelaEquipamentoEditar do design).
-     A lista tem uma linha por UNIDADE (decisão do backend: EquipamentoItem); o painel lateral mostra o MODELO
-     da unidade clicada, com abas Dados, Unidades, Manutenções e Pedidos (Pedidos só para Gerente, via relatório).
-     Modais: modelo (novo/editar), adicionar unidades (disparo) e editar unidade.
-     Comportamento em js/pages/equipamentos.js e js/pages/equipamento-forms.js. -->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Equipamentos')}"></head>
 <body>
@@ -72,7 +67,6 @@ manutenção</span></div>
     </main>
 </div>
 
-<!-- Painel lateral: modelo da unidade, com abas -->
 <dialog class="lb-drawer" id="painel" aria-labelledby="painel-titulo">
     <div class="lb-mh">
         <div class="lb-cabeca">
@@ -100,7 +94,6 @@ manutenção</span></div>
     <div class="lb-mf" id="painel-acoes"></div>
 </dialog>
 
-<!-- Modal: novo / editar modelo -->
 <dialog class="lb-modal" id="modal-modelo" aria-labelledby="modelo-titulo">
     <form class="lb-dialogform" id="form-modelo" novalidate>
         <div class="lb-mh">
@@ -190,7 +183,6 @@ manutenção</span></div>
     </form>
 </dialog>
 
-<!-- Modal: adicionar unidades a um modelo (disparo) -->
 <dialog class="lb-modal lb-modal--estreito" id="modal-disparo" aria-labelledby="disparo-titulo">
     <form class="lb-dialogform" id="form-disparo" novalidate>
         <div class="lb-mh">
@@ -236,7 +228,6 @@ manutenção</span></div>
     </form>
 </dialog>
 
-<!-- Modal: editar unidade -->
 <dialog class="lb-modal lb-modal--estreito" id="modal-unidade" aria-labelledby="unidade-titulo">
     <form class="lb-dialogform" id="form-unidade" novalidate>
         <div class="lb-mh">

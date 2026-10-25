@@ -59,8 +59,6 @@ function seloPerfil(nomePerfil, nivel = nivelDoPerfil(nomePerfil)) {
     return el('span', { class: `lb-role${nivel === 'GERENTE' ? ' lb-role--gerente' : ''}` }, icone(ICONE_DO_NIVEL[nivel] ?? 'user'), nomePerfil);
 }
 
-// ===== Faixa e lista =====
-
 async function atualizarFaixa() {
     try {
         const c = await api.get('/api/usuarios/contagem');
@@ -142,8 +140,6 @@ async function carregarLista() {
     }
 }
 
-// ===== Detalhe =====
-
 function campo(rotuloCampo, valor) {
     return el('div', {}, el('dt', { text: rotuloCampo }), el('dd', {}, valor));
 }
@@ -152,7 +148,6 @@ function secao(titulo, ...conteudo) {
     return el('section', { class: 'lb-sec' }, el('h3', { text: titulo }), ...conteudo);
 }
 
-// Botões de status conforme o status atual (nunca para a própria conta)
 function botoesDeStatus(u) {
     if (!EH_GERENTE || ehVoce(u.id)) return [];
     const botao = (texto, iconeNome, status, perigo = false) =>
@@ -219,8 +214,6 @@ async function abrirDetalhe(id) {
     }
 }
 
-// ===== Status e exclusão =====
-
 const TEXTO_STATUS = {
     ATIVO: { titulo: 'Reativar o acesso', texto: 'volta a entrar no sistema com o perfil atual.', botao: 'Reativar', aviso: 'está com acesso ativo', perigo: false },
     FERIAS: { titulo: 'Marcar férias', texto: 'fica sem entrar no sistema até voltar ao ativo.', botao: 'Marcar férias', aviso: 'está de férias', perigo: false },
@@ -258,8 +251,6 @@ async function excluir(u) {
         avisar(erro.message, 'erro');
     }
 }
-
-// ===== Formulário =====
 
 function descreverPerfil() {
     const perfil = estado.perfis.find(p => String(p.id) === dom.form.elements.idPerfil.value);
@@ -376,8 +367,6 @@ dom.form.addEventListener('click', evento => {
     botao.setAttribute('aria-pressed', String(mostrar));
     botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
 });
-
-// ===== Início =====
 
 configurarAbas(dom.abas, renderizarLista);
 configurarBusca(dom.busca, termo => { estado.termo = termo; renderizarLista(); });

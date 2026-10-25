@@ -1,6 +1,3 @@
-/* Componente: tabela das listas. */
-
-/* ===== Tabela (listas) ===== */
 .lb-tablebox { background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
 /* position: relative segura os .sr-only (absolutos) do cabeçalho dentro da rolagem; sem ele a página inteira rola de lado */
 .lb-tablescroll { overflow-x: auto; position: relative; }

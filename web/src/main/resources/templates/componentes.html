@@ -1,6 +1,4 @@
 <!DOCTYPE html>
-<!-- Guia de componentes (só para desenvolvimento, fora do menu): mostra cada peça de css/componentes/*.css e js/componentes/*.js
-     com valores reais dos enums, para revisar a base visual antes das telas. Os dados aqui são exemplos. -->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Guia de componentes')}"></head>
 <body>
@@ -8,7 +6,6 @@
 <div class="lb-shell">
     <nav th:replace="~{fragments/layout :: menu('componentes')}"></nav>
     <main class="lb-main" id="conteudo">
-        <!-- As ações ficam dentro do header substituído: entram no cabeçalho e não sobram no lugar original -->
         <header th:replace="~{fragments/layout :: topo('Guia de componentes', 'Peças da interface com dados de exemplo. Não aparece no menu.', ~{::#acoes})}">
             <div class="act" id="acoes">
                 <button type="button" class="lb-btn" id="btn-backend"><i data-i="cpu"></i>Testar backend</button>
@@ -102,7 +99,6 @@
     </main>
 </div>
 
-<!-- Modal de formulário (Novo pedido simplificado) -->
 <dialog class="lb-modal" id="modal" aria-labelledby="modal-titulo">
     <form class="lb-dialogform" id="form-exemplo" novalidate>
         <div class="lb-mh">
@@ -165,7 +161,6 @@
     </form>
 </dialog>
 
-<!-- Painel lateral de detalhe -->
 <dialog class="lb-drawer" id="painel" aria-labelledby="painel-titulo">
     <div class="lb-mh">
         <div>

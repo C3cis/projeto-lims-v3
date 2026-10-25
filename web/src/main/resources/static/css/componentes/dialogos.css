@@ -1,6 +1,3 @@
-/* Componente: modal e painel lateral (<dialog>). */
-
-/* ===== Modal e painel lateral (<dialog>) ===== */
 dialog.lb-modal, dialog.lb-drawer { padding: 0; border: 0; color: var(--ink); background: var(--surface-0); }
 dialog.lb-modal::backdrop, dialog.lb-drawer::backdrop { background: var(--overlay); }
 dialog.lb-modal { width: min(var(--modal-width), calc(100vw - 32px)); max-height: calc(100dvh - 32px); border-radius: 16px; box-shadow: var(--shadow-modal); }

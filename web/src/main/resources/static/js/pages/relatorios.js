@@ -44,8 +44,6 @@ const estado = { cartoes: [], termo: '', relatorio: null, linhas: { unidades: []
 const identificacao = m => [m.nome, m.modelo].filter(Boolean).join(' ');
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
-// ===== Escolha do modelo =====
-
 function cartao(c) {
     return el('button', { type: 'button', class: 'lb-cartao', onclick: () => abrirRelatorio(c.id), 'aria-label': `Abrir o relatório de ${identificacao(c)}` },
         el('span', { class: 'lb-thumb' }, icone('box')),
@@ -96,8 +94,6 @@ function mostrarSemAcesso(erro) {
         : erro.message;
     dom.semAcesso.hidden = false;
 }
-
-// ===== Tabelas do relatório =====
 
 const projetosDa = unidade => estado.relatorio.unidades.find(u => u.unidade.id === unidade.id)?.projetos ?? [];
 const quantidadeDoModelo = pedido => pedido.itens.filter(i => i.idEquipamento === estado.relatorio.equipamento.id).reduce((soma, i) => soma + i.quantidade, 0);
@@ -172,8 +168,6 @@ function baixarCsv(chave) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-
-// ===== Ficha do modelo =====
 
 function campo(rotuloCampo, valor) {
     return el('div', {}, el('dt', { text: rotuloCampo }), el('dd', {}, valor));
@@ -262,8 +256,6 @@ function voltarParaEscolha() {
     dom.escolha.hidden = false;
     history.replaceState(null, '', '/relatorios');
 }
-
-// ===== Início =====
 
 configurarAbas(dom.abas, renderizarCartoes);
 configurarBusca(dom.busca, termo => { estado.termo = termo; renderizarCartoes(); });

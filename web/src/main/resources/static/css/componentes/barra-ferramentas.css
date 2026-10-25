@@ -1,6 +1,3 @@
-/* Componente: barra de ferramentas (abas com contador, busca, filtros). */
-
-/* ===== Barra de ferramentas: abas com contador, busca, filtros ===== */
 .lb-toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .lb-tools { display: flex; gap: 10px; flex-wrap: wrap; }
 .lb-tabs { display: flex; gap: 2px; background: var(--surface-200); padding: 3px; border-radius: var(--radius-md); overflow-x: auto; max-width: 100%; }

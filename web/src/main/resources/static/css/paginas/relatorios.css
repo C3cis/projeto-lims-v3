@@ -1,6 +1,3 @@
-/* Página: relatórios (cartões de modelo e ficha). */
-
-/* ===== Relatórios: cartões de modelo e ficha ===== */
 .lb-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-4); }
 .lb-cartao {
   display: flex; gap: var(--space-3); align-items: flex-start; width: 100%; padding: var(--space-4);

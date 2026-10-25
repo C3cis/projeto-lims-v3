@@ -62,8 +62,6 @@ const podeEditar = p => p.status === 'PENDENTE' && PODE_ABRIR;
 const tituloDoPedido = p => `Pedido de ${rotulo('tipoPedido', p.tipoPedido).toLowerCase()}`;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
-// ===== Lista =====
-
 function atualizarFaixa() {
     const contar = filtro => estado.pedidos.filter(filtro).length;
     document.getElementById('n-pendentes').textContent = contar(p => p.status === 'PENDENTE');
@@ -135,8 +133,6 @@ async function carregarLista() {
         dom.rodape.textContent = '';
     }
 }
-
-// ===== Detalhe (painel lateral) =====
 
 function campoDetalhe(rotuloCampo, valor) {
     return el('div', {}, el('dt', { text: rotuloCampo }), el('dd', {}, valor));
@@ -238,8 +234,6 @@ async function editar(id) {
     }
 }
 
-// ===== Ações (aprovar, reprovar, responder, concluir) =====
-
 const ACOES = {
     aprovar: {
         titulo: id => `Aprovar pedido #${id}`, sub: 'O pedido segue para conclusão pelo Operador.',
@@ -304,8 +298,6 @@ dom.formAcao.addEventListener('submit', async evento => {
         dom.acaoConfirmar.disabled = false;
     }
 });
-
-// ===== Início =====
 
 function aplicarLinkRecebido() {
     const parametros = new URLSearchParams(window.location.search);
