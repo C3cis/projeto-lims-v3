@@ -4,7 +4,9 @@
 // /api/equipamentos/select). USO_GERAL: item com descricaoItem.
 import { api } from '../api.js';
 import { icone, pintarIcones } from '../icons.js';
-import { el, abrirDialogo, fecharDialogo, marcarErro, limparErros } from '../ui.js';
+import { el } from '../utils/dom.js';
+import { abrirDialogo, fecharDialogo } from '../componentes/dialogos.js';
+import { marcarErro, limparErros } from '../componentes/formularios.js';
 
 const ITEM_VAZIO = { idEquipamento: '', descricaoItem: '', quantidade: 1, observacao: '', equipamento: null };
 

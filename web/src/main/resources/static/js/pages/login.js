@@ -4,7 +4,7 @@
 import { api } from '../api.js';
 import { pintarIcones } from '../icons.js';
 import { sessao } from '../sessao.js';
-import { marcarErro, limparErros } from '../ui.js';
+import { marcarErro, limparErros } from '../componentes/formularios.js';
 
 const dom = {
     form: document.getElementById('form-login'),

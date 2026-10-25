@@ -8,11 +8,16 @@
 import { api } from '../api.js';
 import { icone, pintarIcones } from '../icons.js';
 import { sessao } from '../sessao.js';
-import {
-    el, valorOu, formatarData, formatarDataHora, rotulo, pontoStatus, chipPrioridade, seloPrazo, iniciais,
-    estadoVazio, linhaUnica, carregando, abrirDialogo, fecharDialogo, configurarAbas, atualizarContadores,
-    abaAtiva, configurarBusca, normalizar, marcarErro, limparErros, avisar, confirmar
-} from '../ui.js';
+import { el } from '../utils/dom.js';
+import { valorOu, iniciais, normalizar } from '../utils/texto.js';
+import { formatarData, formatarDataHora } from '../utils/datas.js';
+import { rotulo } from '../utils/rotulos.js';
+import { pontoStatus, chipPrioridade, seloPrazo } from '../componentes/chips.js';
+import { estadoVazio, linhaUnica, carregando } from '../componentes/estados.js';
+import { abrirDialogo, fecharDialogo, confirmar } from '../componentes/dialogos.js';
+import { configurarAbas, atualizarContadores, abaAtiva, configurarBusca } from '../componentes/barra-ferramentas.js';
+import { marcarErro, limparErros } from '../componentes/formularios.js';
+import { avisar } from '../componentes/avisos.js';
 
 const PODE_TECNICO = sessao.temNivel('TECNICO');
 const PODE_OPERADOR = sessao.temNivel('OPERADOR');

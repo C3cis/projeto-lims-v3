@@ -5,10 +5,14 @@
 // Cada tabela é descrita uma vez (COLUNAS): a mesma descrição monta a tela e o CSV.
 import { api } from '../api.js';
 import { icone, pintarIcones } from '../icons.js';
-import {
-    el, valorOu, formatarData, formatarDataHora, rotulo, pontoStatus, chipPrioridade, estadoVazio, carregando,
-    configurarAbas, atualizarContadores, abaAtiva, configurarBusca, normalizar, hojeIso, avisar
-} from '../ui.js';
+import { el } from '../utils/dom.js';
+import { valorOu, normalizar } from '../utils/texto.js';
+import { formatarData, formatarDataHora, hojeIso } from '../utils/datas.js';
+import { rotulo } from '../utils/rotulos.js';
+import { pontoStatus, chipPrioridade } from '../componentes/chips.js';
+import { estadoVazio, carregando } from '../componentes/estados.js';
+import { configurarAbas, atualizarContadores, abaAtiva, configurarBusca } from '../componentes/barra-ferramentas.js';
+import { avisar } from '../componentes/avisos.js';
 
 const dom = {
     semAcesso: document.getElementById('sem-acesso'),

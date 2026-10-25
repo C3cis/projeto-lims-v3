@@ -4,7 +4,9 @@
 import { api } from './api.js';
 import { pintarIcones } from './icons.js';
 import { sessao } from './sessao.js';
-import { iniciais, rotulo, prepararDialogos } from './ui.js';
+import { iniciais } from './utils/texto.js';
+import { rotulo } from './utils/rotulos.js';
+import { prepararDialogos } from './componentes/dialogos.js';
 
 function preencherUsuario() {
     const usuario = sessao.obter();

@@ -7,10 +7,11 @@
 import { api } from '../api.js';
 import { icone } from '../icons.js';
 import { sessao } from '../sessao.js';
-import {
-    el, estadoVazio, carregando, chipPrioridade, pontoStatus, rotulo, seloPrazo, tempoDesde,
-    formatarData, hojeIso, diasEntre, dataPorExtenso
-} from '../ui.js';
+import { el } from '../utils/dom.js';
+import { tempoDesde, formatarData, hojeIso, diasEntre, dataPorExtenso } from '../utils/datas.js';
+import { rotulo } from '../utils/rotulos.js';
+import { chipPrioridade, pontoStatus, seloPrazo } from '../componentes/chips.js';
+import { estadoVazio, carregando } from '../componentes/estados.js';
 
 const EH_SOLICITANTE = sessao.nivel() === 'SOLICITANTE';
 const EM_ABERTO = ['ABERTA', 'EM_ANDAMENTO'];

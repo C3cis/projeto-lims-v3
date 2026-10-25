@@ -7,11 +7,16 @@
 import { api } from '../api.js';
 import { icone, pintarIcones } from '../icons.js';
 import { sessao } from '../sessao.js';
-import {
-    el, valorOu, formatarData, formatarDataHora, rotulo, pontoStatus, chipPrioridade, estadoVazio,
-    linhaUnica, carregando, abrirDialogo, fecharDialogo, configurarAbas, atualizarContadores, abaAtiva,
-    configurarBusca, normalizar, marcarErro, limparErros, avisar
-} from '../ui.js';
+import { el } from '../utils/dom.js';
+import { valorOu, normalizar } from '../utils/texto.js';
+import { formatarData, formatarDataHora } from '../utils/datas.js';
+import { rotulo } from '../utils/rotulos.js';
+import { pontoStatus, chipPrioridade } from '../componentes/chips.js';
+import { estadoVazio, linhaUnica, carregando } from '../componentes/estados.js';
+import { abrirDialogo, fecharDialogo } from '../componentes/dialogos.js';
+import { configurarAbas, atualizarContadores, abaAtiva, configurarBusca } from '../componentes/barra-ferramentas.js';
+import { marcarErro, limparErros } from '../componentes/formularios.js';
+import { avisar } from '../componentes/avisos.js';
 import { criarFormularioPedido } from './pedido-form.js';
 
 const EH_SOLICITANTE = sessao.nivel() === 'SOLICITANTE';

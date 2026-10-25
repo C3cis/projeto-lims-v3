@@ -8,11 +8,15 @@
 import { api } from '../api.js';
 import { icone, pintarIcones } from '../icons.js';
 import { sessao } from '../sessao.js';
-import {
-    el, valorOu, formatarData, formatarDataHora, rotulo, pontoStatus, chipPrioridade, estadoVazio, linhaUnica,
-    carregando, abrirDialogo, configurarAbas, atualizarContadores, abaAtiva, configurarBusca, normalizar,
-    avisar, confirmar
-} from '../ui.js';
+import { el } from '../utils/dom.js';
+import { valorOu, normalizar } from '../utils/texto.js';
+import { formatarData, formatarDataHora } from '../utils/datas.js';
+import { rotulo } from '../utils/rotulos.js';
+import { pontoStatus, chipPrioridade } from '../componentes/chips.js';
+import { estadoVazio, linhaUnica, carregando } from '../componentes/estados.js';
+import { abrirDialogo, confirmar } from '../componentes/dialogos.js';
+import { configurarAbas, atualizarContadores, abaAtiva, configurarBusca } from '../componentes/barra-ferramentas.js';
+import { avisar } from '../componentes/avisos.js';
 import { criarFormularioModelo, criarFormularioDisparo, criarFormularioUnidade } from './equipamento-forms.js';
 
 const PODE_ESCREVER = sessao.temNivel('OPERADOR');

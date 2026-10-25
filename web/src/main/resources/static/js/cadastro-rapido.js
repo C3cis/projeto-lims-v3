@@ -4,7 +4,9 @@
 //   const novo = await cadastroRapido('localizacao');   // null se cancelar
 import { api } from './api.js';
 import { icone } from './icons.js';
-import { el, abrirDialogo, fecharDialogo, FECHADO, marcarErro, limparErros } from './ui.js';
+import { el } from './utils/dom.js';
+import { abrirDialogo, fecharDialogo, FECHADO } from './componentes/dialogos.js';
+import { marcarErro, limparErros } from './componentes/formularios.js';
 
 const TIPOS = {
     localizacao: {

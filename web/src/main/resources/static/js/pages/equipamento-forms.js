@@ -7,7 +7,10 @@
 import { api } from '../api.js';
 import { pintarIcones } from '../icons.js';
 import { cadastroRapido } from '../cadastro-rapido.js';
-import { el, abrirDialogo, fecharDialogo, marcarErro, limparErros, formatarDataHora, hojeIso } from '../ui.js';
+import { el } from '../utils/dom.js';
+import { formatarDataHora, hojeIso } from '../utils/datas.js';
+import { abrirDialogo, fecharDialogo } from '../componentes/dialogos.js';
+import { marcarErro, limparErros } from '../componentes/formularios.js';
 
 const ROTAS_OPCOES = { localizacoes: '/api/localizacoes/select', fornecedores: '/api/fornecedores/select', projetos: '/api/projetos/select' };
 const LISTA_DO_CADASTRO = { localizacao: 'localizacoes', fornecedor: 'fornecedores', projeto: 'projetos' };

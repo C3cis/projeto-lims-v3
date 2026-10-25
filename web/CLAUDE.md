@@ -14,7 +14,7 @@ Projeto separado do backend (pasta pai, porta 8080), no mesmo repositório. O we
 - Controllers do web só servem páginas (`@Controller` devolvendo template) e o repasse de `/api/**` para o backend. Sem regra de negócio no web.
 - Layout comum em `templates/fragments/layout.html` (`th:fragment` para head, menu e cabeçalho; `th:replace` nas páginas).
 - Cores, espaçamentos, raios e fontes só por variáveis de `tokens.css`. Nada de cor ou tamanho solto.
-- JS em módulos ES pequenos, um por página (`js/pages/pedidos.js`), mais `js/api.js`, `js/ui.js` e `js/icons.js`. Sem JS inline no HTML, sem bibliotecas externas, sem build de front.
+- JS em módulos ES pequenos, um por página (`js/pages/pedidos.js`), mais `js/api.js`, `js/icons.js`, `js/utils/` (funções de apoio) e `js/componentes/` (peças de tela). Sem JS inline no HTML, sem bibliotecas JS externas, sem build de front. Recursos de front só como WebJar (dependência Maven servida pelo Spring em `/webjars/**`, sem internet em tempo de execução): hoje só os ícones `lucide-static`.
 - Dado vindo da API entra no DOM por `textContent` ou elementos criados, nunca por `innerHTML` com template string.
 - Uma única função de `fetch` (`js/api.js`): envia `X-Usuario-Id` e lê o erro do backend no formato `{"erro": "..."}`.
 - Modais e painel lateral com `<dialog>` nativo (Esc fecha, foco preso, botão fechar com `aria-label`).
@@ -47,26 +47,34 @@ src/main/java/cbpf/lims/web/
 src/main/resources/
   templates/fragments/layout.html head, pular, menu(ativo), topo(titulo, subtitulo, acoes), scripts
   templates/                      uma página por tela; componentes.html (guia, fora do menu)
-  static/css/                     tokens.css (design + complementos no fim), app.css
-  static/js/                      api.js, sessao.js, ui.js, icons.js, layout.js, pages/*.js
+  static/css/                     tokens.css (design + complementos no fim), base.css (elementos, layout, menu, cabeçalho),
+                                  componentes/*.css (pessoa, botoes, cards, barra-ferramentas, tabela, chips, formularios,
+                                  dialogos, estados), paginas/*.css (painel, relatorios, login), responsivo.css, impressao.css
+  static/js/                      api.js, sessao.js, guarda.js, icons.js, layout.js, cadastro-rapido.js, pages/*.js
+    utils/                        dom.js (el), texto.js (Não informado, iniciais, normalizar), datas.js, rotulos.js (enums)
+    componentes/                  chips.js, estados.js, dialogos.js, barra-ferramentas.js, formularios.js, avisos.js
+  (WebJar lucide-static)          /webjars/lucide-static/sprite.svg: ícones usados pelo icons.js
   static/imagens/                 logos (CBPF, LIMS)
 docs/design-system/               referência visual (não é servida)
 ```
 
+- JS de apoio: `js/utils/` só transforma dados (montar elemento, texto, datas, rótulos dos enums); `js/componentes/` monta peças de tela e tem o mesmo nome do CSS correspondente (`componentes/dialogos.js` ↔ `css/componentes/dialogos.css`). Cada página importa direto do arquivo de que precisa (não há mais `ui.js`).
+- CSS: um arquivo por componente em `css/componentes/` e por página em `css/paginas/`; estilo novo vai para o arquivo do componente ou da página (ou um novo, ligado no `head` do `layout.html`). A ordem dos `<link>` no `layout.html` importa (empate de regras: vale a última): tokens, base, componentes, páginas, responsivo, impressão.
+- Ícones: Lucide do WebJar `lucide-static` (versão no `pom.xml`; o `webjars-locator-lite` deixa a URL sem versão). As telas usam nomes curtos (`<i data-i="edit">`, `icone('edit')`) e o mapa `LUCIDE` do `js/icons.js` traduz para o nome do Lucide (`edit` → `pencil`). Ícone novo: escolher em lucide.dev e acrescentar no mapa. Dependência nova no `pom.xml` exige parar e subir o web (o DevTools não recarrega jars).
 - Ações do cabeçalho: o `<div class="act" id="acoes">` fica dentro do `<header th:replace=...>`, senão aparece duas vezes.
 - Sessão em `localStorage` (`lims.sessao`: id, nome, nomePerfil, nivelAcesso). Login = `POST /api/usuarios/login` + `GET /api/usuarios/{id}` para o `nivelAcesso`.
 - Menu: Funcionários e Relatórios só para GERENTE (`data-niveis`); o resto para todos.
-- Status: ponto `pendente` (âmbar), `andamento` (azul), `ok` (verde), `off` (cinza), `neg` (vermelho, só REPROVADO). Mapa em `ui.js` (`CLASSE_STATUS`).
+- Status: ponto `pendente` (âmbar), `andamento` (azul), `ok` (verde), `off` (cinza), `neg` (vermelho, só REPROVADO). Mapa em `js/componentes/chips.js` (`CLASSE_STATUS`).
 - Formulário: seção = `<section class="lb-fsec"><h3>`; grupo de rádios (controle segmentado) = `<fieldset class="lb-field"><legend>` + `.lb-seg`.
 
 ## Design × backend (decidido)
 
 - Pedido: tipos `EQUIPAMENTO`/`USO_GERAL`; status `PENDENTE`, `APROVADO`, `REPROVADO`, `CONCLUIDO` (abas por eles); item USO_GERAL usa `descricaoItem`; item tem `observacao`. Sem regra de 10 caracteres na descrição. Ações por perfil: aprovar/reprovar e responder (Gerente), concluir (Operador).
 - Pedidos (tela): Solicitante lista `/meus`, os outros `/api/pedidos`; abas, busca (ID, solicitante) e filtro de tipo são no navegador. Título do detalhe = "Pedido de <tipo>" (a descrição vai numa seção). Sem projeto e sem `POST /{id}/itens` na tela (o PUT já substitui os itens). Ações num modal único (`ACOES` em pedidos.js); a observação só é obrigatória na resposta.
-- Equipamentos (tela): lista por unidade com abas pelo status da unidade; o painel mostra o modelo da unidade clicada com abas Dados, Unidades, Manutenções (lista total filtrada pelas séries) e Pedidos (só Gerente, via relatório). Editar modelo sempre; Adicionar unidades e Inativar só em modelo ATIVO (o backend barra o disparo e não tem reativar). Na edição de unidade, `EM_MANUTENCAO` fica travado (quem muda é o chamado). O "+" de localização, fornecedor e projeto usa `js/cadastro-rapido.js`; `confirmar()` do `ui.js` substitui o `window.confirm`.
+- Equipamentos (tela): lista por unidade com abas pelo status da unidade; o painel mostra o modelo da unidade clicada com abas Dados, Unidades, Manutenções (lista total filtrada pelas séries) e Pedidos (só Gerente, via relatório). Editar modelo sempre; Adicionar unidades e Inativar só em modelo ATIVO (o backend barra o disparo e não tem reativar). Na edição de unidade, `EM_MANUTENCAO` fica travado (quem muda é o chamado). O "+" de localização, fornecedor e projeto usa `js/cadastro-rapido.js`; `confirmar()` de `js/componentes/dialogos.js` substitui o `window.confirm`.
 - Manutenções (tela): lista de `?filtro=` do backend (select "Todos / Urgentes / Preventivas em 30 dias") com abas por status, busca e tipo no navegador. Formulário de abrir: unidade agrupada por modelo, só DISPONIVEL/EM_USO (vem de `GET /api/equipamentos`, porque `/api/unidades/select` não tem status); responsável = usuários ativos, começa em quem está logado. Edição: unidade fixa e `dataProximaPreventiva`. Encerrar num modal com notas obrigatórias; cancelar com `confirmar()`. "Abrir equipamento" leva a `/equipamentos?unidade=N`.
 - Funcionários (tela): tabela (não cards) com abas por status e `/contagem`; selo de perfil pelo nível de `/api/perfis`; filtro por perfil. Só Gerente escreve: cadastrar (senha 8+ com confirmação no web), editar (senha vazia mantém), status (ATIVO/FERIAS/INATIVO pela linha e pelo painel) e excluir (apaga; registros antigos viram "Edição por Ex-Funcionário"). A linha "(você)" não oferece status nem excluir. Painel mostra as limitações do nível (`/api/perfis/{id}/limitacoes`).
-- Diálogos: todo fechamento passa por `fecharDialogo()` (Esc, `[data-fechar]`, clique fora), que dispara `lb-fechado` (constante `FECHADO` do `ui.js`). Não usar o evento nativo `close`: o Chrome do preview não entrega e o `confirmar()` ficava sem resposta.
+- Diálogos: todo fechamento passa por `fecharDialogo()` (Esc, `[data-fechar]`, clique fora), que dispara `lb-fechado` (constante `FECHADO` de `js/componentes/dialogos.js`). Não usar o evento nativo `close`: o Chrome do preview não entrega e o `confirmar()` ficava sem resposta.
 - Prioridade tem 4 valores (`BAIXA`, `MEDIA`, `ALTA`, `URGENTE`) em pedido e manutenção.
 - Equipamentos: uma linha por unidade (`EquipamentoItem`). Série é gerada pelo backend; "Quantidade" (1 a 50) só no cadastro; "Projeto" opcional; "Adicionar unidades" usa o disparo. Edição de unidade: localização, data de aquisição, status.
 - Manutenção: sem campos de data de início e status no cadastro (o backend preenche); tipos `PREVENTIVA`, `CORRETIVA`, `PREDITIVA`; responsável obrigatório (sem "Não atribuído"); ações Iniciar, Encerrar (notas técnicas), Cancelar. Faixa usa `/contagem` (total, urgentes, andamento, proximos).

@@ -2,11 +2,16 @@
 // As linhas têm o formato de PedidoLinha (backend) + descricao, que ainda falta na PedidoLinha.
 import { api } from '../api.js';
 import { icone } from '../icons.js';
-import {
-    el, valorOu, formatarData, rotulo, pontoStatus, chipPrioridade, estadoVazio, linhaUnica,
-    abrirDialogo, fecharDialogo, configurarAbas, atualizarContadores, abaAtiva, configurarBusca,
-    normalizar, marcarErro, limparErros, avisar, ROTULOS, FECHADO
-} from '../ui.js';
+import { el } from '../utils/dom.js';
+import { valorOu, normalizar } from '../utils/texto.js';
+import { formatarData } from '../utils/datas.js';
+import { rotulo, ROTULOS } from '../utils/rotulos.js';
+import { pontoStatus, chipPrioridade } from '../componentes/chips.js';
+import { estadoVazio, linhaUnica } from '../componentes/estados.js';
+import { abrirDialogo, fecharDialogo, FECHADO } from '../componentes/dialogos.js';
+import { configurarAbas, atualizarContadores, abaAtiva, configurarBusca } from '../componentes/barra-ferramentas.js';
+import { marcarErro, limparErros } from '../componentes/formularios.js';
+import { avisar } from '../componentes/avisos.js';
 
 const PEDIDOS = [
     { id: 5, descricao: 'Troca dos chips de memória', tipoPedido: 'EQUIPAMENTO', nomeSolicitante: 'Juliano Rocha', prioridade: 'URGENTE', status: 'PENDENTE', totalItens: 2, dataPedido: '2026-10-20T09:12:00' },

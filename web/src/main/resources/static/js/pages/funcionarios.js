@@ -6,11 +6,16 @@
 import { api } from '../api.js';
 import { icone, pintarIcones } from '../icons.js';
 import { sessao } from '../sessao.js';
-import {
-    el, valorOu, formatarDataHora, rotulo, pontoStatus, iniciais, estadoVazio, linhaUnica, carregando,
-    abrirDialogo, fecharDialogo, configurarAbas, atualizarContadores, abaAtiva, configurarBusca, normalizar,
-    marcarErro, limparErros, avisar, confirmar
-} from '../ui.js';
+import { el } from '../utils/dom.js';
+import { valorOu, iniciais, normalizar } from '../utils/texto.js';
+import { formatarDataHora } from '../utils/datas.js';
+import { rotulo } from '../utils/rotulos.js';
+import { pontoStatus } from '../componentes/chips.js';
+import { estadoVazio, linhaUnica, carregando } from '../componentes/estados.js';
+import { abrirDialogo, fecharDialogo, confirmar } from '../componentes/dialogos.js';
+import { configurarAbas, atualizarContadores, abaAtiva, configurarBusca } from '../componentes/barra-ferramentas.js';
+import { marcarErro, limparErros } from '../componentes/formularios.js';
+import { avisar } from '../componentes/avisos.js';
 
 const EH_GERENTE = sessao.isGerente();
 const ID_LOGADO = sessao.obter()?.id;
