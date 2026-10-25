@@ -1,0 +1,41 @@
+<!-- @dsCard group="Telas" width=1200 height=800 subtitle="Novo pedido — tipo + formulário num só modal" -->
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<div class="lb lb-overlay">
+<div class="lb-modal">
+  <div class="lb-mh"><div><h2>Novo pedido</h2><p>Escolha o tipo e descreva o que você precisa.</p></div><span class="lb-iconbtn" title="Fechar"><i data-i="x"></i></span></div>
+  <div class="lb-mb">
+    <div class="types">
+      <div class="opt on"><span class="ic"><i data-i="box"></i></span><div><b>Equipamento</b><span>Solicitar equipamentos ou peças</span></div><span class="radio"><i data-i="checkmark"></i></span></div>
+      <div class="opt"><span class="ic"><i data-i="wrench"></i></span><div><b>Manutenção</b><span>Reparo ou revisão de um equipamento</span></div><span class="radio"></span></div>
+    </div>
+    <div class="lb-grid2">
+      <div class="lb-field"><label>Prioridade</label><div class="lb-seg"><span>Baixa</span><span class="on">Média</span><span>Alta</span></div></div>
+      <div class="lb-field"><label>Projeto</label><div class="pj"><div class="lb-input"><span class="grow">Sem projeto vinculado</span><i data-i="down"></i></div><span class="lb-iconbtn" title="Novo projeto"><i data-i="plus"></i></span></div></div>
+    </div>
+    <div class="lb-field"><label>Descrição<i>*</i></label><div class="lb-input area ph">Descreva o pedido…</div><div class="lb-help"><span>Mínimo de 10 caracteres</span><span>0 / 10</span></div></div>
+    <div class="lb-fsec items"><h4>Itens do pedido</h4>
+      <div class="item"><div class="lb-field"><label>Equipamento<i>*</i></label><div class="lb-input ph"><span class="grow">Selecione um equipamento</span><i data-i="down"></i></div></div>
+        <div class="lb-field"><label>Qtd.</label><div class="lb-input">1</div></div><span class="lb-iconbtn danger" title="Remover"><i data-i="trash"></i></span></div>
+      <a class="lb-link add"><i data-i="plus"></i>Adicionar item</a>
+    </div>
+  </div>
+  <div class="lb-mf"><button class="lb-btn">Cancelar</button><button class="lb-btn lb-btn--primary">Cadastrar pedido</button></div>
+</div>
+</div>
+<style>
+  body { margin: 0; }
+  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .opt.on { border: 1.5px solid var(--blue-600); background: var(--blue-50); }
+  .opt .ic { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--surface-0); color: var(--blue-600); display: grid; place-items: center; border: 1px solid var(--border); }
+  .opt b { display: block; font-size: 14px; }
+  .opt div span { font-size: 12px; color: var(--ink-muted); }
+  .radio { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #c3ccda; display: grid; place-items: center; color: #fff; }
+  .opt.on .radio { background: var(--blue-600); border-color: var(--blue-600); }
+  .radio [data-i] { width: 12px; height: 12px; }
+  .pj { display: flex; gap: 8px; } .pj .lb-input { flex: 1; } .pj .lb-iconbtn { width: 40px; height: 40px; }
+  .item { display: grid; grid-template-columns: 1fr 80px 40px; gap: 10px; align-items: end; }
+  .item .lb-iconbtn { width: 40px; height: 40px; }
+  .add { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; } .add [data-i] { width: 14px; height: 14px; }
+</style>
+<script src="../bundle.js"></script><script>window.Lab && Lab.paint();</script>

@@ -1,0 +1,23 @@
+.lb-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-4); }
+.lb-cartao {
+  display: flex; gap: var(--space-3); align-items: flex-start; width: 100%; padding: var(--space-4);
+  text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+}
+.lb-cartao:hover { border-color: var(--blue-600); }
+.lb-cartao b { display: block; font-size: 14px; }
+.lb-cartao .sub { display: block; font-size: 12px; color: var(--ink-muted); }
+.lb-cartao .lb-chips { margin-top: var(--space-2); }
+.lb-relatorio { display: flex; flex-direction: column; gap: 18px; }
+.lb-relbarra { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.lb-relbarra .muted { margin-left: auto; font-size: 12px; }
+.lb-field--linha { flex-direction: row; align-items: center; gap: var(--space-2); }
+.lb-cabeca--rel { align-items: center; margin-bottom: var(--space-4); }
+.lb-cabeca--rel > span:last-child { margin-left: auto; }
+.lb-reltitulo { font-size: 20px; line-height: 28px; }
+.lb-dl--cinco { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.lb-relatorio .lb-quote { margin-top: var(--space-4); }
+.lb-strip .n.lb-n--data { font-size: 18px; }
+.lb-h2acoes { display: inline-flex; align-items: center; gap: var(--space-4); }
+.lb-csv { display: inline-flex; align-items: center; gap: 4px; }
+.lb-csv [data-i] { width: 14px; height: 14px; }

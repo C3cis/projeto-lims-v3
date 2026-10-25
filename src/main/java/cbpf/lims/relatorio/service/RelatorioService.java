@@ -38,7 +38,6 @@ public class RelatorioService {
     private final PedidoService pedidoService;
     private final RelatorioMapper relatorioMapper;
 
-    // Cards da tela de relatórios, com os mesmos filtros da busca de modelos
     @Transactional(readOnly = true)
     public List<RelatorioEquipamentoCard> listarEquipamentos(String nome, String fabricante, String tipo,
             StatusEquipamento status) {
@@ -51,7 +50,6 @@ public class RelatorioService {
         List<UnidadeDetalhe> unidades = unidadeService.listarDetalhesPorModelo(idEquipamento);
         List<Integer> idsUnidade = unidades.stream().map(UnidadeDetalhe::id).toList();
 
-        // Projetos e chamados de todas as unidades em uma consulta cada, depois agrupados por unidade
         Map<Integer, List<UnidadeProjeto>> projetosPorUnidade = projetoService.listarProjetosDasUnidades(idsUnidade).stream()
                 .collect(Collectors.groupingBy(UnidadeProjeto::idUnidade));
         Map<Integer, List<ManutencaoDetalhe>> manutencoesPorUnidade = manutencaoService.listarDetalhesPorUnidades(idsUnidade).stream()

@@ -12,7 +12,8 @@ body:
       "idUsuarioResponsavel": {{tecnicoId}},
       "tipo": "ESTETICA",
       "prioridade": "URGENTE",
-      "descricao": "Calibração periódica (Postman)"
+      "descricao": "Calibração periódica (Postman)",
+      "dataAgendamento": "2027-01-15"
     }
 scripts:
   - type: afterResponse

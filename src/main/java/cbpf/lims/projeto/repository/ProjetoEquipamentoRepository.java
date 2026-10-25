@@ -29,7 +29,6 @@ public interface ProjetoEquipamentoRepository extends JpaRepository<ProjetoEquip
             """)
     List<TotalUnidadesPorProjeto> contarUnidadesPorProjeto();
 
-    // Projeção do Spring Data: cada linha da consulta acima vira um objeto com estes getters
     interface TotalUnidadesPorProjeto {
 
         Integer getIdProjeto();

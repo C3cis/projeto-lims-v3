@@ -20,7 +20,7 @@ public record ManutencaoDetalhe(
         String notasTecnicas,
         LocalDateTime dataInicio,
         LocalDateTime dataFim,
-        LocalDate dataProximaPreventiva,
+        LocalDate dataAgendamento,
         LocalDateTime dataCriacao,
         String criadoPor,
         LocalDateTime dataAtualizacao,

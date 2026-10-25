@@ -1,0 +1,37 @@
+<!-- @dsCard group="Telas" width=1200 height=780 subtitle="Pedidos — lista com abas por status" -->
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<div class="lb lb-shell">
+<aside class="lb-menu">
+  <div class="lb-logo"><b>L</b>Laboratório</div>
+  <p class="grp">Operação</p>
+  <div class="lb-nav"><i data-i="grid"></i>Meu Painel</div>
+  <div class="lb-nav on"><i data-i="inbox"></i>Pedidos<span class="badge">3</span></div>
+  <div class="lb-nav"><i data-i="wrench"></i>Manutenções</div>
+  <p class="grp">Cadastros</p>
+  <div class="lb-nav"><i data-i="box"></i>Equipamentos</div>
+  <div class="lb-nav"><i data-i="users"></i>Funcionários</div>
+  <p class="grp">Análise</p>
+  <div class="lb-nav"><i data-i="chart"></i>Relatórios</div>
+  <div class="lb-foot"><div class="lb-avatar">AP</div><div><span>Administrador</span><small>ADMIN</small></div><i data-i="logout" style="margin-left:auto;width:16px;height:16px"></i></div>
+</aside>
+<main class="lb-main">
+<header class="lb-top"><div><h1>Pedidos</h1><p>Solicitações de equipamentos e manutenções do laboratório</p></div><div class="act"><button class="lb-btn lb-btn--primary"><i data-i="plus"></i>Novo pedido</button></div></header>
+<section class="lb-strip">
+  <div><i data-i="clock"></i><span class="n">3</span><span class="l">Pendentes</span></div>
+  <div><i data-i="wrench"></i><span class="n">0</span><span class="l">Em andamento</span></div>
+  <div><i data-i="check"></i><span class="n">0</span><span class="l">Concluídos</span></div>
+  <div><i data-i="alert" class="bad"></i><span class="n late">2</span><span class="l">Prioridade<br>alta</span></div>
+</section>
+<div class="lb-toolbar"><div class="lb-tabs"><span class="on">Todos<em>3</em></span><span>Pendentes<em>3</em></span><span>Em andamento<em>0</em></span><span>Concluídos<em>0</em></span></div><div class="lb-tools"><label class="lb-searchbox"><i data-i="search"></i>Buscar por descrição ou ID…</label><button class="lb-btn"><i data-i="filter"></i>Tipo</button></div></div>
+<section class="lb-list">
+<div class="lb-row head" style="grid-template-columns: 1fr 128px 84px 100px 92px 76px; gap: 12px;"><span>Pedido</span><span>Tipo</span><span>Prioridade</span><span>Status</span><span>Data</span><span></span></div>
+<div class="lb-row" style="grid-template-columns: 1fr 128px 84px 100px 92px 76px; gap: 12px;"><div class="main"><b>Preciso que arrume os chips de memória</b><span><span class="mono">#5</span> · Solicitante não informado</span></div><span class="lb-tag"><i data-i="wrench"></i>Manutenção</span><span><span class="lb-prio lb-prio--alta">Alta</span></span><span class="lb-status">Pendente</span><span class="muted">06/05/2026</span><div class="end"><span class="lb-iconbtn" title="Visualizar"><i data-i="eye"></i></span><span class="lb-iconbtn" title="Editar"><i data-i="edit"></i></span></div></div>
+<div class="lb-row" style="grid-template-columns: 1fr 128px 84px 100px 92px 76px; gap: 12px;"><div class="main"><b>Preciso de uma construção de chips para colocar nos…</b><span><span class="mono">#4</span> · Solicitante não informado</span></div><span class="lb-tag"><i data-i="box"></i>Equipamento</span><span><span class="lb-prio lb-prio--alta">Alta</span></span><span class="lb-status">Pendente</span><span class="muted">06/05/2026</span><div class="end"><span class="lb-iconbtn" title="Visualizar"><i data-i="eye"></i></span><span class="lb-iconbtn" title="Editar"><i data-i="edit"></i></span></div></div>
+<div class="lb-row" style="grid-template-columns: 1fr 128px 84px 100px 92px 76px; gap: 12px;"><div class="main"><b>Preciso de mais chips de alto desempenho para as im…</b><span><span class="mono">#2</span> · Solicitante não informado</span></div><span class="lb-tag"><i data-i="box"></i>Equipamento</span><span><span class="lb-prio lb-prio--media">Média</span></span><span class="lb-status">Pendente</span><span class="muted">06/05/2026</span><div class="end"><span class="lb-iconbtn" title="Visualizar"><i data-i="eye"></i></span><span class="lb-iconbtn" title="Editar"><i data-i="edit"></i></span></div></div>
+<div class="lb-listfoot"><span>3 pedidos</span><span>Ordenado por data · mais recentes primeiro</span></div></section>
+</main>
+</div>
+<style>
+  body { margin: 0; }
+</style>
+<script src="../bundle.js"></script><script>window.Lab && Lab.paint();</script>

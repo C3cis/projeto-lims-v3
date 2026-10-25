@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manutenções')}"></head>
+<body>
+<a th:replace="~{fragments/layout :: pular}"></a>
+<div class="lb-shell">
+    <nav th:replace="~{fragments/layout :: menu('manutencoes')}"></nav>
+    <main class="lb-main" id="conteudo">
+        <header th:replace="~{fragments/layout :: topo('Manutenções', 'Chamados abertos, em andamento e preventivas dos equipamentos', ~{::#acoes})}">
+            <div class="act" id="acoes">
+                <button type="button" class="lb-btn lb-btn--primary" id="btn-nova" data-niveis="TECNICO"><i data-i="plus"></i>Nova manutenção</button>
+            </div>
+        </header>
+
+        <section class="lb-strip" aria-label="Chamados em números">
+            <div><i data-i="wrench"></i><span class="n" id="n-total">…</span><span class="l">Chamados
+registrados</span></div>
+            <div><i data-i="alert" id="i-urgentes"></i><span class="n" id="n-urgentes">…</span><span class="l">Urgentes
+em aberto</span></div>
+            <div><i data-i="clock"></i><span class="n" id="n-andamento">…</span><span class="l">Em
+andamento</span></div>
+            <div><i data-i="calendar" id="i-proximos"></i><span class="n" id="n-proximos">…</span><span class="l">Preventivas
+nos próximos 30 dias</span></div>
+        </section>
+
+        <div class="lb-toolbar">
+            <div class="lb-tabs" role="group" aria-label="Filtrar por status" id="abas">
+                <button type="button" data-filtro="TODOS" aria-pressed="true">Todos<em></em></button>
+                <button type="button" data-filtro="ABERTA" aria-pressed="false">Abertos<em></em></button>
+                <button type="button" data-filtro="EM_ANDAMENTO" aria-pressed="false">Em andamento<em></em></button>
+                <button type="button" data-filtro="CONCLUIDA" aria-pressed="false">Concluídos<em></em></button>
+                <button type="button" data-filtro="CANCELADA" aria-pressed="false">Cancelados<em></em></button>
+            </div>
+            <div class="lb-tools">
+                <div class="lb-search">
+                    <label for="busca" class="sr-only">Buscar chamado</label>
+                    <i data-i="search"></i>
+                    <input id="busca" class="lb-input" type="search" placeholder="Buscar por equipamento, série ou responsável">
+                </div>
+                <label for="filtro-backend" class="sr-only">Mostrar</label>
+                <select id="filtro-backend" class="lb-input lb-input--compacto">
+                    <option value="total">Todos os chamados</option>
+                    <option value="urgentes">Urgentes em aberto</option>
+                    <option value="proximos">Agendados em 30 dias</option>
+                </select>
+                <label for="filtro-tipo" class="sr-only">Filtrar por tipo</label>
+                <select id="filtro-tipo" class="lb-input lb-input--compacto">
+                    <option value="">Todos os tipos</option>
+                    <option value="PREVENTIVA">Preventiva</option>
+                    <option value="CORRETIVA">Corretiva</option>
+                    <option value="PREDITIVA">Preditiva</option>
+                </select>
+            </div>
+        </div>
+
+        <section class="lb-tablebox" aria-labelledby="titulo-lista">
+            <h2 id="titulo-lista" class="sr-only">Lista de chamados</h2>
+            <div class="lb-tablescroll">
+                <table class="lb-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Chamado</th>
+                        <th scope="col">Equipamento</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Responsável</th>
+                        <th scope="col">Prioridade</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Abertura</th>
+                        <th scope="col">Agendamento</th>
+                        <th scope="col" class="acoes"><span class="sr-only">Ações</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+            <div class="lb-tablefoot"><span id="rodape-lista"></span><span>Mais recentes primeiro</span></div>
+        </section>
+    </main>
+</div>
+
+<dialog class="lb-drawer" id="painel" aria-labelledby="painel-titulo">
+    <div class="lb-mh">
+        <div class="lb-cabeca">
+            <span class="lb-thumb lb-thumb--grande"><i data-i="wrench"></i></span>
+            <div>
+                <p class="sobre" id="painel-sobre"></p>
+                <h2 id="painel-titulo">Chamado</h2>
+                <p class="mono" id="painel-serie"></p>
+                <div class="lb-chips" id="painel-chips"></div>
+            </div>
+        </div>
+        <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+    </div>
+    <div class="lb-mb" id="painel-corpo"></div>
+    <div class="lb-mf" id="painel-acoes"></div>
+</dialog>
+
+<dialog class="lb-modal" id="modal-manutencao" aria-labelledby="form-titulo">
+    <form class="lb-dialogform" id="form-manutencao" novalidate>
+        <div class="lb-mh">
+            <div>
+                <h2 id="form-titulo">Nova manutenção</h2>
+                <p id="form-sub">Abre o chamado agora e põe a unidade em manutenção.</p>
+            </div>
+            <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+        </div>
+        <div class="lb-mb">
+            <p class="lb-aviso err" id="form-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
+
+            <div class="lb-field" id="campo-unidade">
+                <label for="f-unidade">Equipamento <span class="obrig" aria-hidden="true">*</span></label>
+                <select id="f-unidade" name="idUnidade" class="lb-input" required aria-describedby="f-unidade-ajuda"></select>
+                <p class="lb-help" id="f-unidade-ajuda" data-padrao="Só aparecem unidades disponíveis ou em uso.">Só aparecem unidades disponíveis ou em uso.</p>
+            </div>
+            <div class="lb-field" id="campo-unidade-fixa" hidden>
+                <span class="lb-rotulo">Equipamento</span>
+                <p id="f-unidade-fixa"></p>
+            </div>
+
+            <fieldset class="lb-field">
+                <legend>Tipo de manutenção <span class="obrig" aria-hidden="true">*</span></legend>
+                <div class="lb-seg">
+                    <input type="radio" id="tipo-preventiva" name="tipo" value="PREVENTIVA" checked><label for="tipo-preventiva">Preventiva</label>
+                    <input type="radio" id="tipo-corretiva" name="tipo" value="CORRETIVA"><label for="tipo-corretiva">Corretiva</label>
+                    <input type="radio" id="tipo-preditiva" name="tipo" value="PREDITIVA"><label for="tipo-preditiva">Preditiva</label>
+                </div>
+            </fieldset>
+
+            <div class="lb-grid2">
+                <div class="lb-field">
+                    <label for="f-responsavel">Responsável <span class="obrig" aria-hidden="true">*</span></label>
+                    <select id="f-responsavel" name="idUsuarioResponsavel" class="lb-input" required></select>
+                    <p class="lb-help" data-padrao="Só funcionários ativos.">Só funcionários ativos.</p>
+                </div>
+                <div class="lb-field">
+                    <label for="f-agendamento">Agendamento <span class="obrig" aria-hidden="true">*</span></label>
+                    <input id="f-agendamento" name="dataAgendamento" class="lb-input" type="date" required>
+                    <p class="lb-help" data-padrao="Dia marcado para o serviço (hoje ou depois).">Dia marcado para o serviço (hoje ou depois).</p>
+                </div>
+            </div>
+
+            <fieldset class="lb-field">
+                <legend>Prioridade <span class="obrig" aria-hidden="true">*</span></legend>
+                <div class="lb-seg">
+                    <input type="radio" id="prio-baixa" name="prioridade" value="BAIXA"><label for="prio-baixa">Baixa</label>
+                    <input type="radio" id="prio-media" name="prioridade" value="MEDIA" checked><label for="prio-media">Média</label>
+                    <input type="radio" id="prio-alta" name="prioridade" value="ALTA"><label for="prio-alta">Alta</label>
+                    <input type="radio" id="prio-urgente" name="prioridade" value="URGENTE"><label for="prio-urgente">Urgente</label>
+                </div>
+            </fieldset>
+
+            <div class="lb-field">
+                <label for="f-descricao">Descrição</label>
+                <textarea id="f-descricao" name="descricao" class="lb-input" placeholder="O que está acontecendo ou o que precisa ser feito"></textarea>
+            </div>
+        </div>
+        <div class="lb-mf">
+            <span class="meta" id="form-meta"></span>
+            <button type="button" class="lb-btn" data-fechar>Cancelar</button>
+            <button type="submit" class="lb-btn lb-btn--primary" id="btn-salvar">Abrir chamado</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="lb-modal lb-modal--estreito" id="modal-encerrar" aria-labelledby="encerrar-titulo">
+    <form class="lb-dialogform" id="form-encerrar" novalidate>
+        <div class="lb-mh">
+            <div>
+                <h2 id="encerrar-titulo">Encerrar chamado</h2>
+                <p id="encerrar-sub">A unidade volta para Disponível.</p>
+            </div>
+            <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+        </div>
+        <div class="lb-mb">
+            <p class="lb-aviso err" id="encerrar-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
+            <div class="lb-field">
+                <label for="f-notas">Notas técnicas <span class="obrig" aria-hidden="true">*</span></label>
+                <textarea id="f-notas" name="notasTecnicas" class="lb-input" required placeholder="O que foi feito, peças trocadas, testes"></textarea>
+                <p class="lb-help"></p>
+            </div>
+        </div>
+        <div class="lb-mf">
+            <button type="button" class="lb-btn" data-fechar>Voltar</button>
+            <button type="submit" class="lb-btn lb-btn--primary" id="btn-encerrar">Encerrar chamado</button>
+        </div>
+    </form>
+</dialog>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script type="module" th:src="@{/js/pages/manutencoes.js}"></script>
+</body>
+</html>

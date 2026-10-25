@@ -1,0 +1,39 @@
+<!-- @dsCard group="Telas" width=1200 height=780 subtitle="Funcionários — cards de pessoa com nível de acesso" -->
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<div class="lb lb-shell">
+<aside class="lb-menu">
+  <div class="lb-logo"><b>L</b>Laboratório</div>
+  <p class="grp">Operação</p>
+  <div class="lb-nav"><i data-i="grid"></i>Meu Painel</div>
+  <div class="lb-nav"><i data-i="inbox"></i>Pedidos<span class="badge">3</span></div>
+  <div class="lb-nav"><i data-i="wrench"></i>Manutenções</div>
+  <p class="grp">Cadastros</p>
+  <div class="lb-nav"><i data-i="box"></i>Equipamentos</div>
+  <div class="lb-nav on"><i data-i="users"></i>Funcionários</div>
+  <p class="grp">Análise</p>
+  <div class="lb-nav"><i data-i="chart"></i>Relatórios</div>
+  <div class="lb-foot"><div class="lb-avatar">AP</div><div><span>Administrador</span><small>ADMIN</small></div><i data-i="logout" style="margin-left:auto;width:16px;height:16px"></i></div>
+</aside>
+<main class="lb-main">
+<header class="lb-top"><div><h1>Funcionários</h1><p>Pessoas com acesso ao sistema</p></div><div class="act"><button class="lb-btn lb-btn--primary"><i data-i="plus"></i>Novo funcionário</button></div></header>
+<div class="lb-toolbar"><div class="lb-tabs"><span class="on">Todos<em>4</em></span><span>Administradores<em>1</em></span><span>Técnicos<em>3</em></span></div><div class="lb-tools"><label class="lb-searchbox"><i data-i="search"></i>Buscar por nome ou e-mail…</label></div></div>
+<section class="people">
+<article class="pc"><div class="ph"><div class="lb-avatar big adm">AP</div><div class="lb-tools"><div class="end"><span class="lb-iconbtn" title="Visualizar"><i data-i="eye"></i></span><span class="lb-iconbtn" title="Editar"><i data-i="edit"></i></span></div></div></div><b>Administrador Principal</b><span class="em"><i data-i="mail"></i>adm@cbpf.gov.br</span><span class="lb-role lb-role--admin"><i data-i="shield"></i>Administrador</span></article>
+<article class="pc"><div class="ph"><div class="lb-avatar big">AP</div><div class="lb-tools"><div class="end"><span class="lb-iconbtn" title="Visualizar"><i data-i="eye"></i></span><span class="lb-iconbtn" title="Editar"><i data-i="edit"></i></span></div></div></div><b>Administrador Principal</b><span class="em"><i data-i="mail"></i>admin@cbpf.gov.br</span><span class="lb-role lb-role--tec"><i data-i="wrench"></i>Técnico</span></article>
+<article class="pc"><div class="ph"><div class="lb-avatar big">RM</div><div class="lb-tools"><div class="end"><span class="lb-iconbtn" title="Visualizar"><i data-i="eye"></i></span><span class="lb-iconbtn" title="Editar"><i data-i="edit"></i></span></div></div></div><b>Rosa Mosqueta</b><span class="em"><i data-i="mail"></i>rosa@cbpf.gov.br</span><span class="lb-role lb-role--tec"><i data-i="wrench"></i>Técnico</span></article>
+<article class="pc"><div class="ph"><div class="lb-avatar big">R</div><div class="lb-tools"><div class="end"><span class="lb-iconbtn" title="Visualizar"><i data-i="eye"></i></span><span class="lb-iconbtn" title="Editar"><i data-i="edit"></i></span></div></div></div><b>Rosinha</b><span class="em"><i data-i="mail"></i>tec@cbpf.gov.br</span><span class="lb-role lb-role--tec"><i data-i="wrench"></i>Técnico</span></article>
+</section>
+</main>
+</div>
+<style>
+  body { margin: 0; }
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .pc { background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .pc .ph { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; margin-bottom: 8px; }
+  .pc .big { width: 48px; height: 48px; font-size: 16px; background: var(--navy-850); }
+  .pc .big.adm { background: var(--blue-600); }
+  .pc b { font-size: 15px; }
+  .pc .em { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-muted); margin-bottom: 8px; }
+  .pc .em [data-i] { width: 14px; height: 14px; }
+</style>
+<script src="../bundle.js"></script><script>window.Lab && Lab.paint();</script>

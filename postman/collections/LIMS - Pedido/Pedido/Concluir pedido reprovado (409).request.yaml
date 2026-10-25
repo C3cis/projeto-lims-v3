@@ -3,7 +3,7 @@ url: "{{baseUrl}}/api/pedidos/{{pedido2Id}}/status"
 method: PATCH
 headers:
   Content-Type: application/json
-  X-Usuario-Id: "{{operadorId}}"
+  X-Usuario-Id: "{{gerenteId}}"
 body:
   type: text
   content: |-

@@ -25,12 +25,10 @@ public class PedidoItem {
     @Column(name = "ID_ITEM_13")
     private Integer id;
 
-    // Mesmo schema: FK real e @ManyToOne
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ID_PEDIDO_13", nullable = false)
     private Pedido pedido;
 
-    // EQUIPAMENTO_MODELO_07 (lims_equipamentos): só o ID, validado pelo EquipamentoService
     @Column(name = "ID_EQUIPAMENTO_13")
     private Integer idEquipamento;
 

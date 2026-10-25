@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entrar')}"></head>
+<body>
+<main class="lb-login">
+    <section class="marca" aria-label="Sobre o sistema">
+        <div class="selo"><img th:src="@{/imagens/logoLIMS-icone.png}" alt=""></div>
+        <div class="txt">
+            <p class="sobre">LIMS · CBPF</p>
+            <h1>Laboratory Information Management System</h1>
+            <p class="apoio">Equipamentos, pedidos e manutenções do laboratório em um só lugar.</p>
+        </div>
+        <div class="pontos" aria-hidden="true"></div>
+        <p class="rodape">Centro Brasileiro de Pesquisas Físicas</p>
+    </section>
+
+    <section class="entrada">
+        <form class="caixa lb-form" id="form-login" novalidate>
+            <div>
+                <h2>Entrar</h2>
+                <p class="sub">Use seu e-mail institucional para acessar o sistema.</p>
+            </div>
+
+            <p class="lb-aviso err" id="login-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
+
+            <div class="lb-field">
+                <label for="email">E-mail institucional</label>
+                <div class="lb-inputicon">
+                    <i data-i="mail"></i>
+                    <input class="lb-input" id="email" name="email" type="email" autocomplete="username"
+                           placeholder="seu.nome@cbpf.br" aria-describedby="email-ajuda" required>
+                </div>
+                <p class="lb-help" id="email-ajuda"></p>
+            </div>
+
+            <div class="lb-field">
+                <label for="senha">Senha</label>
+                <div class="lb-inputicon lb-senha">
+                    <i data-i="lock"></i>
+                    <input class="lb-input" id="senha" name="senha" type="password" autocomplete="current-password"
+                           aria-describedby="senha-ajuda" required>
+                    <button type="button" class="ver" id="ver-senha" aria-label="Mostrar senha" aria-pressed="false"><i data-i="eye"></i></button>
+                </div>
+                <p class="lb-help" id="senha-ajuda"></p>
+            </div>
+
+            <button type="submit" class="lb-btn lb-btn--primary lb-btn--block" id="btn-entrar">Acessar sistema</button>
+        </form>
+    </section>
+</main>
+<script type="module" th:src="@{/js/pages/login.js}"></script>
+</body>
+</html>

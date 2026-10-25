@@ -52,7 +52,6 @@ public class GlobalExceptionHandler {
         return new ErroResposta(ex.getMessage());
     }
 
-    // Bean Validation (@Valid): junta as mensagens dos campos inválidos
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErroResposta tratarValidacao(MethodArgumentNotValidException ex) {
@@ -62,7 +61,6 @@ public class GlobalExceptionHandler {
         return new ErroResposta(mensagem);
     }
 
-    // Validação direto em parâmetros do método, por exemplo uma lista no corpo (List<@Valid ...>)
     @ExceptionHandler(HandlerMethodValidationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErroResposta tratarValidacaoDeParametros(HandlerMethodValidationException ex) {
@@ -81,14 +79,12 @@ public class GlobalExceptionHandler {
         return new ErroResposta(mensagem);
     }
 
-    // JSON malformado ou valor de enum inexistente
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErroResposta tratarCorpoInvalido(HttpMessageNotReadableException ex) {
         return new ErroResposta("Corpo da requisição inválido ou com valor não permitido");
     }
 
-    // Parâmetro de rota ou query com tipo errado, por exemplo /api/perfis/abc
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErroResposta tratarTipoInvalido(MethodArgumentTypeMismatchException ex) {

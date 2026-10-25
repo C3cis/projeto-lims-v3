@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedidos')}"></head>
+<body>
+<a th:replace="~{fragments/layout :: pular}"></a>
+<div class="lb-shell">
+    <nav th:replace="~{fragments/layout :: menu('pedidos')}"></nav>
+    <main class="lb-main" id="conteudo">
+        <header th:replace="~{fragments/layout :: topo('Pedidos', 'Solicitações de equipamentos e de materiais de uso geral', ~{::#acoes})}">
+            <div class="act" id="acoes">
+                <button type="button" class="lb-btn lb-btn--primary" id="btn-novo" data-niveis="SOLICITANTE,OPERADOR"><i data-i="plus"></i>Novo pedido</button>
+            </div>
+        </header>
+
+        <section class="lb-strip" aria-label="Pedidos por situação">
+            <div><i data-i="clock"></i><span class="n" id="n-pendentes">…</span><span class="l">Pendentes
+aguardando decisão</span></div>
+            <div><i data-i="clipboard"></i><span class="n" id="n-aprovados">…</span><span class="l">Aprovados
+aguardando conclusão</span></div>
+            <div><i data-i="check"></i><span class="n" id="n-concluidos">…</span><span class="l">Concluídos</span></div>
+            <div><i data-i="alert" id="i-fortes"></i><span class="n" id="n-fortes">…</span><span class="l">Urgentes ou alta
+em aberto</span></div>
+        </section>
+
+        <div class="lb-toolbar">
+            <div class="lb-tabs" role="group" aria-label="Filtrar por status" id="abas">
+                <button type="button" data-filtro="TODOS" aria-pressed="true">Todos<em></em></button>
+                <button type="button" data-filtro="PENDENTE" aria-pressed="false">Pendentes<em></em></button>
+                <button type="button" data-filtro="APROVADO" aria-pressed="false">Aprovados<em></em></button>
+                <button type="button" data-filtro="REPROVADO" aria-pressed="false">Reprovados<em></em></button>
+                <button type="button" data-filtro="CONCLUIDO" aria-pressed="false">Concluídos<em></em></button>
+            </div>
+            <div class="lb-tools">
+                <div class="lb-search">
+                    <label for="busca" class="sr-only">Buscar pedido</label>
+                    <i data-i="search"></i>
+                    <input id="busca" class="lb-input" type="search" placeholder="Buscar por ID ou solicitante">
+                </div>
+                <label for="filtro-tipo" class="sr-only">Filtrar por tipo</label>
+                <select id="filtro-tipo" class="lb-input lb-input--compacto">
+                    <option value="">Todos os tipos</option>
+                    <option value="EQUIPAMENTO">Equipamento</option>
+                    <option value="USO_GERAL">Uso geral</option>
+                </select>
+            </div>
+        </div>
+
+        <section class="lb-tablebox" aria-labelledby="titulo-lista">
+            <h2 id="titulo-lista" class="sr-only">Lista de pedidos</h2>
+            <div class="lb-tablescroll">
+                <table class="lb-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Solicitante</th>
+                        <th scope="col">Prioridade</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Itens</th>
+                        <th scope="col">Data</th>
+                        <th scope="col" class="acoes"><span class="sr-only">Ações</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+            <div class="lb-tablefoot"><span id="rodape-lista"></span><span>Mais recentes primeiro</span></div>
+        </section>
+    </main>
+</div>
+
+<dialog class="lb-drawer" id="painel" aria-labelledby="painel-titulo">
+    <div class="lb-mh">
+        <div>
+            <p class="sobre" id="painel-id"></p>
+            <h2 id="painel-titulo">Pedido</h2>
+            <div class="lb-chips" id="painel-chips"></div>
+        </div>
+        <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+    </div>
+    <div class="lb-mb" id="painel-corpo"></div>
+    <div class="lb-mf" id="painel-acoes"></div>
+</dialog>
+
+<dialog class="lb-modal" id="modal-pedido" aria-labelledby="form-titulo">
+    <form class="lb-dialogform" id="form-pedido" novalidate>
+        <div class="lb-mh">
+            <div>
+                <h2 id="form-titulo">Novo pedido</h2>
+                <p id="form-sub">Escolha o tipo e diga o que você precisa.</p>
+            </div>
+            <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+        </div>
+        <div class="lb-mb">
+            <p class="lb-aviso err" id="form-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
+
+            <fieldset class="lb-field">
+                <legend>Tipo <span class="obrig" aria-hidden="true">*</span></legend>
+                <div class="lb-opcoes">
+                    <input type="radio" id="tipo-equipamento" name="tipoPedido" value="EQUIPAMENTO" checked>
+                    <label for="tipo-equipamento">
+                        <span class="ic"><i data-i="box"></i></span>
+                        <span><b>Equipamento</b><small>Modelos do inventário do laboratório</small></span>
+                        <span class="radio"><i data-i="checkmark"></i></span>
+                    </label>
+                    <input type="radio" id="tipo-uso-geral" name="tipoPedido" value="USO_GERAL">
+                    <label for="tipo-uso-geral">
+                        <span class="ic"><i data-i="inbox"></i></span>
+                        <span><b>Uso geral</b><small>Materiais que não estão no inventário</small></span>
+                        <span class="radio"><i data-i="checkmark"></i></span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset class="lb-field">
+                <legend>Prioridade <span class="obrig" aria-hidden="true">*</span></legend>
+                <div class="lb-seg">
+                    <input type="radio" id="prio-baixa" name="prioridade" value="BAIXA"><label for="prio-baixa">Baixa</label>
+                    <input type="radio" id="prio-media" name="prioridade" value="MEDIA" checked><label for="prio-media">Média</label>
+                    <input type="radio" id="prio-alta" name="prioridade" value="ALTA"><label for="prio-alta">Alta</label>
+                    <input type="radio" id="prio-urgente" name="prioridade" value="URGENTE"><label for="prio-urgente">Urgente</label>
+                </div>
+            </fieldset>
+
+            <div class="lb-field">
+                <label for="descricao">Descrição</label>
+                <textarea id="descricao" name="descricao" class="lb-input" placeholder="Para que serve o pedido, prazo, onde entregar…"></textarea>
+            </div>
+
+            <section class="lb-fsec">
+                <h3>Itens do pedido</h3>
+                <div class="lb-itens" id="itens"></div>
+                <button type="button" class="lb-linkbtn lb-addlink" id="btn-add-item"><i data-i="plus"></i>Adicionar item</button>
+            </section>
+        </div>
+        <div class="lb-mf">
+            <button type="button" class="lb-btn" data-fechar>Cancelar</button>
+            <button type="submit" class="lb-btn lb-btn--primary" id="btn-salvar-pedido">Cadastrar pedido</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="lb-modal lb-modal--estreito" id="modal-acao" aria-labelledby="acao-titulo">
+    <form class="lb-dialogform" id="form-acao" novalidate>
+        <div class="lb-mh">
+            <div>
+                <h2 id="acao-titulo">Ação</h2>
+                <p id="acao-sub"></p>
+            </div>
+            <button type="button" class="lb-iconbtn" data-fechar aria-label="Fechar"><i data-i="x"></i></button>
+        </div>
+        <div class="lb-mb">
+            <p class="lb-aviso err" id="acao-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
+            <div class="lb-field">
+                <label for="acao-observacao" id="acao-rotulo">Observação</label>
+                <textarea id="acao-observacao" name="observacao" class="lb-input"></textarea>
+                <p class="lb-help" id="acao-ajuda"></p>
+            </div>
+        </div>
+        <div class="lb-mf">
+            <button type="button" class="lb-btn" data-fechar>Cancelar</button>
+            <button type="submit" class="lb-btn lb-btn--primary" id="acao-confirmar">Confirmar</button>
+        </div>
+    </form>
+</dialog>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script type="module" th:src="@{/js/pages/pedidos.js}"></script>
+</body>
+</html>

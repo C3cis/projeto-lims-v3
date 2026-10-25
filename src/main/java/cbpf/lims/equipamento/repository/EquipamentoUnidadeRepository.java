@@ -13,8 +13,6 @@ import cbpf.lims.equipamento.enums.StatusUnidade;
 
 public interface EquipamentoUnidadeRepository extends JpaRepository<EquipamentoUnidade, Integer> {
 
-    // Tabela geral: uma linha por unidade, com modelo e localização na mesma consulta.
-    // Parâmetro nulo não filtra.
     @Query("""
             select u from EquipamentoUnidade u
             join fetch u.equipamento e

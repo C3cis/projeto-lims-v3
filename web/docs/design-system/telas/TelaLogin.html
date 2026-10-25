@@ -1,0 +1,52 @@
+<!-- @dsCard group="Telas" width=1200 height=760 subtitle="Login — painel da marca + formulário limpo" -->
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<div class="lb login">
+  <section class="brand">
+    <div class="mark">L</div>
+    <div class="txt">
+      <p class="eyebrow">LIMS · CBPF</p>
+      <h1>Laboratory Information Management System</h1>
+      <p>Equipamentos, pedidos e manutenções do laboratório em um só lugar.</p>
+    </div>
+    <svg class="dots" viewBox="0 0 160 96" aria-hidden="true"><circle cx="8" cy="8" r="2"/><circle cx="24" cy="8" r="2"/><circle cx="40" cy="8" r="2"/><circle cx="56" cy="8" r="2"/><circle cx="72" cy="8" r="2"/><circle cx="88" cy="8" r="2"/><circle cx="104" cy="8" r="2"/><circle cx="120" cy="8" r="2"/><circle cx="136" cy="8" r="2"/><circle cx="152" cy="8" r="2"/><circle cx="8" cy="24" r="2"/><circle cx="24" cy="24" r="2"/><circle cx="40" cy="24" r="2"/><circle cx="56" cy="24" r="2"/><circle cx="72" cy="24" r="2"/><circle cx="88" cy="24" r="2"/><circle cx="104" cy="24" r="2"/><circle cx="120" cy="24" r="2"/><circle cx="136" cy="24" r="2"/><circle cx="152" cy="24" r="2"/><circle cx="8" cy="40" r="2"/><circle cx="24" cy="40" r="2"/><circle cx="40" cy="40" r="2"/><circle cx="56" cy="40" r="2"/><circle cx="72" cy="40" r="2"/><circle cx="88" cy="40" r="2"/><circle cx="104" cy="40" r="2"/><circle cx="120" cy="40" r="2"/><circle cx="136" cy="40" r="2"/><circle cx="152" cy="40" r="2"/><circle cx="8" cy="56" r="2"/><circle cx="24" cy="56" r="2"/><circle cx="40" cy="56" r="2"/><circle cx="56" cy="56" r="2"/><circle cx="72" cy="56" r="2"/><circle cx="88" cy="56" r="2"/><circle cx="104" cy="56" r="2"/><circle cx="120" cy="56" r="2"/><circle cx="136" cy="56" r="2"/><circle cx="152" cy="56" r="2"/><circle cx="8" cy="72" r="2"/><circle cx="24" cy="72" r="2"/><circle cx="40" cy="72" r="2"/><circle cx="56" cy="72" r="2"/><circle cx="72" cy="72" r="2"/><circle cx="88" cy="72" r="2"/><circle cx="104" cy="72" r="2"/><circle cx="120" cy="72" r="2"/><circle cx="136" cy="72" r="2"/><circle cx="152" cy="72" r="2"/><circle cx="8" cy="88" r="2"/><circle cx="24" cy="88" r="2"/><circle cx="40" cy="88" r="2"/><circle cx="56" cy="88" r="2"/><circle cx="72" cy="88" r="2"/><circle cx="88" cy="88" r="2"/><circle cx="104" cy="88" r="2"/><circle cx="120" cy="88" r="2"/><circle cx="136" cy="88" r="2"/><circle cx="152" cy="88" r="2"/></svg>
+    <p class="foot">Centro Brasileiro de Pesquisas Físicas</p>
+  </section>
+  <section class="form">
+    <div class="box">
+      <h2>Entrar</h2>
+      <p class="sub">Use seu e-mail institucional para acessar o sistema.</p>
+      <div class="lb-field"><label>E-mail institucional</label><div class="lb-input focus"><i data-i="mail"></i><span class="grow">adm@cbpf.gov.br</span></div></div>
+      <div class="lb-field"><label>Senha</label><div class="lb-input"><i data-i="lock"></i><span class="grow">••••••••</span><i data-i="eye"></i></div></div>
+      <div class="row"><label class="chk"><span class="cb"><i data-i="checkmark"></i></span>Manter conectado</label><a class="lb-link">Esqueci minha senha</a></div>
+      <button class="lb-btn lb-btn--primary full">Acessar sistema</button>
+      <div class="div"><span>Acesso rápido · demonstração</span></div>
+      <div class="quick"><button class="lb-btn"><i data-i="shield"></i>Administrador</button><button class="lb-btn"><i data-i="wrench"></i>Técnico</button></div>
+    </div>
+  </section>
+</div>
+<style>
+  body { margin: 0; }
+  .login { display: grid; grid-template-columns: 520px 1fr; width: 1200px; height: 760px; background: var(--surface-100); }
+  .login .brand { position: relative; background: var(--navy-950); color: #fff; padding: 48px; display: flex; flex-direction: column; }
+  .login .mark { width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--blue-600); display: grid; place-items: center; font-size: 28px; font-weight: 700; }
+  .login .txt { margin-top: auto; margin-bottom: auto; max-width: 400px; }
+  .login .eyebrow { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--navy-400); }
+  .login h1 { margin: 0; font-size: 34px; line-height: 40px; letter-spacing: -.02em; }
+  .login .txt p:last-child { margin: 14px 0 0; color: var(--navy-300); font-size: 15px; line-height: 22px; }
+  .login .dots { position: absolute; right: 48px; top: 56px; width: 160px; fill: var(--navy-700); }
+  .login .foot { margin: 0; font-size: 12px; color: var(--navy-400); }
+  .login .form { display: grid; place-items: center; }
+  .login .box { width: 380px; display: flex; flex-direction: column; gap: 16px; }
+  .login h2 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+  .login .sub { margin: -10px 0 8px; color: var(--ink-muted); font-size: 14px; }
+  .login .row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .login .chk { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+  .login .cb { width: 16px; height: 16px; border-radius: 4px; background: var(--blue-600); color: #fff; display: grid; place-items: center; }
+  .login .cb [data-i] { width: 12px; height: 12px; }
+  .login .full { width: 100%; height: 42px; justify-content: center; font-size: 14px; }
+  .login .div { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--ink-muted); }
+  .login .div::before, .login .div::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .login .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .login .quick .lb-btn { justify-content: center; }
+</style>
+<script src="../bundle.js"></script><script>window.Lab && Lab.paint();</script>

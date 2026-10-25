@@ -15,4 +15,4 @@ public record ManutencaoItem(
         StatusManutencao status,
         String nomeResponsavel,
         LocalDateTime dataInicio,
-        LocalDate dataProximaPreventiva) {}
+        LocalDate dataAgendamento) {}

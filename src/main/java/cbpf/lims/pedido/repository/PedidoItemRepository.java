@@ -21,18 +21,4 @@ public interface PedidoItemRepository extends JpaRepository<PedidoItem, Integer>
     // que falha com "No database selected" porque a URL não fixa schema (o schema vem do catalog).
     void deleteByPedidoId(Integer idPedido);
 
-    @Query("""
-            select i.pedido.id as idPedido, count(i) as total
-            from PedidoItem i
-            where i.pedido.id in :idsPedido
-            group by i.pedido.id
-            """)
-    List<TotalItensPorPedido> contarPorPedido(Collection<Integer> idsPedido);
-
-    interface TotalItensPorPedido {
-
-        Integer getIdPedido();
-
-        long getTotal();
-    }
 }

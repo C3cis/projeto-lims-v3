@@ -1,0 +1,54 @@
+<!-- @dsCard group="Telas" width=1200 height=900 subtitle="Relatórios — ficha do equipamento + histórico + exportação" -->
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<div class="lb lb-shell">
+<aside class="lb-menu">
+  <div class="lb-logo"><b>L</b>Laboratório</div>
+  <p class="grp">Operação</p>
+  <div class="lb-nav"><i data-i="grid"></i>Meu Painel</div>
+  <div class="lb-nav"><i data-i="inbox"></i>Pedidos<span class="badge">3</span></div>
+  <div class="lb-nav"><i data-i="wrench"></i>Manutenções</div>
+  <p class="grp">Cadastros</p>
+  <div class="lb-nav"><i data-i="box"></i>Equipamentos</div>
+  <div class="lb-nav"><i data-i="users"></i>Funcionários</div>
+  <p class="grp">Análise</p>
+  <div class="lb-nav on"><i data-i="chart"></i>Relatórios</div>
+  <div class="lb-foot"><div class="lb-avatar">AP</div><div><span>Administrador</span><small>ADMIN</small></div><i data-i="logout" style="margin-left:auto;width:16px;height:16px"></i></div>
+</aside>
+<main class="lb-main">
+<header class="lb-top"><div><h1>Relatórios</h1><p>Histórico completo de um equipamento</p></div><div class="act"><button class="lb-btn"><i data-i="download"></i>Exportar CSV</button><button class="lb-btn lb-btn--primary"><i data-i="file"></i>Exportar PDF</button></div></header>
+<section class="lb-card pick">
+  <div class="lb-field eqsel"><label>Equipamento</label><div class="lb-input focus"><i data-i="search"></i><span class="grow"><b>SSD</b> <span class="mono" style="color:var(--ink-muted)">SN-0004</span></span><i data-i="down"></i></div></div>
+  <div class="lb-field"><label>Período</label><div class="lb-input"><i data-i="calendar"></i><span class="grow">Todo o período</span><i data-i="down"></i></div></div>
+</section>
+<section class="lb-card eqhead">
+  <div class="hd"><span class="lb-thumb big"><i data-i="cpu"></i></span><div><h2>SSD</h2><p><span class="mono">SN-0004</span> · Shimadzu</p></div><span class="lb-status lb-status--ok" style="margin-left:auto;font-size:13px">Ativo</span></div>
+  <dl class="lb-dl five">
+    <div><dt>Modelo</dt><dd>SSD</dd></div><div><dt>Número de série</dt><dd class="mono">SN-0004</dd></div><div><dt>Tipo</dt><dd>Notebook</dd></div>
+    <div><dt>Localização</dt><dd class="none">Não definida</dd></div><div><dt>Data de aquisição</dt><dd class="none">Não informada</dd></div>
+  </dl>
+</section>
+<section class="lb-strip">
+  <div><i data-i="wrench"></i><span class="n">0</span><span class="l">Manutenções<br>registradas</span></div>
+  <div><i data-i="inbox"></i><span class="n">0</span><span class="l">Pedidos<br>vinculados</span></div>
+  <div><i data-i="clock"></i><span class="n">—</span><span class="l">Última<br>manutenção</span></div>
+  <div><i data-i="box"></i><span class="n">1</span><span class="l">Unidade<br>em estoque</span></div>
+</section>
+<div class="two">
+  <section class="lb-card"><h2>Manutenções relacionadas <a>Registrar manutenção</a></h2>
+    <div class="lb-empty"><span class="ic"><i data-i="wrench"></i></span><b>Nenhuma manutenção registrada</b>As manutenções deste equipamento aparecerão aqui, da mais recente para a mais antiga.</div></section>
+  <section class="lb-card"><h2>Pedidos vinculados <a>Novo pedido</a></h2>
+    <div class="lb-empty"><span class="ic"><i data-i="inbox"></i></span><b>Nenhum pedido vinculado</b>Pedidos que citam este equipamento aparecerão aqui.</div></section>
+</div>
+</main>
+</div>
+<style>
+  body { margin: 0; }
+  .pick { display: grid; grid-template-columns: 1fr 260px; gap: 16px; padding: 16px 20px; }
+  .eqhead .hd { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .eqhead h2 { margin: 0; font-size: 18px; }
+  .eqhead p { margin: 2px 0 0; font-size: 13px; color: var(--ink-muted); }
+  .lb-thumb.big { width: 48px; height: 48px; } .lb-thumb.big [data-i] { width: 22px; height: 22px; }
+  .lb-dl.five { grid-template-columns: repeat(5, 1fr); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+</style>
+<script src="../bundle.js"></script><script>window.Lab && Lab.paint();</script>

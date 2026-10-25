@@ -18,12 +18,10 @@ import cbpf.lims.pedido.entity.Pedido;
 import cbpf.lims.pedido.entity.PedidoItem;
 import cbpf.lims.pedido.enums.TipoPedido;
 import cbpf.lims.pedido.mapper.PedidoItemMapper;
-import cbpf.lims.pedido.repository.PedidoItemRepository.TotalItensPorPedido;
 import cbpf.lims.pedido.repository.PedidoItemRepository;
 import cbpf.lims.shared.exception.RequisicaoInvalidaException;
 import lombok.RequiredArgsConstructor;
 
-// Dono de PEDIDO_ITEM_13. Chamado pelo PedidoService, dentro da transação dele; não chama o PedidoService de volta.
 @Service
 @RequiredArgsConstructor
 public class PedidoItemService {
@@ -52,7 +50,6 @@ public class PedidoItemService {
         return paraDetalhes(itemRepository.findByPedidoIdOrderByIdAsc(idPedido));
     }
 
-    // Itens de vários pedidos numa consulta só, agrupados por pedido (relatório)
     @Transactional(readOnly = true)
     public Map<Integer, List<PedidoItemDetalhe>> listarDetalhesPorPedidos(Collection<Integer> idsPedido) {
         if (idsPedido.isEmpty()) {
@@ -68,7 +65,6 @@ public class PedidoItemService {
         return porPedido;
     }
 
-    // Nomes dos equipamentos buscados de uma vez
     private List<PedidoItemDetalhe> paraDetalhes(List<PedidoItem> itens) {
         Map<Integer, String> nomes = equipamentoService.buscarIdentificacoes(itens.stream()
                 .map(PedidoItem::getIdEquipamento)
@@ -79,24 +75,12 @@ public class PedidoItemService {
                 .toList();
     }
 
-    // Relatório: pedidos que têm algum item com este modelo de equipamento
     @Transactional(readOnly = true)
     public List<Integer> buscarIdsPedidoPorEquipamento(Integer idEquipamento) {
         return itemRepository.buscarIdsPedidoPorEquipamento(idEquipamento);
     }
 
-    // Total de itens de vários pedidos numa consulta só (listagens)
-    @Transactional(readOnly = true)
-    public Map<Integer, Long> contarPorPedido(Collection<Integer> idsPedido) {
-        if (idsPedido.isEmpty()) {
-            return Map.of();
-        }
-        return itemRepository.contarPorPedido(idsPedido).stream()
-                .collect(Collectors.toMap(TotalItensPorPedido::getIdPedido, TotalItensPorPedido::getTotal));
-    }
 
-    // EQUIPAMENTO exige idEquipamento em todo item; USO_GERAL exige descricaoItem.
-    // Todo equipamento citado precisa existir (404) e estar ATIVO (409).
     private void validar(TipoPedido tipo, List<PedidoItemCreate> dtos) {
         for (PedidoItemCreate dto : dtos) {
             if (tipo == TipoPedido.EQUIPAMENTO && dto.idEquipamento() == null) {

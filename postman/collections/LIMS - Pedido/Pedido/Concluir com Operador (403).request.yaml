@@ -1,6 +1,6 @@
 $kind: http-request
-url: "{{baseUrl}}/api/pedidos"
-method: POST
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}/status"
+method: PATCH
 headers:
   Content-Type: application/json
   X-Usuario-Id: "{{operadorId}}"
@@ -8,16 +8,8 @@ body:
   type: text
   content: |-
     {
-      "tipoPedido": "EQUIPAMENTO",
-      "prioridade": "ALTA",
-      "descricao": "Pedido de equipamento (Postman)",
-      "itens": [
-        {
-          "idEquipamento": {{equipamentoId}},
-          "quantidade": 2,
-          "observacao": "Com estojo"
-        }
-      ]
+      "status": "CONCLUIDO",
+      "observacao": "Entregue (Postman)."
     }
 scripts:
   - type: afterResponse
@@ -25,4 +17,4 @@ scripts:
       pm.test("Status 403", () => pm.response.to.have.status(403));
       pm.test("Erro no formato {erro}", () => pm.expect(pm.response.json()).to.have.property("erro"));
     language: text/javascript
-order: 7000
+order: 31500

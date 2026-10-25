@@ -14,7 +14,6 @@ public interface EquipamentoRepository extends JpaRepository<EquipamentoModelo, 
 
     long countByStatus(StatusEquipamento status);
 
-    // Filtros opcionais: parâmetro nulo não filtra. O fornecedor vem na mesma consulta.
     @Query("""
             select e from EquipamentoModelo e
             left join fetch e.fornecedor

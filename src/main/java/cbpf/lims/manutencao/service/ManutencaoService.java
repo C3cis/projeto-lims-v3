@@ -31,19 +31,19 @@ import cbpf.lims.manutencao.repository.ManutencaoRepository;
 import cbpf.lims.shared.enums.Prioridade;
 import cbpf.lims.shared.exception.RecursoNaoEncontradoException;
 import cbpf.lims.shared.exception.RegraDeNegocioException;
+import cbpf.lims.shared.exception.RequisicaoInvalidaException;
 import cbpf.lims.shared.seguranca.UsuarioAtual;
 import cbpf.lims.usuario.dto.response.UsuarioDetalhe;
 import cbpf.lims.usuario.enums.StatusUsuario;
 import cbpf.lims.usuario.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 
-// Dono de MANUTENCAO_11. Unidade e usuários são conferidos pelos Services donos, nunca pelos repositories deles.
 @Service
 @RequiredArgsConstructor
 public class ManutencaoService {
 
-    // "Próximas preventivas": de hoje até daqui a 30 dias (decisão de 18/10)
-    public static final int JANELA_PREVENTIVAS_DIAS = 30;
+    // "Próximos" = chamados em aberto agendados de hoje até daqui a 30 dias
+    public static final int JANELA_AGENDAMENTO_DIAS = 30;
 
     private static final Set<StatusManutencao> EM_ABERTO = EnumSet.of(StatusManutencao.ABERTA, StatusManutencao.EM_ANDAMENTO);
     private static final Set<StatusUnidade> UNIDADE_INDISPONIVEL = EnumSet.of(StatusUnidade.EM_MANUTENCAO, StatusUnidade.RECICLADA);
@@ -54,7 +54,6 @@ public class ManutencaoService {
     private final UsuarioService usuarioService;
     private final UsuarioAtual usuarioAtual;
 
-    // Abre o chamado e passa a unidade para EM_MANUTENCAO na mesma transação
     @Transactional
     public ManutencaoDetalhe abrir(ManutencaoCreate dto) {
         UnidadeDetalhe unidade = unidadeService.buscarPorId(dto.idUnidade());
@@ -67,7 +66,6 @@ public class ManutencaoService {
         Manutencao manutencao = manutencaoMapper.toEntity(dto);
         manutencao.setStatus(StatusManutencao.ABERTA);
         manutencao.setDataInicio(agora());
-        // Na criação, quem abriu também é o último editor (a auditoria nunca fica vazia)
         manutencao.setIdUsuarioCriacao(usuarioAtual.getId());
         manutencao.setIdUsuarioAtualizacao(usuarioAtual.getId());
         manutencaoRepository.save(manutencao);
@@ -86,7 +84,6 @@ public class ManutencaoService {
         return salvarComAuditoria(manutencao);
     }
 
-    // Conclui o chamado e devolve a unidade para DISPONIVEL na mesma transação
     @Transactional
     public ManutencaoDetalhe encerrar(Integer id, ManutencaoEncerrar dto) {
         Manutencao manutencao = buscarEmAberto(id);
@@ -97,7 +94,6 @@ public class ManutencaoService {
         return salvarComAuditoria(manutencao);
     }
 
-    // Cancela o chamado e devolve a unidade para DISPONIVEL na mesma transação
     @Transactional
     public ManutencaoDetalhe cancelar(Integer id) {
         Manutencao manutencao = buscarEmAberto(id);
@@ -107,11 +103,15 @@ public class ManutencaoService {
         return salvarComAuditoria(manutencao);
     }
 
-    // Vale em qualquer status: é ao concluir uma preventiva que se marca a próxima
+    // Vale em qualquer status. Um agendamento novo não pode ser no passado; manter a data de um
+    // chamado antigo (já vencida) é permitido, para dar para corrigir os outros campos.
     @Transactional
     public ManutencaoDetalhe atualizar(Integer id, ManutencaoUpdate dto) {
         Manutencao manutencao = buscarEntidade(id);
         validarResponsavel(dto.idUsuarioResponsavel());
+        if (!dto.dataAgendamento().equals(manutencao.getDataAgendamento()) && dto.dataAgendamento().isBefore(LocalDate.now())) {
+            throw new RequisicaoInvalidaException("O agendamento não pode ser no passado");
+        }
         manutencaoMapper.atualizar(dto, manutencao);
         return salvarComAuditoria(manutencao);
     }
@@ -127,14 +127,14 @@ public class ManutencaoService {
             case TOTAL -> manutencaoRepository.findAllByOrderByDataInicioDesc();
             case URGENTES -> manutencaoRepository.findByPrioridadeAndStatusInOrderByDataInicioDesc(Prioridade.URGENTE, EM_ABERTO);
             case ANDAMENTO -> manutencaoRepository.findByStatusOrderByDataInicioDesc(StatusManutencao.EM_ANDAMENTO);
-            case PROXIMOS -> buscarProximasPreventivas();
+            case PROXIMOS -> buscarProximosAgendamentos();
         };
         return montarItens(manutencoes);
     }
 
     @Transactional(readOnly = true)
-    public List<ManutencaoItem> listarProximasPreventivas() {
-        return montarItens(buscarProximasPreventivas());
+    public List<ManutencaoItem> listarProximosAgendamentos() {
+        return montarItens(buscarProximosAgendamentos());
     }
 
     @Transactional(readOnly = true)
@@ -144,10 +144,9 @@ public class ManutencaoService {
                 manutencaoRepository.count(),
                 manutencaoRepository.countByPrioridadeAndStatusIn(Prioridade.URGENTE, EM_ABERTO),
                 manutencaoRepository.countByStatus(StatusManutencao.EM_ANDAMENTO),
-                manutencaoRepository.countByDataProximaPreventivaBetween(hoje, hoje.plusDays(JANELA_PREVENTIVAS_DIAS)));
+                manutencaoRepository.countByStatusInAndDataAgendamentoBetween(EM_ABERTO, hoje, hoje.plusDays(JANELA_AGENDAMENTO_DIAS)));
     }
 
-    // Relatório: chamados de várias unidades, com unidade e nomes buscados de uma vez
     @Transactional(readOnly = true)
     public List<ManutencaoDetalhe> listarDetalhesPorUnidades(Collection<Integer> idsUnidade) {
         if (idsUnidade.isEmpty()) {
@@ -171,13 +170,12 @@ public class ManutencaoService {
                 .toList();
     }
 
-    private List<Manutencao> buscarProximasPreventivas() {
+    private List<Manutencao> buscarProximosAgendamentos() {
         LocalDate hoje = LocalDate.now();
-        return manutencaoRepository.findByDataProximaPreventivaBetweenOrderByDataProximaPreventivaAsc(
-                hoje, hoje.plusDays(JANELA_PREVENTIVAS_DIAS));
+        return manutencaoRepository.findByStatusInAndDataAgendamentoBetweenOrderByDataAgendamentoAsc(
+                EM_ABERTO, hoje, hoje.plusDays(JANELA_AGENDAMENTO_DIAS));
     }
 
-    // Responsável é obrigatório (DTO): precisa existir (404) e estar ATIVO (409)
     private void validarResponsavel(Integer idResponsavel) {
         UsuarioDetalhe responsavel = usuarioService.buscarPorId(idResponsavel);
         if (responsavel.status() != StatusUsuario.ATIVO) {
@@ -191,7 +189,6 @@ public class ManutencaoService {
         return montarDetalhe(manutencaoRepository.saveAndFlush(manutencao));
     }
 
-    // Unidades e nomes buscados uma vez por requisição, e não uma vez por linha
     private List<ManutencaoItem> montarItens(List<Manutencao> manutencoes) {
         Map<Integer, UnidadeItem> unidades = unidadeService.buscarResumos(
                 manutencoes.stream().map(Manutencao::getIdUnidade).toList());

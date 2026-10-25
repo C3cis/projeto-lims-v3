@@ -20,7 +20,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// Os itens ficam em PEDIDO_ITEM_13 e são gravados pelo PedidoItemService (dono daquela tabela)
 @Entity
 @Table(name = "PEDIDO_12", catalog = "lims_pedidos")
 @Getter
@@ -33,7 +32,6 @@ public class Pedido {
     @Column(name = "ID_PEDIDO_12")
     private Integer id;
 
-    // Solicitante: USUARIO_02 (lims_usuarios), só o ID
     @Column(name = "ID_USUARIO_12", updatable = false)
     private Integer idUsuario;
 
@@ -56,11 +54,9 @@ public class Pedido {
     @Column(name = "PRIORIDADE_12", nullable = false, length = 20)
     private Prioridade prioridade;
 
-    // Resposta do pedido (decisão de 18/10: guardada aqui e exposta como observacaoStatus)
     @Column(name = "OBSERVACAO_STATUS_12")
     private String observacaoStatus;
 
-    // Quem respondeu, aprovou, reprovou ou concluiu: USUARIO_02, só o ID
     @Column(name = "ID_USUARIO_STATUS_12")
     private Integer idUsuarioStatus;
 

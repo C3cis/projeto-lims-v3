@@ -51,9 +51,9 @@ public class ManutencaoController {
     }
 
     @GetMapping("/preventivas/proximas")
-    @Operation(summary = "Preventivas previstas para os próximos 30 dias")
-    public List<ManutencaoItem> listarProximasPreventivas() {
-        return manutencaoService.listarProximasPreventivas();
+    @Operation(summary = "Chamados em aberto agendados para os próximos 30 dias")
+    public List<ManutencaoItem> listarProximosAgendamentos() {
+        return manutencaoService.listarProximosAgendamentos();
     }
 
     @GetMapping("/contagem")

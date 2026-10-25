@@ -13,7 +13,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
 
     boolean existsByEmail(String email);
 
-    // Na edição, o próprio usuário não conta como e-mail repetido
     boolean existsByEmailAndIdNot(String email, Integer id);
 
     Optional<Usuario> findByEmail(String email);
@@ -22,8 +21,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
 
     long countByStatus(StatusUsuario status);
 
-    // Filtros opcionais: parâmetro nulo não filtra. O join fetch traz o perfil
-    // na mesma consulta, evitando uma consulta extra por linha (N+1).
     @Query("""
             select u from Usuario u
             join fetch u.perfil

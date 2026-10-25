@@ -36,11 +36,9 @@ public class Manutencao {
     @Column(name = "ID_MANUTENCAO_11")
     private Integer id;
 
-    // EQUIPAMENTO_UNIDADE_09 (lims_equipamentos), validado pelo EquipamentoUnidadeService
     @Column(name = "ID_UNIDADE_11", nullable = false)
     private Integer idUnidade;
 
-    // USUARIO_02 (lims_usuarios), validado pelo UsuarioService
     @Column(name = "ID_USUARIO_RESPONSAVEL_11")
     private Integer idUsuarioResponsavel;
 
@@ -54,8 +52,8 @@ public class Manutencao {
     @Column(name = "DATA_FIM_11")
     private LocalDateTime dataFim;
 
-    @Column(name = "DATA_PROXIMA_PREVENTIVA_11")
-    private LocalDate dataProximaPreventiva;
+    @Column(name = "DATA_AGENDAMENTO_11")
+    private LocalDate dataAgendamento;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "STATUS_11", nullable = false, length = 30)

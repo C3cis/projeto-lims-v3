@@ -1,5 +1,6 @@
 package cbpf.lims.equipamento.service;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +34,6 @@ import cbpf.lims.shared.seguranca.UsuarioAtual;
 import cbpf.lims.usuario.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 
-// Dono de EQUIPAMENTO_MODELO_07 e orquestrador do cadastro e do disparo das unidades
 @Service
 @RequiredArgsConstructor
 public class EquipamentoService {
@@ -58,16 +58,14 @@ public class EquipamentoService {
         EquipamentoModelo modelo = equipamentoMapper.toEntity(dto);
         modelo.setFornecedor(fornecedor);
         modelo.setStatus(StatusEquipamento.ATIVO);
-        // Na criação, quem criou também é o último editor (a auditoria nunca fica vazia)
         modelo.setIdUsuarioCriacao(usuarioAtual.getId());
         modelo.setIdUsuarioAtualizacao(usuarioAtual.getId());
         equipamentoRepository.save(modelo);
 
-        gerarUnidades(modelo, dto.quantidade(), localizacao, dto.idProjeto());
+        gerarUnidades(modelo, dto.quantidade(), localizacao, dto.idProjeto(), dto.dataAquisicao());
         return montarDetalhe(modelo);
     }
 
-    // Acrescenta unidades a um modelo existente (409 se o modelo estiver inativo)
     @Transactional
     public List<UnidadeItem> disparar(Integer id, EquipamentoDisparo dto) {
         EquipamentoModelo modelo = buscarEntidade(id);
@@ -76,7 +74,7 @@ public class EquipamentoService {
         }
         Localizacao localizacao = localizacaoService.buscarEntidade(dto.idLocalizacao());
         verificarProjeto(dto.idProjeto());
-        return unidadeMapper.toItens(gerarUnidades(modelo, dto.quantidade(), localizacao, dto.idProjeto()));
+        return unidadeMapper.toItens(gerarUnidades(modelo, dto.quantidade(), localizacao, dto.idProjeto(), dto.dataAquisicao()));
     }
 
     @Transactional(readOnly = true)
@@ -84,7 +82,6 @@ public class EquipamentoService {
         return unidadeService.listarTabelaGeral(nome, fabricante, tipo, status);
     }
 
-    // Select de modelos (por exemplo, itens de pedido): só os ATIVOS
     @Transactional(readOnly = true)
     public List<SelectItem> listarSelect() {
         return equipamentoMapper.toSelectItens(equipamentoRepository.findByStatusOrderByNomeAsc(StatusEquipamento.ATIVO));
@@ -109,8 +106,6 @@ public class EquipamentoService {
                 equipamentoRepository.countByStatus(StatusEquipamento.INATIVO));
     }
 
-    // Mesmos campos do cadastro: a localização passa para todas as unidades e o projeto (se vier)
-    // vincula as que ainda não estão nele. A quantidade não muda aqui (é pelo disparo).
     @Transactional
     public EquipamentoDetalhe atualizar(Integer id, EquipamentoUpdate dto) {
         EquipamentoModelo modelo = buscarEntidade(id);
@@ -130,7 +125,6 @@ public class EquipamentoService {
         return montarDetalhe(equipamentoRepository.saveAndFlush(modelo));
     }
 
-    // Inativa sem apagar: as unidades continuam no banco
     @Transactional
     public EquipamentoDetalhe inativar(Integer id) {
         EquipamentoModelo modelo = buscarEntidade(id);
@@ -139,7 +133,6 @@ public class EquipamentoService {
         return montarDetalhe(equipamentoRepository.saveAndFlush(modelo));
     }
 
-    // Relatório: modelos com filtros, com total de unidades e auditoria buscados de uma vez
     @Transactional(readOnly = true)
     public List<EquipamentoDetalhe> listarDetalhes(String nome, String fabricante, String tipo, StatusEquipamento status) {
         List<EquipamentoModelo> modelos = equipamentoRepository.buscarComFiltros(nome, fabricante, tipo, status);
@@ -155,7 +148,6 @@ public class EquipamentoService {
                 .toList();
     }
 
-    // Usado pelo PedidoItemService: cada modelo precisa existir (404) e estar ATIVO (409)
     @Transactional(readOnly = true)
     public void verificarAtivos(Collection<Integer> ids) {
         Map<Integer, EquipamentoModelo> encontrados = equipamentoRepository.findAllById(ids).stream()
@@ -171,7 +163,6 @@ public class EquipamentoService {
         }
     }
 
-    // Identificação ("Fone de ouvido HD-200") de vários modelos numa consulta só (itens de pedido)
     @Transactional(readOnly = true)
     public Map<Integer, String> buscarIdentificacoes(Collection<Integer> ids) {
         return equipamentoRepository.findAllById(ids).stream()
@@ -179,15 +170,14 @@ public class EquipamentoService {
     }
 
     private List<EquipamentoUnidade> gerarUnidades(EquipamentoModelo modelo, int quantidade, Localizacao localizacao,
-            Integer idProjeto) {
-        List<EquipamentoUnidade> unidades = unidadeService.criarUnidades(modelo, quantidade, localizacao);
+            Integer idProjeto, LocalDate dataAquisicao) {
+        List<EquipamentoUnidade> unidades = unidadeService.criarUnidades(modelo, quantidade, localizacao, dataAquisicao);
         if (idProjeto != null) {
             projetoService.vincularUnidades(idProjeto, unidades);
         }
         return unidades;
     }
 
-    // Confere o projeto antes de criar qualquer unidade (404 se não existir)
     private void verificarProjeto(Integer idProjeto) {
         if (idProjeto != null) {
             projetoService.verificarExistencia(idProjeto);

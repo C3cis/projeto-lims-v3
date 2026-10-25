@@ -16,7 +16,8 @@ body:
       "descricao": "Criado pela coleção",
       "idFornecedor": {{fornecedorId}},
       "quantidade": 3,
-      "idProjeto": {{projetoId}}
+      "idProjeto": {{projetoId}},
+      "dataAquisicao": "2026-10-01"
     }
 scripts:
   - type: afterResponse

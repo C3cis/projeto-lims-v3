@@ -1,0 +1,19 @@
+.lb-tablebox { background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+/* position: relative segura os .sr-only (absolutos) do cabeçalho dentro da rolagem; sem ele a página inteira rola de lado */
+.lb-tablescroll { overflow-x: auto; position: relative; }
+.lb-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lb-table th {
+  padding: 10px var(--space-4); text-align: left; white-space: nowrap;
+  background: var(--surface-100); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-muted);
+}
+.lb-table td { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); vertical-align: middle; }
+.lb-table tbody tr:hover { background: var(--surface-100); }
+.lb-table .principal { font-weight: 600; color: var(--ink); }
+.lb-table .largo { min-width: 200px; }
+.lb-table .sub { display: block; font-size: 12px; color: var(--ink-muted); }
+.lb-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.lb-table .nowrap { white-space: nowrap; }
+.lb-table .acoes { width: 1%; white-space: nowrap; text-align: right; }
+.lb-table .acoes > * + * { margin-left: 6px; }
+.lb-table .trunc { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-tablefoot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-3) 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-muted); }

@@ -17,7 +17,6 @@ import cbpf.lims.usuario.entity.Usuario;
 @Mapper(componentModel = "spring")
 public interface UsuarioMapper {
 
-    // Senha, perfil e status são definidos pelo Service
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "senhaHash", ignore = true)
     @Mapping(target = "perfil", ignore = true)

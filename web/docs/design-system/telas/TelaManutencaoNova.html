@@ -1,0 +1,24 @@
+<!-- @dsCard group="Telas" width=1200 height=800 subtitle="Nova manutenção — formulário com estado de erro" -->
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<div class="lb lb-overlay">
+<div class="lb-modal">
+  <div class="lb-mh"><div><h2>Nova manutenção</h2><p>Registre ou agende uma manutenção de equipamento.</p></div><span class="lb-iconbtn" title="Fechar"><i data-i="x"></i></span></div>
+  <div class="lb-mb">
+    <div class="lb-field"><label>Equipamento<i>*</i></label><div class="lb-input ph"><i data-i="search"></i><span class="grow">Buscar por nome ou número de série</span><i data-i="down"></i></div></div>
+    <div class="lb-field"><label>Tipo de manutenção<i>*</i></label><div class="lb-seg"><span class="on">Preventiva</span><span>Corretiva</span><span>Calibração</span></div></div>
+    <div class="lb-grid2">
+      <div class="lb-field"><label>Data de início<i>*</i></label><div class="lb-input error ph"><i data-i="calendar"></i><span class="grow">dd/mm/aaaa</span></div><div class="lb-help err"><span>Informe a data de início</span></div></div>
+      <div class="lb-field"><label>Técnico responsável</label><div class="lb-input ph"><i data-i="user"></i><span class="grow">Selecione</span><i data-i="down"></i></div></div>
+      <div class="lb-field"><label>Status</label><div class="lb-input"><span class="grow"><span class="lb-status lb-status--andamento" style="font-size:14px">Agendada</span></span><i data-i="down"></i></div></div>
+      <div class="lb-field"><label>Prioridade</label><div class="lb-seg"><span>Baixa</span><span class="on">Média</span><span>Alta</span></div></div>
+    </div>
+    <div class="lb-field"><label>Notas técnicas</label><div class="lb-input area ph">O que foi feito ou precisa ser feito…</div></div>
+  </div>
+  <div class="lb-mf"><button class="lb-btn">Cancelar</button><button class="lb-btn lb-btn--primary">Cadastrar manutenção</button></div>
+</div>
+</div>
+<style>
+  body { margin: 0; }
+  .lb-modal .lb-input.area { height: 76px; }
+</style>
+<script src="../bundle.js"></script><script>window.Lab && Lab.paint();</script>

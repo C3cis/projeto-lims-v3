@@ -51,7 +51,6 @@ public class LocalizacaoService {
         return localizacaoMapper.toDetalhe(localizacao);
     }
 
-    // Também será usado pelo EquipamentoUnidadeService (mesmo domínio) para vincular a localização
     @Transactional(readOnly = true)
     public Localizacao buscarEntidade(Integer id) {
         return localizacaoRepository.findById(id)

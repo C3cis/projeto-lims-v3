@@ -8,6 +8,7 @@ import java.util.List;
 
 public record PedidoDetalhe(
         Integer id,
+        Integer idUsuario,
         String nomeSolicitante,
         TipoPedido tipoPedido,
         String descricao,

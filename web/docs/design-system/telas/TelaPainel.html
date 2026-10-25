@@ -1,0 +1,113 @@
+<!-- @dsCard group="Telas" width=1200 height=860 subtitle="Meu Painel — contagens, agenda da semana, pedidos e equipamentos parados" -->
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<div class="lb r2b dash">
+  <aside class="lb-menu">
+    <div class="lb-logo"><b>L</b>Laboratório</div>
+    <p class="grp">Operação</p>
+    <div class="lb-nav on"><i data-i="grid"></i>Meu Painel</div>
+    <div class="lb-nav"><i data-i="inbox"></i>Pedidos<span class="badge">7</span></div>
+    <div class="lb-nav"><i data-i="wrench"></i>Manutenções<span class="badge warn">2</span></div>
+    <p class="grp">Cadastros</p>
+    <div class="lb-nav"><i data-i="box"></i>Equipamentos</div>
+    <div class="lb-nav"><i data-i="users"></i>Funcionários</div>
+    <p class="grp">Análise</p>
+    <div class="lb-nav"><i data-i="chart"></i>Relatórios</div>
+    <div class="lb-foot"><div class="lb-avatar">AP</div><div><span>Administrador</span><small>ADMIN</small></div></div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div><h1>Meu Painel</h1><p>Semana de 19 a 23 de outubro</p></div>
+      <div class="act"><button class="lb-btn"><i data-i="calendar"></i>Agendar manutenção</button><button class="lb-btn lb-btn--primary"><i data-i="plus"></i>Novo pedido</button></div>
+    </header>
+
+    <section class="strip">
+      <div><i data-i="calendar"></i><span class="n">3</span><span class="l">Manutenções<br>hoje</span></div>
+      <div><i data-i="alert" class="bad"></i><span class="n late">2</span><span class="l">Manutenções<br>atrasadas</span></div>
+      <div><i data-i="inbox"></i><span class="n">7</span><span class="l">Pedidos aguardando<br>2 de prioridade alta</span></div>
+      <div><i data-i="box"></i><span class="n">79%</span><span class="l">Disponíveis<br>19 de 24 equipamentos</span></div>
+    </section>
+
+    <section class="lb-card week">
+      <h2>Agenda da semana <a>Abrir calendário</a></h2>
+      <div class="days">
+        <div class="day"><span class="dn">Seg <b>19</b></span>
+          <div class="ev late"><b>Estação de solda 03</b><span>Preventiva · atrasada</span></div></div>
+        <div class="day"><span class="dn">Ter <b>20</b></span>
+          <div class="ev late"><b>Fonte de bancada 01</b><span>Calibração · atrasada</span></div></div>
+        <div class="day today"><span class="dn">Qua <b>21</b> · hoje</span>
+          <div class="ev"><b>Osciloscópio digital 02</b><span>Preventiva · 09:00</span></div>
+          <div class="ev"><b>Microscópio estéreo 01</b><span>Calibração · 14:00</span></div>
+          <div class="ev"><b>Multímetro 05</b><span>Calibração · 16:00</span></div></div>
+        <div class="day"><span class="dn">Qui <b>22</b></span>
+          <div class="ev"><b>Analisador lógico 01</b><span>Corretiva · 10:00</span></div></div>
+        <div class="day"><span class="dn">Sex <b>23</b></span>
+          <div class="free">Livre</div></div>
+      </div>
+    </section>
+
+    <div class="cols">
+      <section class="lb-card">
+        <h2>Pedidos aguardando análise <a>Ver fila (7)</a></h2>
+        <ul class="ped">
+          <li><span class="lb-prio lb-prio--alta">Alta</span><span class="mono">#5</span><b>Preciso que arrume os chips de memória</b><span class="w">há 2 dias</span></li>
+          <li><span class="lb-prio lb-prio--alta">Alta</span><span class="mono">#4</span><b>Preciso de uma construção de chips para colocar nos…</b><span class="w">há 2 dias</span></li>
+          <li><span class="lb-prio lb-prio--media">Média</span><span class="mono">#2</span><b>Preciso de mais chips de alto desempenho para as im…</b><span class="w">há 3 dias</span></li>
+        </ul>
+      </section>
+      <section class="lb-card">
+        <h2>Fora de operação <a>Ver todos</a></h2>
+        <ul class="down">
+          <li><div><b>Estação de solda 03</b><span class="lb-status lb-status--andamento">Em manutenção</span></div><span class="t">há 4 dias · pedido #5</span></li>
+          <li><div><b>Analisador lógico 01</b><span class="lb-status lb-status--andamento">Em manutenção</span></div><span class="t">há 2 dias</span></li>
+          <li><div><b>Gerador de funções 02</b><span class="lb-status lb-status--andamento">Em manutenção</span></div><span class="t">há 1 dia</span></li>
+        </ul>
+        <p class="foot"><span class="lb-status off">+2 inativos</span><a>Fonte de bancada 04, Multímetro 02</a></p>
+      </section>
+    </div>
+    <p class="lb-demo">Dados ilustrativos.</p>
+  </main>
+</div>
+<style>
+  body { margin: 0; }
+  .r2b { display: grid; grid-template-columns: 220px 1fr; width: 1200px; min-height: 800px; background: var(--surface-100); }
+  .r2b main { padding: 28px 32px; display: flex; flex-direction: column; gap: 16px; }
+  .r2b .top { display: flex; justify-content: space-between; align-items: center; }
+  .r2b h1 { margin: 0; font-size: 24px; line-height: 32px; }
+  .r2b .top p { margin: 2px 0 0; color: var(--ink-muted); font-size: 13px; }
+  .r2b .act { display: flex; gap: 10px; }
+  .r2b .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .r2b .day { background: var(--surface-100); border-radius: var(--radius-md); padding: 10px; min-height: 196px; display: flex; flex-direction: column; gap: 8px; }
+  .r2b .day.today { background: var(--blue-50); outline: 1.5px solid var(--blue-600); }
+  .r2b .dn { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+  .r2b .dn b { color: var(--ink); font-size: 14px; }
+  .r2b .ev { background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
+  .r2b .ev b { display: block; font-size: 12px; font-weight: 600; }
+  .r2b .ev span { font-size: 11px; color: var(--ink-muted); }
+  .r2b .ev.late { background: var(--red-50); border-color: #f4c9cb; }
+  .r2b .ev.late span { color: var(--red-700); }
+  .r2b .free { font-size: 12px; color: var(--ink-muted); padding: 8px 2px; }
+  .r2b .cols { display: grid; grid-template-columns: 1fr 380px; gap: 16px; }
+  .r2b ul { list-style: none; margin: 0; padding: 0; }
+  .r2b .ped li { display: grid; grid-template-columns: 64px 28px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+  .r2b .ped li:first-child { border-top: 0; padding-top: 0; }
+  .r2b .ped .mono { color: var(--ink-muted); }
+  .r2b .ped b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r2b .ped .w { font-size: 12px; color: var(--ink-muted); }
+  .dash .strip { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+  .dash .strip > div { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-left: 1px solid var(--border); }
+  .dash .strip > div:first-child { border-left: 0; }
+  .dash .strip [data-i] { color: var(--blue-600); width: 20px; height: 20px; }
+  .dash .strip [data-i].bad { color: var(--red-600); }
+  .dash .strip .n { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+  .dash .strip .n.late { color: var(--red-700); }
+  .dash .strip .l { font-size: 12px; color: var(--ink-muted); line-height: 16px; }
+  .dash .down li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--border); }
+  .dash .down li:first-child { border-top: 0; padding-top: 0; }
+  .dash .down b { display: block; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .dash .down .t { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+  .dash .foot { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; }
+  .dash .foot a { color: var(--ink-muted); }
+  .dash .lb-status.off::before { background: #a7b0c0; }
+</style>
+<script src="../bundle.js"></script><script>window.Lab && Lab.paint();</script>

@@ -43,7 +43,6 @@ public class PedidoService {
     private final UsuarioService usuarioService;
     private final UsuarioAtual usuarioAtual;
 
-    // Pedido e itens numa transação só: se um item falhar, nada é gravado
     @Transactional
     public PedidoDetalhe abrir(PedidoCreate dto) {
         Pedido pedido = pedidoMapper.toEntity(dto);
@@ -54,7 +53,6 @@ public class PedidoService {
         return montarDetalhe(pedido);
     }
 
-    // Edição completa (a lista de itens substitui a atual): só o dono ou um Gerente, e só PENDENTE
     @Transactional
     public PedidoDetalhe atualizar(Integer id, PedidoUpdate dto) {
         Pedido pedido = buscarEditavel(id);
@@ -63,7 +61,6 @@ public class PedidoService {
         return montarDetalhe(pedido);
     }
 
-    // Acrescenta itens: mesmas regras da edição
     @Transactional
     public List<PedidoItemDetalhe> adicionarItens(Integer id, List<PedidoItemCreate> itens) {
         Pedido pedido = buscarEditavel(id);
@@ -71,7 +68,6 @@ public class PedidoService {
         return itemService.listarDetalhes(id);
     }
 
-    // Resposta do Gerente sem mudar o status
     @Transactional
     public PedidoDetalhe responder(Integer id, PedidoResposta dto) {
         Pedido pedido = buscarEntidade(id);
@@ -119,7 +115,6 @@ public class PedidoService {
         return montarLinhas(pedidoRepository.buscar(status, null));
     }
 
-    // Pedidos de quem está no X-Usuario-Id
     @Transactional(readOnly = true)
     public List<PedidoLinha> listarMeus(StatusPedido status) {
         return montarLinhas(pedidoRepository.buscar(status, usuarioAtual.getId()));
@@ -130,14 +125,12 @@ public class PedidoService {
         return montarDetalhe(buscarEntidade(id));
     }
 
-    // Relatório: pedidos que citam o modelo de equipamento, do mais recente para o mais antigo
     @Transactional(readOnly = true)
     public List<PedidoDetalhe> listarDetalhesPorEquipamento(Integer idEquipamento) {
         List<Integer> ids = itemService.buscarIdsPedidoPorEquipamento(idEquipamento);
         List<Pedido> pedidos = pedidoRepository.findAllById(ids).stream()
                 .sorted(Comparator.comparing(Pedido::getDataPedido).thenComparing(Pedido::getId).reversed())
                 .toList();
-        // Itens e nomes de todos os pedidos de uma vez, e não por pedido
         Map<Integer, List<PedidoItemDetalhe>> itens = itemService.listarDetalhesPorPedidos(ids);
         Map<Integer, String> nomes = usuarioService.buscarNomesParaExibicao(pedidos.stream()
                 .flatMap(pedido -> Stream.of(pedido.getIdUsuario(), pedido.getIdUsuarioStatus()))
@@ -166,14 +159,14 @@ public class PedidoService {
         pedido.setDataAtualizacaoStatus(agora());
     }
 
-    // Totais e nomes buscados uma vez por requisição, e não uma vez por linha
     private List<PedidoLinha> montarLinhas(List<Pedido> pedidos) {
-        Map<Integer, Long> totais = itemService.contarPorPedido(pedidos.stream().map(Pedido::getId).toList());
+        Map<Integer, List<PedidoItemDetalhe>> itens = itemService.listarDetalhesPorPedidos(pedidos.stream().map(Pedido::getId).toList());
         Map<Integer, String> nomes = usuarioService.buscarNomesParaExibicao(pedidos.stream().map(Pedido::getIdUsuario).toList());
         return pedidos.stream()
-                .map(pedido -> pedidoMapper.toLinha(pedido,
-                        nomes.get(pedido.getIdUsuario()),
-                        totais.getOrDefault(pedido.getId(), 0L)))
+                .map(pedido -> {
+                    List<PedidoItemDetalhe> itensDoPedido = itens.getOrDefault(pedido.getId(), List.of());
+                    return pedidoMapper.toLinha(pedido, nomes.get(pedido.getIdUsuario()), itensDoPedido.size(), itensDoPedido);
+                })
                 .toList();
     }
 

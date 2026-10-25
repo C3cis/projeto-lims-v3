@@ -10,4 +10,4 @@ public record ManutencaoUpdate(
         @NotNull TipoManutencao tipo,
         @NotNull Prioridade prioridade,
         String descricao,
-        LocalDate dataProximaPreventiva) {}
+        @NotNull LocalDate dataAgendamento) {}

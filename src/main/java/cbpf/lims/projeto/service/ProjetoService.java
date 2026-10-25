@@ -29,7 +29,6 @@ import cbpf.lims.shared.exception.RecursoNaoEncontradoException;
 import cbpf.lims.shared.exception.RequisicaoInvalidaException;
 import lombok.RequiredArgsConstructor;
 
-// Dono de PROJETO_06 e PROJETO_EQUIPAMENTO_10. Não chama o EquipamentoService (é ele quem chama aqui).
 @Service
 @RequiredArgsConstructor
 public class ProjetoService {
@@ -45,7 +44,6 @@ public class ProjetoService {
         return projetoMapper.toDetalhe(projeto, 0);
     }
 
-    // Os totais vêm numa consulta só (agrupada), e não uma consulta por projeto
     @Transactional(readOnly = true)
     public List<ProjetoItem> listar() {
         Map<Integer, Long> totais = vinculoRepository.contarUnidadesPorProjeto().stream()
@@ -80,7 +78,6 @@ public class ProjetoService {
         return projetoMapper.toDetalhe(projeto, vinculoRepository.countByProjetoId(id));
     }
 
-    // Relatório: projetos de várias unidades numa consulta só
     @Transactional(readOnly = true)
     public List<UnidadeProjeto> listarProjetosDasUnidades(Collection<Integer> idsUnidade) {
         if (idsUnidade.isEmpty()) {
@@ -89,7 +86,6 @@ public class ProjetoService {
         return projetoMapper.toUnidadesProjeto(vinculoRepository.findByUnidadeIdIn(idsUnidade));
     }
 
-    // Usado pelo EquipamentoService antes de criar as unidades (404 se o projeto não existir)
     @Transactional(readOnly = true)
     public void verificarExistencia(Integer id) {
         buscarEntidade(id);
@@ -113,7 +109,6 @@ public class ProjetoService {
         vinculoRepository.saveAll(vinculos);
     }
 
-    // As datas são opcionais; só quando as duas vêm preenchidas o fim não pode ser antes do início
     private void validarPeriodo(LocalDate dataInicio, LocalDate dataFim) {
         if (dataInicio != null && dataFim != null && dataFim.isBefore(dataInicio)) {
             throw new RequisicaoInvalidaException("A data de fim não pode ser anterior à data de início");

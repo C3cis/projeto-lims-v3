@@ -51,7 +51,6 @@ public class FornecedorService {
         return fornecedorMapper.toDetalhe(fornecedor);
     }
 
-    // Também será usado pelo EquipamentoService (mesmo domínio) para vincular o fornecedor
     @Transactional(readOnly = true)
     public Fornecedor buscarEntidade(Integer id) {
         return fornecedorRepository.findById(id)

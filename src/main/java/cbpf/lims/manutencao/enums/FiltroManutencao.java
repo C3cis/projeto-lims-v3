@@ -4,7 +4,6 @@ import java.util.Locale;
 
 import cbpf.lims.shared.exception.RequisicaoInvalidaException;
 
-// Valores do ?filtro= da listagem (doc 3.4: total, urgentes, proximos, andamento)
 public enum FiltroManutencao {
     TOTAL, URGENTES, PROXIMOS, ANDAMENTO;
 
