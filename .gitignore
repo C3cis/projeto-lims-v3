@@ -39,7 +39,7 @@ build/
 ### macOS ###
 .DS_Store
 
-### Documentação e configuração local do Claude ###
+### Documentação de Correção ###
 .claude/
 docs/
 CLAUDE.md
