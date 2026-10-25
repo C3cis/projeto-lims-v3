@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedido2Id}}/aprovacao"
+method: PATCH
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{gerenteId}}"
+body:
+  type: text
+  content: |-
+    {
+      "decisao": "REPROVADO",
+      "observacao": "Sem orçamento (Postman)."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Pedido REPROVADO", () => pm.expect(pm.response.json().status).to.eql("REPROVADO"));
+    language: text/javascript
+order: 33000

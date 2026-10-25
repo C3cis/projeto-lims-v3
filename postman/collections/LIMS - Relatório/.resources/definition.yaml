@@ -1,0 +1,7 @@
+$kind: collection
+description: Relatório por modelo de equipamento (só Gerente). A pasta entra pelo login como o Gerente inicial e a Operadora Ana, lista os cards e gera o relatório do primeiro modelo.
+variables:
+  baseUrl: http://localhost:8080
+  gerenteId: ""
+  operadorId: ""
+  equipamentoId: ""

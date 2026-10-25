@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/equipamentos"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{operadorId}}"
+body:
+  type: text
+  content: |-
+    {
+      "idLocalizacao": {{localizacaoId}},
+      "nome": "Equipamento Postman",
+      "modelo": "EP-100",
+      "fabricante": "Fabricante Postman",
+      "tipo": "Teste",
+      "descricao": "Criado pela coleção",
+      "idFornecedor": {{fornecedorId}},
+      "quantidade": 3,
+      "idProjeto": {{projetoId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("equipamentoId", pm.response.json().id);
+      pm.test("Criou 3 unidades", () => pm.expect(pm.response.json().totalUnidades).to.eql(3));
+      pm.test("Nasce ATIVO", () => pm.expect(pm.response.json().status).to.eql("ATIVO"));
+      pm.test("Auditoria preenchida", () => pm.expect(pm.response.json().criadoPor).to.be.a("string"));
+    language: text/javascript
+order: 6000

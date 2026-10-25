@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}/resposta"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{gerenteId}}"
+body:
+  type: text
+  content: |-
+    {
+      "observacao": "Verificando orçamento (Postman)."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Pedido PENDENTE", () => pm.expect(pm.response.json().status).to.eql("PENDENTE"));
+      pm.test("Registra quem respondeu", () => pm.expect(pm.response.json().respondidoPor).to.be.a("string"));
+    language: text/javascript
+order: 24000

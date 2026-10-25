@@ -1,4 +1,4 @@
-package cbpf.lims.equipamento.dto.response;
+package cbpf.lims.equipamento.dto.response.apoio;
 
 import java.time.LocalDateTime;
 

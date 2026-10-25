@@ -1,0 +1,3 @@
+$kind: collection
+description: "Cria 7 usuários de exemplo (inclui os Solicitantes Fábio e Gabriela) (senha senha1234) para testar a listagem. Rodar uma vez só: de novo dá 409."
+order: 3000

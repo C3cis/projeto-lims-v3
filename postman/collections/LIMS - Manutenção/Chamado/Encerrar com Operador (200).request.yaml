@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/manutencoes/{{manutencaoId}}/encerrar"
+method: PATCH
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{operadorId}}"
+body:
+  type: text
+  content: |-
+    {
+      "notasTecnicas": "Calibrado com padrão de referência (Postman)."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Chamado CONCLUIDA", () => pm.expect(pm.response.json().status).to.eql("CONCLUIDA"));
+      pm.test("Grava a data de fim", () => pm.expect(pm.response.json().dataFim).to.be.a("string"));
+    language: text/javascript
+order: 22000

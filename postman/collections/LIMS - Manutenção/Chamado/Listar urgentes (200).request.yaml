@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/manutencoes?filtro=urgentes"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Só prioridade URGENTE", () => pm.response.json().forEach(c => pm.expect(c.prioridade).to.eql("URGENTE")));
+    language: text/javascript
+order: 11000

@@ -1,9 +1,6 @@
 package cbpf.lims.pedido.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import cbpf.lims.pedido.enums.StatusPedido;
+import jakarta.validation.constraints.NotNull;
 
-public record PedidoStatus(
-        @NotBlank @Size(max = 30) String status,
-        String observacao) {}
-        
+public record PedidoStatus(@NotNull StatusPedido status, String observacao) {}

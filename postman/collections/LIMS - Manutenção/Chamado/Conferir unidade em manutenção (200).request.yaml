@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/unidades/{{unidadeId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Unidade EM_MANUTENCAO", () => pm.expect(pm.response.json().status).to.eql("EM_MANUTENCAO"));
+    language: text/javascript
+order: 8000

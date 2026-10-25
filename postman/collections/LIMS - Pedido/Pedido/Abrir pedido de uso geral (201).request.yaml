@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{outroSolicitanteId}}"
+body:
+  type: text
+  content: |-
+    {
+      "tipoPedido": "USO_GERAL",
+      "prioridade": "MEDIA",
+      "descricao": "Reposição (Postman)",
+      "itens": [
+        {
+          "descricaoItem": "Cabo de rede",
+          "quantidade": 10
+        },
+        {
+          "descricaoItem": "Luvas nitrílicas",
+          "quantidade": 5
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("pedido2Id", pm.response.json().id);
+    language: text/javascript
+order: 13000

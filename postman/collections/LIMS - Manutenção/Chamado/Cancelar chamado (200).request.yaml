@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/manutencoes/{{manutencao2Id}}/cancelar"
+method: PATCH
+headers:
+  X-Usuario-Id: "{{tecnicoId}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Chamado CANCELADA", () => pm.expect(pm.response.json().status).to.eql("CANCELADA"));
+    language: text/javascript
+order: 26000

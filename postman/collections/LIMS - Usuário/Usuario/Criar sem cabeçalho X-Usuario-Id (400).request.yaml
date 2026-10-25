@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nome": "Sem Permissão",
+      "email": "sempermissao@cbpf.br",
+      "senha": "senha1234",
+      "idPerfil": 4
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 400", () => pm.response.to.have.status(400));
+      pm.test("Erro no formato {erro}", () => pm.expect(pm.response.json()).to.have.property("erro"));
+    language: text/javascript
+order: 100

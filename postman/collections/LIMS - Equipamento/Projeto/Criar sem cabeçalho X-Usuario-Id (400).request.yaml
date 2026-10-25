@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/projetos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nome": "Projeto Postman",
+      "descricao": "Criado pela coleção",
+      "dataInicio": "2026-11-01",
+      "dataFim": "2027-10-31"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 400", () => pm.response.to.have.status(400));
+      pm.test("Erro no formato {erro}", () => pm.expect(pm.response.json()).to.have.property("erro"));
+    language: text/javascript
+order: 1000

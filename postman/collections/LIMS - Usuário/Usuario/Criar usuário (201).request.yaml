@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{gerenteId}}"
+body:
+  type: text
+  content: |-
+    {
+      "nome": "Usuário Postman",
+      "email": "postman@cbpf.br",
+      "senha": "senha1234",
+      "idPerfil": 4
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("idUsuarioTeste", pm.response.json().id);
+      pm.test("Nunca devolve senha", () => pm.expect(pm.response.json()).to.not.have.any.keys("senha", "senhaHash"));
+      pm.test("Nasce ATIVO", () => pm.expect(pm.response.json().status).to.eql("ATIVO"));
+    language: text/javascript
+order: 1000

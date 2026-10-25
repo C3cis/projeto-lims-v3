@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/equipamentos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "idLocalizacao": {{localizacaoId}},
+      "nome": "Equipamento Postman",
+      "modelo": "EP-100",
+      "fabricante": "Fabricante Postman",
+      "tipo": "Teste",
+      "descricao": "Criado pela coleção",
+      "idFornecedor": {{fornecedorId}},
+      "quantidade": 3,
+      "idProjeto": {{projetoId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 400", () => pm.response.to.have.status(400));
+      pm.test("Erro no formato {erro}", () => pm.expect(pm.response.json()).to.have.property("erro"));
+    language: text/javascript
+order: 1000

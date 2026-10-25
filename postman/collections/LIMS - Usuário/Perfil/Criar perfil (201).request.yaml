@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/perfis"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nomePerfil": "Perfil Postman",
+      "descricao": "Criado pela coleção",
+      "nivelAcesso": "SOLICITANTE"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("perfilId", pm.response.json().id);
+    language: text/javascript
+order: 1000

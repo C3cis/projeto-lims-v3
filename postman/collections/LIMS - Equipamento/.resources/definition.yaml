@@ -1,0 +1,12 @@
+$kind: collection
+description: "Domínio equipamento. Rode a coleção inteira em ordem: Equipamento usa o fornecedor e o projeto criados nas pastas anteriores, e Unidade usa a localização. Escritas exigem X-Usuario-Id de Operador ou Gerente. Os IDs abaixo são dos usuários de exemplo (pasta Dados de exemplo da coleção LIMS - Usuário): operador = Ana, gerente = Carla, tecnico = Elisa."
+variables:
+  baseUrl: http://localhost:8080
+  operadorId: "5"
+  gerenteId: "7"
+  tecnicoId: "9"
+  fornecedorId: ""
+  localizacaoId: ""
+  projetoId: ""
+  equipamentoId: ""
+  unidadeId: ""

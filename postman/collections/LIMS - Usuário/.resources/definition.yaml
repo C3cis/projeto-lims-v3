@@ -1,0 +1,14 @@
+$kind: collection
+description: "Domínio usuário: pastas Perfil, Usuario e Dados de exemplo. Rode cada pasta em ordem no Collection Runner. Cadastrar, editar, mudar status e excluir usuário exigem X-Usuario-Id de Gerente: as pastas Usuario e Dados de exemplo começam entrando como o Gerente inicial (docs/sql/03_gerente_inicial.sql) e guardam o gerenteId. operadorId = Ana (Dados de exemplo)."
+variables:
+  baseUrl: http://localhost:8080
+  usuarioId: ""
+  gerenteId: ""
+  operadorId: "5"
+  perfilId: ""
+  idUsuarioTeste: ""
+  anaId: ""
+  brunoId: ""
+  carlaId: ""
+  diegoId: ""
+  elisaId: ""

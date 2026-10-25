@@ -1,4 +1,4 @@
-// Cadastrar um modelo cria também as unidades (mínimo 1) na mesma transação.
+// Cadastrar um modelo cria também as unidades (mínimo 1) na mesma transação, todas na localização informada.
 // Para acrescentar unidades depois, use EquipamentoDisparo.
 package cbpf.lims.equipamento.dto.request;
 
@@ -15,5 +15,6 @@ public record EquipamentoCreate(
         @Size(max = 50) String tipo,
         String descricao,
         Integer idFornecedor,
+        @NotNull Integer idLocalizacao,
         @NotNull @Min(1) @Max(50) Integer quantidade,
         Integer idProjeto) {}

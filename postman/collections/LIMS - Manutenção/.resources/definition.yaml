@@ -1,0 +1,11 @@
+$kind: collection
+description: "Domínio manutenção. Rode a pasta Chamado em ordem: ela escolhe uma unidade DISPONIVEL, abre, inicia, encerra e cancela chamados. Usa os usuários de exemplo da coleção LIMS - Usuário: operador = Ana, gerente = Carla, tecnico = Elisa, ferias = Bruno."
+variables:
+  baseUrl: http://localhost:8080
+  operadorId: "5"
+  gerenteId: "7"
+  tecnicoId: "9"
+  feriasId: "6"
+  unidadeId: ""
+  manutencaoId: ""
+  manutencao2Id: ""

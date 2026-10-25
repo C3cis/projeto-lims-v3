@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios/{{idUsuarioTeste}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Nunca devolve senha", () => pm.expect(pm.response.json()).to.not.have.any.keys("senha", "senhaHash"));
+      pm.test("Traz o perfil completo", () => pm.expect(pm.response.json()).to.include.all.keys("idPerfil", "nomePerfil", "descricaoPerfil", "nivelAcesso"));
+    language: text/javascript
+order: 10000

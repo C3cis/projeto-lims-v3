@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/manutencoes"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{tecnicoId}}"
+body:
+  type: text
+  content: |-
+    {
+      "idUnidade": {{unidadeId}},
+      "idUsuarioResponsavel": {{tecnicoId}},
+      "tipo": "CORRETIVA",
+      "prioridade": "ALTA",
+      "descricao": "Calibração periódica (Postman)"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("manutencao2Id", pm.response.json().id);
+    language: text/javascript
+order: 25000

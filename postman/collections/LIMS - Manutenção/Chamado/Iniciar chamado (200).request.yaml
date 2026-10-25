@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/manutencoes/{{manutencaoId}}/iniciar"
+method: PATCH
+headers:
+  X-Usuario-Id: "{{tecnicoId}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      pm.test("Chamado EM_ANDAMENTO", () => pm.expect(pm.response.json().status).to.eql("EM_ANDAMENTO"));
+    language: text/javascript
+order: 15000

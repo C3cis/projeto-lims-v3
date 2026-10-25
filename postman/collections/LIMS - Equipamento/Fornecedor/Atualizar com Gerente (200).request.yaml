@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/fornecedores/{{fornecedorId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  X-Usuario-Id: "{{gerenteId}}"
+body:
+  type: text
+  content: |-
+    {
+      "nome": "Fornecedor Postman Editado",
+      "telefone": "(21) 2141-7100",
+      "email": "contato@fornecedor.com"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 9000
