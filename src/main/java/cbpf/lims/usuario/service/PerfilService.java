@@ -78,7 +78,6 @@ public class PerfilService {
         }
     }
 
-    // Também será usado pelo UsuarioService (mesmo domínio) para vincular o perfil ao usuário
     @Transactional(readOnly = true)
     public Perfil buscarEntidade(Integer id) {
         return perfilRepository.findById(id)

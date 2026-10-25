@@ -43,14 +43,12 @@ public class EquipamentoModelo {
     @Column(name = "FABRICANTE_07", length = 100)
     private String fabricante;
 
-    // Texto livre (decisão de 18/10)
     @Column(name = "TIPO_07", length = 50)
     private String tipo;
 
     @Column(name = "DESCRICAO_07")
     private String descricao;
 
-    // Mesmo schema: FK real e @ManyToOne (opcional)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ID_FORNECEDOR_07")
     private Fornecedor fornecedor;
@@ -63,7 +61,6 @@ public class EquipamentoModelo {
     @Column(name = "DATA_CRIACAO_07", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
-    // Auditoria: USUARIO_02 está em outro schema, então só o ID (sem FK)
     @Column(name = "ID_USUARIO_CRIACAO_07", updatable = false)
     private Integer idUsuarioCriacao;
 

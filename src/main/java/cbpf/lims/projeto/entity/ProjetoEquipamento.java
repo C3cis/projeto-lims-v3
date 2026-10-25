@@ -19,7 +19,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// Vínculo projeto x unidade (PROJETO_EQUIPAMENTO_10, dono: ProjetoService). Mesmo schema: @ManyToOne nos dois lados.
 @Entity
 @Table(name = "PROJETO_EQUIPAMENTO_10", catalog = "lims_equipamentos")
 @Getter

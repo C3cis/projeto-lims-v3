@@ -13,7 +13,6 @@ import cbpf.lims.manutencao.entity.Manutencao;
 @Mapper(componentModel = "spring")
 public interface ManutencaoMapper {
 
-    // Status, datas, notas e auditoria são definidos pelo Service
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "dataInicio", ignore = true)
@@ -38,7 +37,6 @@ public interface ManutencaoMapper {
     @Mapping(target = "idUsuarioAtualizacao", ignore = true)
     void atualizar(ManutencaoUpdate dto, @MappingTarget Manutencao manutencao);
 
-    // Dados da unidade e nomes vêm de outros domínios (EquipamentoUnidadeService e UsuarioService)
     ManutencaoItem toItem(Manutencao manutencao, String numeroSerie, String equipamento, String nomeResponsavel);
 
     ManutencaoDetalhe toDetalhe(Manutencao manutencao, String numeroSerie, String equipamento,

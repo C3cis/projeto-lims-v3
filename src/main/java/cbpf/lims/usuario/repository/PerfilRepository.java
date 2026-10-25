@@ -12,6 +12,5 @@ public interface PerfilRepository extends JpaRepository<Perfil, Integer> {
 
     boolean existsByNomePerfil(String nomePerfil);
 
-    // Na edição, o próprio perfil não conta como nome repetido
     boolean existsByNomePerfilAndIdNot(String nomePerfil, Integer id);
 }

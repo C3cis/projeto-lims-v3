@@ -15,7 +15,6 @@ import cbpf.lims.shared.dto.SelectItem;
 @Mapper(componentModel = "spring")
 public interface EquipamentoMapper {
 
-    // Fornecedor, status e auditoria são definidos pelo Service
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "fornecedor", ignore = true)
     @Mapping(target = "status", ignore = true)
@@ -34,12 +33,10 @@ public interface EquipamentoMapper {
     @Mapping(target = "idUsuarioAtualizacao", ignore = true)
     void atualizar(EquipamentoUpdate dto, @MappingTarget EquipamentoModelo modelo);
 
-    // Total de unidades e nomes da auditoria vêm de outras consultas
     @Mapping(target = "idFornecedor", source = "modelo.fornecedor.id")
     @Mapping(target = "nomeFornecedor", source = "modelo.fornecedor.nome")
     EquipamentoDetalhe toDetalhe(EquipamentoModelo modelo, long totalUnidades, String criadoPor, String atualizadoPor);
 
-    // Select de modelos: "Fone de ouvido HD-200"
     @Mapping(target = "nome", source = "identificacao")
     SelectItem toSelectItem(EquipamentoModelo modelo);
 

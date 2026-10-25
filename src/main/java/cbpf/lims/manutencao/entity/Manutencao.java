@@ -36,11 +36,9 @@ public class Manutencao {
     @Column(name = "ID_MANUTENCAO_11")
     private Integer id;
 
-    // EQUIPAMENTO_UNIDADE_09 (lims_equipamentos), validado pelo EquipamentoUnidadeService
     @Column(name = "ID_UNIDADE_11", nullable = false)
     private Integer idUnidade;
 
-    // USUARIO_02 (lims_usuarios), validado pelo UsuarioService
     @Column(name = "ID_USUARIO_RESPONSAVEL_11")
     private Integer idUsuarioResponsavel;
 

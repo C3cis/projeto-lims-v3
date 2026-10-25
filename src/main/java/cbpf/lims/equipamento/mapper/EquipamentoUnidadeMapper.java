@@ -14,7 +14,6 @@ import cbpf.lims.shared.dto.SelectItem;
 @Mapper(componentModel = "spring")
 public interface EquipamentoUnidadeMapper {
 
-    // Linha da tabela geral de equipamentos
     @Mapping(target = "idUnidade", source = "id")
     @Mapping(target = "idEquipamento", source = "equipamento.id")
     @Mapping(target = "nome", source = "equipamento.nome")
@@ -32,7 +31,6 @@ public interface EquipamentoUnidadeMapper {
 
     List<UnidadeItem> toItens(List<EquipamentoUnidade> unidades);
 
-    // Select de unidades (ex.: formulário de manutenção): "FO-2604 · Fone de ouvido HD-200"
     @Mapping(target = "nome", source = "identificacao")
     SelectItem toSelectItem(EquipamentoUnidade unidade);
 

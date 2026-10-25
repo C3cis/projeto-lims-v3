@@ -30,7 +30,6 @@ import cbpf.lims.shared.seguranca.UsuarioAtual;
 import cbpf.lims.usuario.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 
-// Dono de EQUIPAMENTO_UNIDADE_09. Não chama o EquipamentoService (quem chama é ele).
 @Service
 @RequiredArgsConstructor
 public class EquipamentoUnidadeService {
@@ -55,7 +54,6 @@ public class EquipamentoUnidadeService {
             unidade.setLocalizacao(localizacao);
             unidade.setDataAquisicao(aquisicao);
             unidade.setStatus(StatusUnidade.DISPONIVEL);
-            // Na criação, quem criou também é o último editor (a auditoria nunca fica vazia)
             unidade.setIdUsuarioCriacao(usuarioAtual.getId());
             unidade.setIdUsuarioAtualizacao(usuarioAtual.getId());
             // Com IDENTITY o INSERT acontece no save: a partir daqui o ID e a data de criação existem
@@ -67,7 +65,6 @@ public class EquipamentoUnidadeService {
         return criadas;
     }
 
-    // Atualização do modelo: a localização informada passa para todas as unidades dele
     @Transactional
     public List<EquipamentoUnidade> moverTodasParaLocalizacao(Integer idModelo, Localizacao localizacao) {
         List<EquipamentoUnidade> unidades = unidadeRepository.findByEquipamentoIdOrderByIdAsc(idModelo);
@@ -78,7 +75,6 @@ public class EquipamentoUnidadeService {
         return unidades;
     }
 
-    // Select de unidades (ex.: formulário de manutenção): "FO-2604 · Fone de ouvido HD-200"
     @Transactional(readOnly = true)
     public List<SelectItem> listarSelect() {
         return unidadeMapper.toSelectItens(unidadeRepository.findAllByOrderByIdAsc());
@@ -104,7 +100,6 @@ public class EquipamentoUnidadeService {
         return montarDetalhe(buscarComDetalhes(id));
     }
 
-    // Localização nula tira a unidade do setor
     @Transactional
     public UnidadeDetalhe atualizar(Integer id, UnidadeUpdate dto) {
         EquipamentoUnidade unidade = buscarComDetalhes(id);
@@ -118,7 +113,6 @@ public class EquipamentoUnidadeService {
         return montarDetalhe(unidadeRepository.saveAndFlush(unidade));
     }
 
-    // Usado por outros domínios (Manutenção), dentro da transação de quem chama
     @Transactional
     public void alterarStatus(Integer id, StatusUnidade status) {
         EquipamentoUnidade unidade = unidadeRepository.findById(id)
@@ -127,14 +121,12 @@ public class EquipamentoUnidadeService {
         unidade.setIdUsuarioAtualizacao(usuarioAtual.getId());
     }
 
-    // Número de série e modelo de várias unidades numa consulta só (listagens de outros domínios)
     @Transactional(readOnly = true)
     public Map<Integer, UnidadeItem> buscarResumos(Collection<Integer> ids) {
         return unidadeMapper.toItens(unidadeRepository.findByIdIn(ids)).stream()
                 .collect(Collectors.toMap(UnidadeItem::id, Function.identity()));
     }
 
-    // Relatório: unidades do modelo com localização e auditoria (nomes buscados de uma vez)
     @Transactional(readOnly = true)
     public List<UnidadeDetalhe> listarDetalhesPorModelo(Integer idModelo) {
         List<EquipamentoUnidade> unidades = unidadeRepository.findByEquipamentoIdOrderByIdAsc(idModelo);
@@ -147,7 +139,6 @@ public class EquipamentoUnidadeService {
                 .toList();
     }
 
-    // Total de unidades de vários modelos numa consulta só
     @Transactional(readOnly = true)
     public Map<Integer, Long> contarPorModelos(Collection<Integer> idsModelo) {
         if (idsModelo.isEmpty()) {

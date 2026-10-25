@@ -10,7 +10,6 @@ import cbpf.lims.pedido.enums.StatusPedido;
 
 public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
 
-    // Filtros opcionais: parâmetro nulo não filtra
     @Query("""
             select p from Pedido p
             where (:status is null or p.status = :status)

@@ -27,7 +27,6 @@ public interface ProjetoMapper {
     @Mapping(target = "dataCriacao", ignore = true)
     void atualizar(ProjetoUpdate dto, @MappingTarget Projeto projeto);
 
-    // O total vem de outra consulta e entra como segundo parâmetro (mesmo nome do campo no DTO)
     ProjetoDetalhe toDetalhe(Projeto projeto, long totalUnidades);
 
     ProjetoItem toItem(Projeto projeto, long totalUnidades);

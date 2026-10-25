@@ -16,7 +16,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// Sem auditoria de usuário: PROJETO_06 guarda só a data de criação
 @Entity
 @Table(name = "PROJETO_06", catalog = "lims_equipamentos")
 @Getter

@@ -14,7 +14,6 @@ import io.swagger.v3.oas.models.parameters.HeaderParameter;
 @Configuration
 public class OpenApiConfig {
 
-    // No Swagger, as rotas com @PermitePerfis mostram o cabeçalho X-Usuario-Id como obrigatório
     @Bean
     public OperationCustomizer cabecalhoUsuarioNasRotasProtegidas() {
         return (operacao, metodo) -> {

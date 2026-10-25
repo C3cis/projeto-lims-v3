@@ -40,11 +40,9 @@ public class Usuario {
     @Column(name = "EMAIL_02", nullable = false, length = 150)
     private String email;
 
-    // Só o hash BCrypt; a senha em texto nunca é gravada nem devolvida
     @Column(name = "SENHA_HASH_02", nullable = false, length = 255)
     private String senhaHash;
 
-    // Mesmo schema (lims_usuarios): FK real e @ManyToOne
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ID_PERFIL_02", nullable = false)
     private Perfil perfil;

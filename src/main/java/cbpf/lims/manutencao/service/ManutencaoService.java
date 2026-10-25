@@ -37,7 +37,6 @@ import cbpf.lims.usuario.enums.StatusUsuario;
 import cbpf.lims.usuario.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 
-// Dono de MANUTENCAO_11. Unidade e usuários são conferidos pelos Services donos, nunca pelos repositories deles.
 @Service
 @RequiredArgsConstructor
 public class ManutencaoService {
@@ -54,7 +53,6 @@ public class ManutencaoService {
     private final UsuarioService usuarioService;
     private final UsuarioAtual usuarioAtual;
 
-    // Abre o chamado e passa a unidade para EM_MANUTENCAO na mesma transação
     @Transactional
     public ManutencaoDetalhe abrir(ManutencaoCreate dto) {
         UnidadeDetalhe unidade = unidadeService.buscarPorId(dto.idUnidade());
@@ -67,7 +65,6 @@ public class ManutencaoService {
         Manutencao manutencao = manutencaoMapper.toEntity(dto);
         manutencao.setStatus(StatusManutencao.ABERTA);
         manutencao.setDataInicio(agora());
-        // Na criação, quem abriu também é o último editor (a auditoria nunca fica vazia)
         manutencao.setIdUsuarioCriacao(usuarioAtual.getId());
         manutencao.setIdUsuarioAtualizacao(usuarioAtual.getId());
         manutencaoRepository.save(manutencao);
@@ -86,7 +83,6 @@ public class ManutencaoService {
         return salvarComAuditoria(manutencao);
     }
 
-    // Conclui o chamado e devolve a unidade para DISPONIVEL na mesma transação
     @Transactional
     public ManutencaoDetalhe encerrar(Integer id, ManutencaoEncerrar dto) {
         Manutencao manutencao = buscarEmAberto(id);
@@ -97,7 +93,6 @@ public class ManutencaoService {
         return salvarComAuditoria(manutencao);
     }
 
-    // Cancela o chamado e devolve a unidade para DISPONIVEL na mesma transação
     @Transactional
     public ManutencaoDetalhe cancelar(Integer id) {
         Manutencao manutencao = buscarEmAberto(id);
@@ -147,7 +142,6 @@ public class ManutencaoService {
                 manutencaoRepository.countByDataProximaPreventivaBetween(hoje, hoje.plusDays(JANELA_PREVENTIVAS_DIAS)));
     }
 
-    // Relatório: chamados de várias unidades, com unidade e nomes buscados de uma vez
     @Transactional(readOnly = true)
     public List<ManutencaoDetalhe> listarDetalhesPorUnidades(Collection<Integer> idsUnidade) {
         if (idsUnidade.isEmpty()) {
@@ -177,7 +171,6 @@ public class ManutencaoService {
                 hoje, hoje.plusDays(JANELA_PREVENTIVAS_DIAS));
     }
 
-    // Responsável é obrigatório (DTO): precisa existir (404) e estar ATIVO (409)
     private void validarResponsavel(Integer idResponsavel) {
         UsuarioDetalhe responsavel = usuarioService.buscarPorId(idResponsavel);
         if (responsavel.status() != StatusUsuario.ATIVO) {
@@ -191,7 +184,6 @@ public class ManutencaoService {
         return montarDetalhe(manutencaoRepository.saveAndFlush(manutencao));
     }
 
-    // Unidades e nomes buscados uma vez por requisição, e não uma vez por linha
     private List<ManutencaoItem> montarItens(List<Manutencao> manutencoes) {
         Map<Integer, UnidadeItem> unidades = unidadeService.buscarResumos(
                 manutencoes.stream().map(Manutencao::getIdUnidade).toList());

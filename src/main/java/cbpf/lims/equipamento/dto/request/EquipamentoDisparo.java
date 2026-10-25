@@ -1,4 +1,3 @@
-// dataAquisicao vale para todas as unidades criadas; sem ela, fica a data do disparo.
 package cbpf.lims.equipamento.dto.request;
 
 import java.time.LocalDate;

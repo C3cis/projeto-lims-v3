@@ -2,7 +2,6 @@ package cbpf.lims.usuario.enums;
 
 import java.util.List;
 
-// As permissões de cada nível ficam no código (não há tabela de permissões no banco)
 public enum NivelAcesso {
 
     OPERADOR(List.of(

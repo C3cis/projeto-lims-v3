@@ -1,6 +1,3 @@
-// Cadastrar um modelo cria também as unidades (mínimo 1) na mesma transação, todas na localização informada.
-// Para acrescentar unidades depois, use EquipamentoDisparo.
-// dataAquisicao vale para todas as unidades criadas; sem ela, fica a data do cadastro.
 package cbpf.lims.equipamento.dto.request;
 
 import java.time.LocalDate;

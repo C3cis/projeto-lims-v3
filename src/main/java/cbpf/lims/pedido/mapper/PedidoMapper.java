@@ -16,7 +16,6 @@ import cbpf.lims.pedido.entity.Pedido;
 @Mapper(componentModel = "spring")
 public interface PedidoMapper {
 
-    // Solicitante, status e resposta são definidos pelo Service; os itens vão para o PedidoItemService
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "idUsuario", ignore = true)
     @Mapping(target = "dataPedido", ignore = true)
@@ -37,7 +36,6 @@ public interface PedidoMapper {
     @Mapping(target = "dataConclusao", ignore = true)
     void atualizar(PedidoUpdate dto, @MappingTarget Pedido pedido);
 
-    // Nomes vêm do UsuarioService; itens e totais, do PedidoItemService
     PedidoLinha toLinha(Pedido pedido, String nomeSolicitante, long totalItens);
 
     PedidoDetalhe toDetalhe(Pedido pedido, String nomeSolicitante, String respondidoPor, List<PedidoItemDetalhe> itens);

@@ -35,7 +35,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UsuarioService {
 
-    // Texto exibido na auditoria quando o usuário que fez a ação foi excluído
     public static final String EX_FUNCIONARIO = "Edição por Ex-Funcionário";
 
     private final UsuarioRepository usuarioRepository;
@@ -61,7 +60,6 @@ public class UsuarioService {
         return usuarioMapper.toItens(usuarioRepository.buscarComFiltros(nome, email, status));
     }
 
-    // Selects de usuário (por exemplo, responsável da manutenção) mostram só quem está ATIVO
     @Transactional(readOnly = true)
     public List<SelectItem> listarSelect() {
         return usuarioMapper.toSelectItens(usuarioRepository.findByStatusOrderByNomeAsc(StatusUsuario.ATIVO));
@@ -81,7 +79,6 @@ public class UsuarioService {
                 usuarioRepository.countByStatus(StatusUsuario.INATIVO));
     }
 
-    // Senha nula mantém a atual
     @Transactional
     public UsuarioDetalhe atualizar(Integer id, UsuarioUpdate dto) {
         Usuario usuario = buscarEntidade(id);
@@ -124,7 +121,6 @@ public class UsuarioService {
         return usuarioMapper.toLogado(usuario);
     }
 
-    // Usado pela verificação de perfil (shared/seguranca): vazio se o usuário não existir ou não estiver ATIVO
     @Transactional(readOnly = true)
     public Optional<NivelAcesso> buscarNivelAcessoSeAtivo(Integer id) {
         return usuarioRepository.findById(id)
@@ -143,7 +139,6 @@ public class UsuarioService {
                 .orElse(EX_FUNCIONARIO);
     }
 
-    // Nomes de vários usuários numa consulta só (listagens de outros domínios); excluído = ex-funcionário
     @Transactional(readOnly = true)
     public Map<Integer, String> buscarNomesParaExibicao(Collection<Integer> ids) {
         List<Integer> idsValidos = ids.stream().filter(Objects::nonNull).distinct().toList();

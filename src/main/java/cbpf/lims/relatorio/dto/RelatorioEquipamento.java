@@ -5,7 +5,6 @@ import cbpf.lims.pedido.dto.response.PedidoDetalhe;
 import java.time.LocalDateTime;
 import java.util.List;
 
-// Relatório completo de um modelo: o modelo (com fornecedor e auditoria), as unidades e os pedidos que o citam
 public record RelatorioEquipamento(
         LocalDateTime geradoEm,
         EquipamentoDetalhe equipamento,

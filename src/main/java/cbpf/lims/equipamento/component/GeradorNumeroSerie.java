@@ -19,7 +19,6 @@ public class GeradorNumeroSerie {
         return iniciais(nomeModelo) + "-" + String.format("%02d", ano % 100) + String.format("%02d", idUnidade);
     }
 
-    // Iniciais das duas primeiras palavras (ignorando de/da/do); com uma palavra só, as duas primeiras letras
     private String iniciais(String nomeModelo) {
         List<String> palavras = Arrays.stream(normalizar(nomeModelo).split("\\s+"))
                 .map(palavra -> palavra.replaceAll("[^A-Z0-9]", ""))
@@ -38,7 +37,6 @@ public class GeradorNumeroSerie {
         return unica.substring(0, Math.min(2, unica.length()));
     }
 
-    // Remove acentos e passa para maiúsculas: "Água" -> "AGUA"
     private String normalizar(String texto) {
         return Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
