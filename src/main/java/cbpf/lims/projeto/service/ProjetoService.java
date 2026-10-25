@@ -21,6 +21,7 @@ import cbpf.lims.projeto.dto.response.UnidadeProjeto;
 import cbpf.lims.projeto.entity.Projeto;
 import cbpf.lims.projeto.entity.ProjetoEquipamento;
 import cbpf.lims.projeto.mapper.ProjetoMapper;
+import cbpf.lims.projeto.repository.ProjetoEquipamentoRepository.ProjetoPorModelo;
 import cbpf.lims.projeto.repository.ProjetoEquipamentoRepository.TotalUnidadesPorProjeto;
 import cbpf.lims.projeto.repository.ProjetoEquipamentoRepository;
 import cbpf.lims.projeto.repository.ProjetoRepository;
@@ -84,6 +85,17 @@ public class ProjetoService {
             return List.of();
         }
         return projetoMapper.toUnidadesProjeto(vinculoRepository.findByUnidadeIdIn(idsUnidade));
+    }
+
+    // Nomes dos projetos que têm alguma unidade de cada modelo, numa consulta só (cartões do relatório)
+    @Transactional(readOnly = true)
+    public Map<Integer, List<String>> buscarNomesPorModelos(Collection<Integer> idsModelo) {
+        if (idsModelo.isEmpty()) {
+            return Map.of();
+        }
+        return vinculoRepository.buscarProjetosPorModelos(idsModelo).stream()
+                .collect(Collectors.groupingBy(ProjetoPorModelo::getIdModelo,
+                        Collectors.mapping(ProjetoPorModelo::getNomeProjeto, Collectors.toList())));
     }
 
     @Transactional(readOnly = true)

@@ -1,6 +1,7 @@
 package cbpf.lims.relatorio.dto;
 
 import cbpf.lims.equipamento.enums.StatusEquipamento;
+import java.util.List;
 
 public record RelatorioEquipamentoCard(
         Integer id,
@@ -10,4 +11,5 @@ public record RelatorioEquipamentoCard(
         String tipo,
         String nomeFornecedor,
         StatusEquipamento status,
-        long totalUnidades) {}
+        long totalUnidades,
+        List<String> projetos) {}

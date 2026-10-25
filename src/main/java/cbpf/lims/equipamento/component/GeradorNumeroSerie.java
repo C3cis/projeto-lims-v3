@@ -9,7 +9,6 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 // Número de série da unidade: 2 iniciais do modelo + "-" + ano com 2 dígitos + ID com no mínimo 2 dígitos.
-// Exemplo: "Fone de ouvido", 2026, ID 1 -> FO-2601
 @Component
 public class GeradorNumeroSerie {
 

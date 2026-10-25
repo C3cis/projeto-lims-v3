@@ -2,6 +2,7 @@ import { el } from '../utils/dom.js';
 import { valorOu } from '../utils/texto.js';
 import { hojeIso, diasEntre } from '../utils/datas.js';
 import { rotulo } from '../utils/rotulos.js';
+import { icone } from '../icons.js';
 
 // Cor do ponto de status (README do design): pendente âmbar, andamento azul, ok verde, off cinza; neg (reprovado) vermelho
 const CLASSE_STATUS = {
@@ -15,6 +16,10 @@ const CLASSE_STATUS = {
 export function pontoStatus(dominio, valor) {
     const classe = CLASSE_STATUS[dominio]?.[valor] ?? 'off';
     return el('span', { class: `lb-status lb-status--${classe}`, text: rotulo(dominio, valor) });
+}
+
+export function chipProjeto(nome) {
+    return el('span', { class: 'lb-projeto', title: `Projeto ${nome}` }, icone('folder'), el('span', { text: nome }));
 }
 
 export function chipTipoManutencao(tipo) {

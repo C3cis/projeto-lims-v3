@@ -1,5 +1,6 @@
 // Relatórios (só Gerente; os outros recebem 403 do backend e a tela explica).
 //   Escolha  GET /api/relatorios/equipamentos -> cartões dos modelos (ativos e inativos)
+//   Escolha  cada cartão traz os projetos que usam o modelo (etiqueta colorida)
 //   Ficha    GET /api/relatorios/equipamentos/{id} -> modelo, unidades (com projetos e chamados) e pedidos
 // Período, CSV e impressão são feitos aqui com os dados do relatório, sem rota nova no backend.
 // Cada tabela é descrita uma vez (COLUNAS): a mesma descrição monta a tela e o CSV.
@@ -9,7 +10,7 @@ import { el } from '../utils/dom.js';
 import { valorOu, normalizar } from '../utils/texto.js';
 import { formatarData, formatarDataHora, hojeIso } from '../utils/datas.js';
 import { rotulo } from '../utils/rotulos.js';
-import { pontoStatus, chipPrioridade, chipTipoManutencao } from '../componentes/chips.js';
+import { pontoStatus, chipPrioridade, chipTipoManutencao, chipProjeto } from '../componentes/chips.js';
 import { estadoVazio, carregando } from '../componentes/estados.js';
 import { configurarAbas, atualizarContadores, abaAtiva, configurarBusca } from '../componentes/barra-ferramentas.js';
 import { avisar } from '../componentes/avisos.js';
@@ -34,12 +35,13 @@ const dom = {
     registro: document.getElementById('rel-registro'),
     tabelas: {
         unidades: document.getElementById('rel-unidades'),
+        projetos: document.getElementById('rel-projetos'),
         manutencoes: document.getElementById('rel-manutencoes'),
         pedidos: document.getElementById('rel-pedidos')
     }
 };
 
-const estado = { cartoes: [], termo: '', relatorio: null, linhas: { unidades: [], manutencoes: [], pedidos: [] } };
+const estado = { cartoes: [], termo: '', relatorio: null, linhas: { unidades: [], projetos: [], manutencoes: [], pedidos: [] } };
 
 const identificacao = m => [m.nome, m.modelo].filter(Boolean).join(' ');
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -51,7 +53,8 @@ function cartao(c) {
             el('b', { text: identificacao(c) }),
             el('span', { class: 'sub', text: [c.fabricante, c.tipo].filter(Boolean).join(' · ') || 'Fabricante e tipo não informados' }),
             el('span', { class: 'sub', text: c.nomeFornecedor ? `Fornecedor: ${c.nomeFornecedor}` : 'Sem fornecedor' }),
-            el('span', { class: 'lb-chips' }, pontoStatus('statusEquipamento', c.status), el('span', { class: 'lb-tag' }, icone('cpu'), plural(c.totalUnidades, 'unidade', 'unidades')))
+            el('span', { class: 'lb-chips' }, pontoStatus('statusEquipamento', c.status), el('span', { class: 'lb-tag' }, icone('cpu'), plural(c.totalUnidades, 'unidade', 'unidades'))),
+            c.projetos?.length ? el('span', { class: 'lb-chips' }, c.projetos.map(chipProjeto)) : null
         )
     );
 }
@@ -62,7 +65,7 @@ function renderizarCartoes() {
     const visiveis = estado.cartoes
         .filter(c => aba === 'TODOS' || c.status === aba)
         .filter(c => !tipo || c.tipo === tipo)
-        .filter(c => !estado.termo || normalizar(`${c.nome} ${c.modelo ?? ''} ${c.fabricante ?? ''}`).includes(estado.termo));
+        .filter(c => !estado.termo || normalizar(`${c.nome} ${c.modelo ?? ''} ${c.fabricante ?? ''} ${(c.projetos ?? []).join(' ')}`).includes(estado.termo));
     const contagens = { TODOS: estado.cartoes.length };
     estado.cartoes.forEach(c => { contagens[c.status] = (contagens[c.status] ?? 0) + 1; });
     atualizarContadores(dom.abas, contagens);
@@ -96,6 +99,28 @@ function mostrarSemAcesso(erro) {
 }
 
 const projetosDa = unidade => estado.relatorio.unidades.find(u => u.unidade.id === unidade.id)?.projetos ?? [];
+// Um projeto por linha, com as unidades deste modelo vinculadas a ele
+function projetosDoModelo(unidades) {
+    const porProjeto = new Map();
+    unidades.forEach(({ unidade, projetos }) => projetos.forEach(p => {
+        const linha = porProjeto.get(p.idProjeto) ?? { idProjeto: p.idProjeto, nomeProjeto: p.nomeProjeto, series: [], desde: p.dataVinculacao };
+        linha.series.push(unidade.numeroSerie);
+        if (p.dataVinculacao < linha.desde) linha.desde = p.dataVinculacao;
+        porProjeto.set(p.idProjeto, linha);
+    }));
+    return [...porProjeto.values()]
+        .map(linha => ({ ...linha, series: linha.series.sort((a, b) => a.localeCompare(b)) }))
+        .sort((a, b) => a.nomeProjeto.localeCompare(b.nomeProjeto));
+}
+const MAX_SERIES = 3;
+
+// Até 3 séries; o resto vira "+N" (lista completa no title e no CSV)
+function seriesResumidas(series) {
+    const resto = series.length - MAX_SERIES;
+    return el('span', { class: 'lb-chips lb-chips--tabela' },
+        el('span', { class: 'mono', text: series.slice(0, MAX_SERIES).join(', ') }),
+        resto > 0 ? el('span', { class: 'lb-etiqueta lb-etiqueta--mais', title: series.slice(MAX_SERIES).join(', '), text: `+${resto}` }) : null);
+}
 const quantidadeDoModelo = pedido => pedido.itens.filter(i => i.idEquipamento === estado.relatorio.equipamento.id).reduce((soma, i) => soma + i.quantidade, 0);
 
 const COLUNAS = {
@@ -104,8 +129,13 @@ const COLUNAS = {
         { titulo: 'Localização', texto: u => u.nomeLocalizacao ?? '', celula: u => valorOu(u.nomeLocalizacao, 'Sem localização') },
         { titulo: 'Aquisição', classe: 'nowrap', texto: u => formatarData(u.dataAquisicao) ?? '', celula: u => valorOu(formatarData(u.dataAquisicao), 'Não informada') },
         { titulo: 'Status', texto: u => rotulo('statusUnidade', u.status), celula: u => pontoStatus('statusUnidade', u.status) },
-        { titulo: 'Projetos', texto: u => projetosDa(u).map(p => p.nomeProjeto).join(', '), celula: u => valorOu(projetosDa(u).map(p => p.nomeProjeto).join(', '), 'Nenhum') },
+        { titulo: 'Projetos', texto: u => projetosDa(u).map(p => p.nomeProjeto).join(', '), celula: u => projetosDa(u).length ? el('span', { class: 'lb-chips lb-chips--tabela' }, projetosDa(u).map(p => chipProjeto(p.nomeProjeto))) : valorOu(null, 'Nenhum') },
         { titulo: 'Cadastro', classe: 'nowrap', texto: u => `${formatarData(u.dataCriacao) ?? ''} ${u.criadoPor ?? ''}`.trim(), celula: u => el('span', {}, valorOu(formatarData(u.dataCriacao)), el('span', { class: 'sub', text: u.criadoPor ?? '' })) }
+    ],
+    projetos: [
+        { titulo: 'Projeto', texto: p => p.nomeProjeto, celula: p => chipProjeto(p.nomeProjeto) },
+        { titulo: 'Unidades vinculadas', texto: p => p.series.join(', '), celula: p => seriesResumidas(p.series) },
+        { titulo: 'Vinculado desde', classe: 'nowrap', texto: p => formatarData(p.desde) ?? '', celula: p => valorOu(formatarData(p.desde)) }
     ],
     manutencoes: [
         { titulo: 'Chamado', classe: 'nowrap', texto: m => `#${m.id}`, celula: m => el('a', { href: `/manutencoes?id=${m.id}`, class: 'mono', text: `#${m.id}` }) },
@@ -132,6 +162,7 @@ const COLUNAS = {
 
 const VAZIO = {
     unidades: { icone: 'cpu', titulo: 'Nenhuma unidade neste modelo' },
+    projetos: { icone: 'folder', titulo: 'Nenhum projeto usa este modelo', texto: 'As unidades vinculadas a projetos (no cadastro ou no disparo) aparecem aqui.' },
     manutencoes: { icone: 'wrench', titulo: 'Nenhuma manutenção no período', texto: 'Os chamados das unidades deste modelo aparecem aqui, do mais recente para o mais antigo.' },
     pedidos: { icone: 'inbox', titulo: 'Nenhum pedido no período', texto: 'Pedidos que citam este modelo aparecem aqui.' }
 };
@@ -218,6 +249,7 @@ function renderizarRelatorio() {
     document.getElementById('l-pedidos').textContent = `Pedidos${sufixo}\n${plural(pedidosNoPeriodo.filter(p => p.status === 'PENDENTE').length, 'pendente', 'pendentes')}`;
 
     montarTabela('unidades', listaUnidades);
+    montarTabela('projetos', projetosDoModelo(unidades));
     montarTabela('manutencoes', manutencoes);
     montarTabela('pedidos', pedidosNoPeriodo);
 

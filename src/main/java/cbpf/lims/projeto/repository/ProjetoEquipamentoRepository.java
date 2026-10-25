@@ -29,6 +29,21 @@ public interface ProjetoEquipamentoRepository extends JpaRepository<ProjetoEquip
             """)
     List<TotalUnidadesPorProjeto> contarUnidadesPorProjeto();
 
+    @Query("""
+            select distinct pe.unidade.equipamento.id as idModelo, pe.projeto.nome as nomeProjeto
+            from ProjetoEquipamento pe
+            where pe.unidade.equipamento.id in :idsModelo
+            order by pe.projeto.nome
+            """)
+    List<ProjetoPorModelo> buscarProjetosPorModelos(Collection<Integer> idsModelo);
+
+    interface ProjetoPorModelo {
+
+        Integer getIdModelo();
+
+        String getNomeProjeto();
+    }
+
     interface TotalUnidadesPorProjeto {
 
         Integer getIdProjeto();

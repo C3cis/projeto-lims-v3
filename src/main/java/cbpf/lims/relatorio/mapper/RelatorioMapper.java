@@ -10,7 +10,5 @@ import cbpf.lims.relatorio.dto.RelatorioEquipamentoCard;
 @Mapper(componentModel = "spring")
 public interface RelatorioMapper {
 
-    RelatorioEquipamentoCard toCard(EquipamentoDetalhe equipamento);
-
-    List<RelatorioEquipamentoCard> toCards(List<EquipamentoDetalhe> equipamentos);
+    RelatorioEquipamentoCard toCard(EquipamentoDetalhe equipamento, List<String> projetos);
 }

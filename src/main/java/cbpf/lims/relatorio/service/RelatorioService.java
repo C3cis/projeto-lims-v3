@@ -41,7 +41,11 @@ public class RelatorioService {
     @Transactional(readOnly = true)
     public List<RelatorioEquipamentoCard> listarEquipamentos(String nome, String fabricante, String tipo,
             StatusEquipamento status) {
-        return relatorioMapper.toCards(equipamentoService.listarDetalhes(nome, fabricante, tipo, status));
+        List<EquipamentoDetalhe> equipamentos = equipamentoService.listarDetalhes(nome, fabricante, tipo, status);
+        Map<Integer, List<String>> projetos = projetoService.buscarNomesPorModelos(equipamentos.stream().map(EquipamentoDetalhe::id).toList());
+        return equipamentos.stream()
+                .map(equipamento -> relatorioMapper.toCard(equipamento, projetos.getOrDefault(equipamento.id(), List.of())))
+                .toList();
     }
 
     @Transactional(readOnly = true)
