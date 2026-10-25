@@ -32,6 +32,17 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-thymeleaf</artifactId>
 		</dependency>
+		<!-- Ícones Lucide como WebJar: o Spring serve o sprite em /webjars/lucide-static/sprite.svg (js/icons.js) -->
+		<dependency>
+			<groupId>org.webjars.npm</groupId>
+			<artifactId>lucide-static</artifactId>
+			<version>1.48.0</version>
+		</dependency>
+		<!-- Permite a URL do WebJar sem o número da versão (atualizar o Lucide = mudar só a versão acima) -->
+		<dependency>
+			<groupId>org.webjars</groupId>
+			<artifactId>webjars-locator-lite</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
