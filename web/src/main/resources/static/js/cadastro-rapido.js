@@ -13,7 +13,7 @@ const TIPOS = {
         url: '/api/localizacoes',
         campos: [
             { nome: 'nomeSetor', rotulo: 'Nome do setor', obrigatorio: true, max: 100 },
-            { nome: 'descricao', rotulo: 'Descrição', max: 255 }
+            { nome: 'descricao', rotulo: 'Descrição', obrigatorio: true, max: 255 }
         ],
         nome: criado => criado.nomeSetor
     },
@@ -22,8 +22,8 @@ const TIPOS = {
         url: '/api/fornecedores',
         campos: [
             { nome: 'nome', rotulo: 'Nome', obrigatorio: true, max: 100 },
-            { nome: 'telefone', rotulo: 'Telefone', tipo: 'tel', max: 20 },
-            { nome: 'email', rotulo: 'E-mail', tipo: 'email', max: 150 }
+            { nome: 'telefone', rotulo: 'Telefone', tipo: 'tel', obrigatorio: true, max: 20 },
+            { nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true, max: 150 }
         ],
         nome: criado => criado.nome
     },
@@ -32,11 +32,11 @@ const TIPOS = {
         url: '/api/projetos',
         campos: [
             { nome: 'nome', rotulo: 'Nome', obrigatorio: true, max: 100 },
-            { nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea' },
-            { nome: 'dataInicio', rotulo: 'Início', tipo: 'date' },
-            { nome: 'dataFim', rotulo: 'Fim', tipo: 'date' }
+            { nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', obrigatorio: true },
+            { nome: 'dataInicio', rotulo: 'Início', tipo: 'date', obrigatorio: true },
+            { nome: 'dataFim', rotulo: 'Fim', tipo: 'date', obrigatorio: true }
         ],
-        validar: dados => (dados.dataInicio && dados.dataFim && dados.dataFim < dados.dataInicio)
+        validar: dados => (dados.dataFim < dados.dataInicio)
             ? { campo: 'dataFim', mensagem: 'O fim não pode ser antes do início.' }
             : null,
         nome: criado => criado.nome
@@ -88,7 +88,7 @@ export function cadastroRapido(chave) {
             const faltando = tipo.campos.find(campo => campo.obrigatorio && !dados[campo.nome]);
             const emailInvalido = tipo.campos.find(campo => campo.tipo === 'email' && !form.elements[campo.nome].validity.valid);
             let invalido = null;
-            if (faltando) invalido = { campo: faltando.nome, mensagem: `Informe ${faltando.rotulo.toLowerCase()}.` };
+            if (faltando) invalido = { campo: faltando.nome, mensagem: `Preencha o campo ${faltando.rotulo.toLowerCase()}.` };
             else if (emailInvalido) invalido = { campo: emailInvalido.nome, mensagem: 'Confira o e-mail.' };
             else invalido = tipo.validar?.(dados) ?? null;
             if (invalido) {

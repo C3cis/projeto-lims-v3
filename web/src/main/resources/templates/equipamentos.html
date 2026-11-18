@@ -114,18 +114,18 @@ manutenção</span></div>
                         <p class="lb-help"></p>
                     </div>
                     <div class="lb-field">
-                        <label for="m-modelo">Modelo</label>
-                        <input id="m-modelo" name="modelo" class="lb-input" maxlength="100" placeholder="Ex.: TBS1104">
+                        <label for="m-modelo">Modelo <span class="obrig" aria-hidden="true">*</span></label>
+                        <input id="m-modelo" name="modelo" class="lb-input" maxlength="100" required placeholder="Ex.: TBS1104">
                         <p class="lb-help"></p>
                     </div>
                     <div class="lb-field">
-                        <label for="m-fabricante">Fabricante</label>
-                        <input id="m-fabricante" name="fabricante" class="lb-input" maxlength="100">
+                        <label for="m-fabricante">Fabricante <span class="obrig" aria-hidden="true">*</span></label>
+                        <input id="m-fabricante" name="fabricante" class="lb-input" maxlength="100" required>
                         <p class="lb-help"></p>
                     </div>
                     <div class="lb-field">
-                        <label for="m-tipo">Tipo</label>
-                        <input id="m-tipo" name="tipo" class="lb-input" maxlength="50" list="tipos-existentes" placeholder="Ex.: Medição">
+                        <label for="m-tipo">Tipo <span class="obrig" aria-hidden="true">*</span></label>
+                        <input id="m-tipo" name="tipo" class="lb-input" maxlength="50" required list="tipos-existentes" placeholder="Ex.: Medição">
                         <datalist id="tipos-existentes"></datalist>
                         <p class="lb-help"></p>
                     </div>
@@ -153,9 +153,9 @@ manutenção</span></div>
                         <p class="lb-help" id="m-localizacao-ajuda"></p>
                     </div>
                     <div class="lb-field">
-                        <label for="m-fornecedor">Fornecedor</label>
+                        <label for="m-fornecedor">Fornecedor <span class="obrig" aria-hidden="true">*</span></label>
                         <div class="lb-inputmais">
-                            <select id="m-fornecedor" name="idFornecedor" class="lb-input"></select>
+                            <select id="m-fornecedor" name="idFornecedor" class="lb-input" required></select>
                             <button type="button" class="lb-iconbtn" data-cadastro="fornecedor" data-alvo="m-fornecedor" aria-label="Cadastrar fornecedor"><i data-i="plus"></i></button>
                         </div>
                         <p class="lb-help"></p>
@@ -170,8 +170,9 @@ manutenção</span></div>
                     </div>
                 </div>
                 <div class="lb-field">
-                    <label for="m-descricao">Descrição</label>
-                    <textarea id="m-descricao" name="descricao" class="lb-input"></textarea>
+                    <label for="m-descricao">Descrição <span class="obrig" aria-hidden="true">*</span></label>
+                    <textarea id="m-descricao" name="descricao" class="lb-input" required></textarea>
+                    <p class="lb-help"></p>
                 </div>
             </section>
         </div>
@@ -240,16 +241,16 @@ manutenção</span></div>
         <div class="lb-mb">
             <p class="lb-aviso err" id="unidade-erro" role="alert" hidden><i data-i="alert"></i><span></span></p>
             <div class="lb-field">
-                <label for="u-localizacao">Localização</label>
+                <label for="u-localizacao">Localização <span class="obrig" aria-hidden="true">*</span></label>
                 <div class="lb-inputmais">
-                    <select id="u-localizacao" name="idLocalizacao" class="lb-input"></select>
+                    <select id="u-localizacao" name="idLocalizacao" class="lb-input" required></select>
                     <button type="button" class="lb-iconbtn" data-cadastro="localizacao" data-alvo="u-localizacao" aria-label="Cadastrar localização"><i data-i="plus"></i></button>
                 </div>
                 <p class="lb-help"></p>
             </div>
             <div class="lb-field">
-                <label for="u-aquisicao">Data de aquisição</label>
-                <input id="u-aquisicao" name="dataAquisicao" class="lb-input" type="date">
+                <label for="u-aquisicao">Data de aquisição <span class="obrig" aria-hidden="true">*</span></label>
+                <input id="u-aquisicao" name="dataAquisicao" class="lb-input" type="date" required>
                 <p class="lb-help"></p>
             </div>
             <div class="lb-field">

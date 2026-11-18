@@ -4,6 +4,7 @@ import cbpf.lims.manutencao.enums.TipoManutencao;
 import cbpf.lims.shared.enums.Prioridade;
 import java.time.LocalDate;
 import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record ManutencaoCreate(
@@ -12,4 +13,4 @@ public record ManutencaoCreate(
         @NotNull TipoManutencao tipo,
         @NotNull Prioridade prioridade,
         @NotNull @FutureOrPresent LocalDate dataAgendamento,
-        String descricao) {}
+        @NotBlank String descricao) {}

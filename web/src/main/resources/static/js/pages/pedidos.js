@@ -252,12 +252,12 @@ async function editar(id) {
 const ACOES = {
     aprovar: {
         titulo: id => `Aprovar pedido #${id}`, sub: 'O pedido segue para a entrega e a conclusão.',
-        rotulo: 'Observação (opcional)', obrigatorio: false, botao: 'Aprovar', perigo: false, aviso: 'aprovado',
+        rotulo: 'Observação', obrigatorio: true, botao: 'Aprovar', perigo: false, aviso: 'aprovado',
         enviar: (id, observacao) => api.patch(`/api/pedidos/${id}/aprovacao`, { decisao: 'APROVADO', observacao })
     },
     reprovar: {
         titulo: id => `Reprovar pedido #${id}`, sub: 'Quem pediu verá o motivo no detalhe do pedido.',
-        rotulo: 'Motivo (opcional)', obrigatorio: false, botao: 'Reprovar', perigo: true, aviso: 'reprovado',
+        rotulo: 'Motivo', obrigatorio: true, botao: 'Reprovar', perigo: true, aviso: 'reprovado',
         enviar: (id, observacao) => api.patch(`/api/pedidos/${id}/aprovacao`, { decisao: 'REPROVADO', observacao })
     },
     responder: {
@@ -267,7 +267,7 @@ const ACOES = {
     },
     concluir: {
         titulo: id => `Concluir pedido #${id}`, sub: 'Marca o pedido aprovado como entregue.',
-        rotulo: 'Observação (opcional)', obrigatorio: false, botao: 'Concluir', perigo: false, aviso: 'concluído',
+        rotulo: 'Observação', obrigatorio: true, botao: 'Concluir', perigo: false, aviso: 'concluído',
         enviar: (id, observacao) => api.patch(`/api/pedidos/${id}/status`, { status: 'CONCLUIDO', observacao })
     }
 };
@@ -295,7 +295,7 @@ dom.formAcao.addEventListener('submit', async evento => {
     dom.acaoErro.hidden = true;
     const observacao = dom.acaoObservacao.value.trim();
     if (acao.obrigatorio && !observacao) {
-        marcarErro(dom.acaoObservacao, 'Escreva a resposta.');
+        marcarErro(dom.acaoObservacao, `Preencha o campo ${acao.rotulo.toLowerCase()}.`);
         dom.acaoObservacao.focus();
         return;
     }

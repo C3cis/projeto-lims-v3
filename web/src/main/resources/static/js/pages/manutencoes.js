@@ -376,6 +376,7 @@ dom.form.addEventListener('submit', async evento => {
     if (!estado.idEmEdicao && !f.idUnidade.value) marcarErro(f.idUnidade, 'Escolha a unidade.');
     if (!f.idUsuarioResponsavel.value) marcarErro(f.idUsuarioResponsavel, 'Escolha quem vai atender.');
     if (!f.dataAgendamento.value) marcarErro(f.dataAgendamento, 'Escolha o dia do serviço.');
+    if (!f.descricao.value.trim()) marcarErro(f.descricao, 'Descreva o serviço.');
     const primeiro = dom.form.querySelector('[aria-invalid="true"]');
     if (primeiro) {
         primeiro.focus();
@@ -386,7 +387,7 @@ dom.form.addEventListener('submit', async evento => {
         idUsuarioResponsavel: Number(f.idUsuarioResponsavel.value),
         tipo: f.tipo.value,
         prioridade: f.prioridade.value,
-        descricao: f.descricao.value.trim() || null,
+        descricao: f.descricao.value.trim(),
         dataAgendamento: f.dataAgendamento.value
     };
     dom.salvar.disabled = true;
