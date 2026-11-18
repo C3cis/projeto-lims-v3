@@ -6,6 +6,6 @@ import jakarta.validation.constraints.Size;
 
 public record FornecedorCreate(
         @NotBlank @Size(max = 100) String nome,
-        @Size(max = 20) String telefone,
-        @Email @Size(max = 150) String email) {}
+        @NotBlank @Size(max = 20) String telefone,
+        @NotBlank @Email @Size(max = 150) String email) {}
         

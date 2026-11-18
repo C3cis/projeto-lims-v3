@@ -7,5 +7,5 @@ import jakarta.validation.constraints.Size;
 
 public record PerfilCreate(
         @NotBlank @Size(max = 50) String nomePerfil,
-        @Size(max = 255) String descricao,
+        @NotBlank @Size(max = 255) String descricao,
         @NotNull NivelAcesso nivelAcesso) {}

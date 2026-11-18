@@ -11,12 +11,12 @@ import jakarta.validation.constraints.Size;
 
 public record EquipamentoCreate(
         @NotBlank @Size(max = 100) String nome,
-        @Size(max = 100) String modelo,
-        @Size(max = 100) String fabricante,
-        @Size(max = 50) String tipo,
-        String descricao,
-        Integer idFornecedor,
+        @NotBlank @Size(max = 100) String modelo,
+        @NotBlank @Size(max = 100) String fabricante,
+        @NotBlank @Size(max = 50) String tipo,
+        @NotBlank String descricao,
+        @NotNull Integer idFornecedor,
         @NotNull Integer idLocalizacao,
         @NotNull @Min(1) @Max(50) Integer quantidade,
         Integer idProjeto,
-        @PastOrPresent LocalDate dataAquisicao) {}
+        @NotNull @PastOrPresent LocalDate dataAquisicao) {}

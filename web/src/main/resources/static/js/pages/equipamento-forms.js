@@ -124,7 +124,7 @@ export function criarFormularioModelo({ aoSalvar }) {
             mostrarErro(dom.erro, `Não foi possível carregar as listas: ${erro.message}`);
         }
         preencherSelect(dom.form.elements.idLocalizacao, 'localizacoes', 'Selecione', idLocalizacao);
-        preencherSelect(dom.form.elements.idFornecedor, 'fornecedores', 'Sem fornecedor', detalhe?.idFornecedor);
+        preencherSelect(dom.form.elements.idFornecedor, 'fornecedores', 'Selecione', detalhe?.idFornecedor);
         preencherSelect(dom.form.elements.idProjeto, 'projetos', 'Sem projeto', null);
         if (detalhe) {
             ['nome', 'modelo', 'fabricante', 'tipo', 'descricao'].forEach(campo => { dom.form.elements[campo].value = detalhe[campo] ?? ''; });
@@ -136,7 +136,12 @@ export function criarFormularioModelo({ aoSalvar }) {
     function validar() {
         const f = dom.form.elements;
         if (!f.nome.value.trim()) marcarErro(f.nome, 'Informe o nome.');
+        if (!f.modelo.value.trim()) marcarErro(f.modelo, 'Informe o modelo.');
+        if (!f.fabricante.value.trim()) marcarErro(f.fabricante, 'Informe o fabricante.');
+        if (!f.tipo.value.trim()) marcarErro(f.tipo, 'Informe o tipo.');
         if (!f.idLocalizacao.value) marcarErro(f.idLocalizacao, 'Escolha onde as unidades ficam.');
+        if (!f.idFornecedor.value) marcarErro(f.idFornecedor, 'Escolha o fornecedor.');
+        if (!f.descricao.value.trim()) marcarErro(f.descricao, 'Descreva o equipamento.');
         if (!idEmEdicao && !quantidadeValida(f.quantidade)) marcarErro(f.quantidade, 'De 1 a 50 unidades.');
         if (!idEmEdicao) validarAquisicao(f.dataAquisicao);
         const primeiro = dom.form.querySelector('[aria-invalid="true"]');
@@ -264,7 +269,16 @@ export function criarFormularioUnidade({ aoSalvar }) {
 
     dom.form.addEventListener('submit', async evento => {
         evento.preventDefault();
+        limparErros(dom.form);
         dom.erro.hidden = true;
+        const f = dom.form.elements;
+        if (!f.idLocalizacao.value) marcarErro(f.idLocalizacao, 'Escolha a localização.');
+        if (!f.dataAquisicao.value) marcarErro(f.dataAquisicao, 'Informe a data de aquisição.');
+        const primeiro = dom.form.querySelector('[aria-invalid="true"]');
+        if (primeiro) {
+            primeiro.focus();
+            return;
+        }
         dom.salvar.disabled = true;
         try {
             const atualizada = await api.put(`/api/unidades/${unidade.id}`, {
@@ -285,6 +299,7 @@ export function criarFormularioUnidade({ aoSalvar }) {
     return {
         async abrir(detalheUnidade) {
             unidade = detalheUnidade;
+            limparErros(dom.form);
             dom.erro.hidden = true;
             dom.titulo.textContent = `Editar unidade ${detalheUnidade.numeroSerie}`;
             dom.sub.textContent = detalheUnidade.equipamento;
@@ -294,7 +309,7 @@ export function criarFormularioUnidade({ aoSalvar }) {
             } catch (erro) {
                 mostrarErro(dom.erro, `Não foi possível carregar as localizações: ${erro.message}`);
             }
-            preencherSelect(dom.form.elements.idLocalizacao, 'localizacoes', 'Sem localização', detalheUnidade.idLocalizacao);
+            preencherSelect(dom.form.elements.idLocalizacao, 'localizacoes', 'Selecione', detalheUnidade.idLocalizacao);
             dom.form.elements.dataAquisicao.value = detalheUnidade.dataAquisicao ?? '';
             // EM_MANUTENCAO é controlado pelo chamado: aparece travado e não é oferecido para as outras
             const emManutencao = detalheUnidade.status === 'EM_MANUTENCAO';

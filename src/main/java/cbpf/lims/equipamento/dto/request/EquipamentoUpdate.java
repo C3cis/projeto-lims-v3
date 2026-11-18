@@ -7,10 +7,10 @@ import jakarta.validation.constraints.Size;
 // idLocalizacao passa para todas as unidades do modelo; idProjeto (opcional) vincula as que ainda não estão nele.
 public record EquipamentoUpdate(
         @NotBlank @Size(max = 100) String nome,
-        @Size(max = 100) String modelo,
-        @Size(max = 100) String fabricante,
-        @Size(max = 50) String tipo,
-        String descricao,
-        Integer idFornecedor,
+        @NotBlank @Size(max = 100) String modelo,
+        @NotBlank @Size(max = 100) String fabricante,
+        @NotBlank @Size(max = 50) String tipo,
+        @NotBlank String descricao,
+        @NotNull Integer idFornecedor,
         @NotNull Integer idLocalizacao,
         Integer idProjeto) {}

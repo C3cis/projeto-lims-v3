@@ -5,6 +5,6 @@ import java.time.LocalDate;
 import jakarta.validation.constraints.NotNull;
 
 public record UnidadeUpdate(
-        Integer idLocalizacao,
-        LocalDate dataAquisicao,
+        @NotNull Integer idLocalizacao,
+        @NotNull LocalDate dataAquisicao,
         @NotNull StatusUnidade status) {}

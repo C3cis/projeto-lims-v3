@@ -11,4 +11,4 @@ public record EquipamentoDisparo(
         @NotNull Integer idLocalizacao,
         @NotNull @Min(1) @Max(50) Integer quantidade,
         Integer idProjeto,
-        @PastOrPresent LocalDate dataAquisicao) {}
+        @NotNull @PastOrPresent LocalDate dataAquisicao) {}

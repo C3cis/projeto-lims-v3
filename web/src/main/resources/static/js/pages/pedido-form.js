@@ -74,8 +74,8 @@ export function criarFormularioPedido({ aoSalvar }) {
                 disabled: itens.length === 1, onclick: () => removerItem(indice)
             }, icone('trash')),
             campo(`item-${n}-observacao`, 'Observação', el('input', {
-                type: 'text', name: 'observacao', maxlength: 255, placeholder: 'Opcional', value: item.observacao ?? ''
-            }), { classe: 'obs' })
+                type: 'text', name: 'observacao', maxlength: 255, required: true, value: item.observacao ?? ''
+            }), { obrigatorio: true, classe: 'obs' })
         );
     }
 
@@ -111,6 +111,10 @@ export function criarFormularioPedido({ aoSalvar }) {
 
     function validar() {
         let valido = true;
+        if (!dom.descricao.value.trim()) {
+            marcarErro(dom.descricao, 'Descreva o pedido.');
+            valido = false;
+        }
         dom.itens.querySelectorAll('.lb-item').forEach(linha => {
             const principal = linha.querySelector('[name="idEquipamento"], [name="descricaoItem"]');
             if (!principal.value.trim()) {
@@ -120,6 +124,11 @@ export function criarFormularioPedido({ aoSalvar }) {
             const quantidade = linha.querySelector('[name="quantidade"]');
             if (!Number.isInteger(Number(quantidade.value)) || Number(quantidade.value) < 1) {
                 marcarErro(quantidade, 'Mínimo 1.');
+                valido = false;
+            }
+            const observacao = linha.querySelector('[name="observacao"]');
+            if (!observacao.value.trim()) {
+                marcarErro(observacao, 'Escreva uma observação.');
                 valido = false;
             }
         });
@@ -132,12 +141,12 @@ export function criarFormularioPedido({ aoSalvar }) {
         return {
             tipoPedido: tipo,
             prioridade: dom.form.elements.prioridade.value,
-            descricao: dom.descricao.value.trim() || null,
+            descricao: dom.descricao.value.trim(),
             itens: itens.map(item => ({
                 idEquipamento: tipo === 'EQUIPAMENTO' ? Number(item.idEquipamento) : null,
                 descricaoItem: tipo === 'USO_GERAL' ? item.descricaoItem.trim() : null,
                 quantidade: Number(item.quantidade),
-                observacao: item.observacao?.trim() || null
+                observacao: item.observacao.trim()
             }))
         };
     }
